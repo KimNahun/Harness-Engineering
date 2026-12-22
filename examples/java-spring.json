@@ -1,0 +1,33 @@
+{
+  "name": "api",
+  "stack": "Java 21 · Spring Boot 3 · Gradle · JPA · JUnit 5",
+  "paths": {
+    "source": ["src/main/"],
+    "tests": ["src/test/"]
+  },
+  "commands": {
+    "build": "./gradlew compileJava -q",
+    "lint": "",
+    "test": "./gradlew test -q"
+  },
+  "checks": [],
+  "secrets": [".env*", "*.jks", "*.p12", "src/**/application-prod.yml", "src/**/application-local.yml"],
+  "rules": [
+    "Controller 는 요청·응답 변환만, 트랜잭션과 규칙은 Service 에 둔다",
+    "엔티티를 API 응답으로 그대로 내보내지 않는다 (DTO 사용)",
+    "N+1 이 생기는 연관 조회는 fetch join 이나 배치 크기로 막는다",
+    "설정 값과 비밀은 코드에 쓰지 않고 환경 변수로 받는다"
+  ],
+  "rubric": {
+    "pass": 7.0,
+    "floor": 4,
+    "maxRounds": 3,
+    "criteria": [
+      { "name": "요구 기능 충족", "weight": 30, "critical": true, "check": "spec 수용 기준을 API 테스트로 확인할 수 있는가" },
+      { "name": "데이터 정합성", "weight": 25, "critical": true, "check": "트랜잭션 경계, 동시 요청, 잘못된 입력에서 데이터가 깨지지 않는가" },
+      { "name": "계층 분리", "weight": 15, "check": "Controller·Service·Repository 역할이 섞이지 않는가" },
+      { "name": "쿼리 성능", "weight": 15, "check": "N+1, 불필요한 전체 조회가 없는가" },
+      { "name": "테스트", "weight": 15, "check": "정상·경계·실패 경로 테스트" }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "MyApp",
+  "stack": "iOS · Swift 6 (엄격한 동시성) · SwiftUI · MVVM · Swift Testing",
+  "paths": {
+    "source": ["MyApp/"],
+    "tests": ["MyAppTests/", "MyAppUITests/"]
+  },
+  "commands": {
+    "build": "xcodebuild -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 16' -quiet build",
+    "lint": "",
+    "test": "xcodebuild -scheme MyApp -destination 'platform=iOS Simulator,name=iPhone 16' -quiet test"
+  },
+  "checks": [
+    { "ext": [".swift"], "run": "swiftc -parse \"$FILE\"" }
+  ],
+  "secrets": ["Secrets.xcconfig", "*.p12", "*.p8", "*.mobileprovision", "GoogleService-Info.plist", ".env*"],
+  "rules": [
+    "ViewModel 은 @MainActor + @Observable. ObservableObject·@Published 를 새로 쓰지 않는다",
+    "네트워크·저장소 계층은 actor 로 감싸고 모델은 Sendable struct",
+    "DispatchQueue.main 대신 MainActor 를 쓴다",
+    "색·글꼴·간격은 디자인 시스템 토큰만 쓴다 (하드코딩 금지)",
+    "View 에 비즈니스 로직을 두지 않는다"
+  ],
+  "rubric": {
+    "pass": 7.0,
+    "floor": 4,
+    "maxRounds": 3,
+    "criteria": [
+      { "name": "요구 기능 충족", "weight": 25, "critical": true, "check": "spec 수용 기준이 모두 동작하는가" },
+      { "name": "Swift 6 동시성", "weight": 25, "critical": true, "check": "경고 없이 컴파일되고 격리 경계(MainActor·actor·Sendable)가 맞는가" },
+      { "name": "MVVM 분리", "weight": 20, "check": "View 는 그리기만, 상태와 로직은 ViewModel, I/O 는 Service" },
+      { "name": "HIG·디자인 시스템", "weight": 15, "check": "토큰 사용, Dynamic Type·VoiceOver 라벨, 표준 컨트롤" },
+      { "name": "테스트·가독성", "weight": 15, "check": "수용 기준별 테스트, 이름만 보고 의도를 알 수 있는가" }
+    ]
+  }
+}

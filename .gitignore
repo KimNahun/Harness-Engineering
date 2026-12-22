@@ -1,33 +1,15 @@
-# Xcode
-xcuserdata/
-*.hmap
-*.ipa
-*.dSYM.zip
-*.dSYM
-timeline.xctimeline
-playground.xcworkspace
-.build/
-Carthage/Build/
-fastlane/report.xml
-fastlane/Preview.html
-fastlane/screenshots/**/*.png
-fastlane/test_output
-
 # macOS
 .DS_Store
 
-# Secrets (절대 커밋 금지)
-Secrets.xcconfig
-*.p12
-*.pem
+# 하네스 실행 중 생기는 파일 (spec·평가 기록·단계 표시)
+.harness/
+
+# 로컬 전용 Claude Code 설정
+.claude/settings.local.json
+
+# 비밀 값
 .env
 .env.*
-
-# Harness (자동 생성 파일)
-output/
-docs/
-SPEC.md
-QA_REPORT.md
-BUILD_RESULT.md
-FEEDBACK_LOG.md
-PROJECT_CONTEXT.md
+*.pem
+*.p12
+*.key

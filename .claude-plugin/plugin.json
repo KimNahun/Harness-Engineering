@@ -1,0 +1,27 @@
+{
+  "name": "harness-engineering",
+  "version": "1.0.0",
+  "description": "Planner·Test-writer·Generator·Evaluator 를 나누고 훅으로 TDD·검증·위험 명령을 강제하는 Claude Code 하네스. 스택은 harness.json 한 파일로 바꾼다.",
+  "author": {
+    "name": "KimNahun"
+  },
+  "homepage": "https://github.com/KimNahun/Harness-Engineering",
+  "repository": "https://github.com/KimNahun/Harness-Engineering",
+  "license": "MIT",
+  "keywords": [
+    "harness-engineering",
+    "tdd",
+    "agents",
+    "hooks",
+    "code-review"
+  ],
+  "commands": "./.claude/commands/",
+  "agents": [
+    "./.claude/agents/explorer.md",
+    "./.claude/agents/planner.md",
+    "./.claude/agents/test-writer.md",
+    "./.claude/agents/generator.md",
+    "./.claude/agents/evaluator.md"
+  ],
+  "hooks": "./.claude-plugin/hooks.json"
+}

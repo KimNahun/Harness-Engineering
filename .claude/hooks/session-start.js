@@ -17,7 +17,7 @@ const lib = path.join(__dirname, 'lib');
 const examples = path.join(__dirname, '..', '..', 'examples');
 const out = [];
 if (fs.existsSync(path.join(root, FILE))) out.push(`하네스 도구 경로 H=${lib} (config.js·spec.js·tdd.js)`);
-else out.push(`이 프로젝트에는 ${FILE} 이 없습니다. /harness-init 으로 만들 수 있습니다 (예시: ${examples})`);
+else out.push(`이 프로젝트에는 ${FILE} 이 없습니다. /harness-init (플러그인 설치면 /harness-engineering:harness-init) 으로 만들 수 있습니다 (예시: ${examples})`);
 const has = (f) => fs.existsSync(path.join(dir, f));
 const read = (f) => {
   try {

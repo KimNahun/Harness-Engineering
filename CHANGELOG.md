@@ -2,6 +2,12 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/)
 
+## [Unreleased]
+
+### 바뀜
+- 불합격이고 `고칠 것` 에 빠진 테스트가 있으면 테스트 단계로 돌아가 재현 테스트부터 쓰고 RED 를 다시 기록한다
+- `__pycache__`·`.pyc` 는 바뀐 파일·RED 테스트 파일에서 뺀다
+
 ## [1.1.0] - 2026-12-22
 
 ### 추가

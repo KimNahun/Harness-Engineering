@@ -44,3 +44,11 @@ test('끝난 작업(done)은 넣지 않는다', () => {
   put(root, 'done', '');
   assert.doesNotMatch(start(root).stdout, /진행 중인/);
 });
+
+test('평가가 10회를 넘어도 마지막 회차를 맞게 고른다', () => {
+  const root = tmpProject(validConfig());
+  put(root, 'spec.json', '{}');
+  put(root, 'eval-2.md', '판정: 불합격');
+  put(root, 'eval-10.md', '판정: 합격');
+  assert.match(start(root).stdout, /평가 2회, 마지막: 판정: 합격/);
+});

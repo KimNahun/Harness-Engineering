@@ -37,7 +37,7 @@ let title = '';
 try {
   title = JSON.parse(read('spec.json')).title;
 } catch {}
-const evals = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^eval-\d+\.md$/.test(f)).sort() : [];
+const evals = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^eval-\d+\.md$/.test(f)).sort((a, b) => parseInt(a.slice(5), 10) - parseInt(b.slice(5), 10)) : [];
 const last = evals.length ? read(evals[evals.length - 1]).split('\n')[0] : '';
 let verify = '';
 try {

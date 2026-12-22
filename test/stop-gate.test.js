@@ -99,3 +99,19 @@ test('TDD: 작은 수정(size quick)은 테스트 없이 통과', () => {
   fs.writeFileSync(path.join(root, 'src', 'a.js'), '2');
   assert.strictEqual(stop(root).code, 0);
 });
+
+test('TDD: 게이트 통과 뒤 테스트만 고쳐도 다시 검사한다', () => {
+  const cfg = validConfig({ tdd: true, paths: { source: ['src/'], tests: ['test/'] }, commands: { build: '', lint: '', test: 'true' } });
+  const root = tmpProject(cfg);
+  sh(root, 'git init -q && git config user.email t@t && git config user.name t && mkdir -p src test && echo 1 > src/a.js');
+  sh(root, 'printf ".harness/\\n" > .gitignore && git add -A && git commit -qm init');
+  const t = path.join(root, 'test', 'a.test.js');
+  fs.writeFileSync(t, 'expect 2');
+  fs.mkdirSync(path.join(root, '.harness'));
+  const sha1 = require('crypto').createHash('sha1').update('expect 2').digest('hex');
+  fs.writeFileSync(path.join(root, '.harness', 'red.json'), JSON.stringify({ tests: { 'test/a.test.js': sha1 } }));
+  fs.writeFileSync(path.join(root, 'src', 'a.js'), '2');
+  assert.strictEqual(stop(root).code, 0);
+  fs.writeFileSync(t, 'expect anything');
+  assert.strictEqual(stop(root).code, 2);
+});

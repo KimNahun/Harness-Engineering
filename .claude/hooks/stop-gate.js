@@ -50,14 +50,24 @@ const save = (f, v) => {
   fs.writeFileSync(f, String(v));
 };
 
-// 소스 상태 지문: tracked 변경 내용 + 새 파일 이름.
-// ponytail: 새 파일의 내용 변경은 지문에 안 들어간다. 문제가 되면 해시에 내용을 더한다.
-const scope = cfg.paths.source.length ? cfg.paths.source : ['.'];
+// 소스 상태 지문: tracked 변경 내용 + 새 파일 이름과 내용.
+// tdd 면 테스트도 지문에 넣는다: 통과 뒤 테스트만 몰래 고쳐도 다시 검사하게.
+const scope = cfg.paths.source.length ? [...cfg.paths.source, ...(cfg.tdd ? cfg.paths.tests || [] : [])] : ['.'];
 const git = (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
 const diff = git(['diff', 'HEAD', '--', ...scope]);
 const untracked = git(['ls-files', '-o', '--exclude-standard', '--', ...scope]);
-const fingerprint =
-  diff.status === 0 ? crypto.createHash('sha1').update(diff.stdout + untracked.stdout).digest('hex') : '';
+function fingerprintOf() {
+  if (diff.status !== 0) return '';
+  const h = crypto.createHash('sha1').update(diff.stdout);
+  for (const f of untracked.stdout.split('\n').filter(Boolean)) {
+    h.update(`\0${f}\0`);
+    try {
+      h.update(fs.readFileSync(path.join(root, f)));
+    } catch {}
+  }
+  return h.digest('hex');
+}
+const fingerprint = fingerprintOf();
 if (fingerprint && read(okFile) === fingerprint) process.exit(0);
 
 function tddCheck() {

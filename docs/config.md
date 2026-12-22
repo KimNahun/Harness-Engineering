@@ -1,0 +1,30 @@
+# harness.json
+
+프로젝트마다 바꾸는 파일은 이것 하나입니다. 훅과 에이전트는 모두 이 파일만 보고 스택을 압니다.
+검증: `node .claude/hooks/lib/config.js harness.json`
+
+| 칸 | 형식 | 누가 쓰나 | 뜻 |
+|---|---|---|---|
+| `name` | 문자열 | 에이전트 | 프로젝트 이름 |
+| `stack` | 문자열 | 에이전트 | 언어·프레임워크·테스트 도구를 한 줄로. 에이전트가 코드 스타일과 도구를 여기서 고른다 |
+| `paths.source` | 경로 배열 | guard-write, stop-gate | Generator 단계에서만 고칠 수 있는 경로. `[]` 면 쓰기 차단을 끈다. `src/**/x/` 같은 glob 가능 |
+| `paths.tests` | 경로 배열 | guard-write | 언제나 쓸 수 있는 경로. source 안에 있어도 이쪽이 이긴다 |
+| `commands.build` | 셸 명령 | stop-gate, generator, evaluator | 컴파일·타입 검사. 안 쓰면 `""` |
+| `commands.lint` | 셸 명령 | 〃 | 형식·정적 분석 |
+| `commands.test` | 셸 명령 | 〃 | 테스트 |
+| `checks[].ext` | 확장자 배열 | check-file | `".swift"` 처럼 점으로 시작 |
+| `checks[].run` | 셸 명령 | check-file | 파일을 고칠 때마다 돈다. 파일 경로는 `"$FILE"` 로 받는다 |
+| `secrets` | glob 배열 | secrets-check | 커밋에 들어가면 안 되는 파일. 슬래시 없으면 파일 이름, 있으면 경로 |
+| `rules` | 문자열 배열 | planner, generator, evaluator | 이 프로젝트의 약속. 평가에서 나온 규칙 후보가 승인되면 여기에 쌓인다 |
+| `rubric.criteria[]` | `{name, weight, check, critical?}` | planner, evaluator | 채점 항목. weight 합은 100 |
+| `rubric.pass` | 0~10 | evaluator | 가중 평균 합격선 |
+| `rubric.floor` | 0~10 | evaluator | `critical` 항목이 이 점수 이하면 총점과 상관없이 불합격 |
+| `rubric.maxRounds` | 정수 | /harness, stop-gate | 생성 ↔ 평가 반복 상한, 게이트 연속 실패 상한 |
+
+## 새 스택에 붙일 때
+
+1. `examples/` 에서 가장 가까운 것을 복사한다.
+2. `stack`, `paths`, `commands` 를 프로젝트에서 실제로 쓰는 명령으로 바꾼다. 터미널에서 한 번씩 돌려 보고 넣는다.
+3. `checks` 는 파일 하나만 빠르게 검사할 수 있는 명령만 넣는다. 오래 걸리면 비우고 `commands` 에 맡긴다.
+4. `rubric` 은 이 프로젝트에서 **틀리면 안 되는 것**을 `critical` 로 둔다. 2개를 넘기지 않는다. 다 치명이면 아무것도 치명이 아니다.
+5. 검증 명령을 돌린다.

@@ -33,7 +33,7 @@ harness.json        프로젝트마다 고치는 유일한 파일
 examples/           스택별 harness.json 예시 6개
 scripts/            demo-tdd.sh (훅 동작 시연)
 install.sh          복사 설치
-test/               훅·도구 테스트 90개
+test/               훅·도구·시연·플러그인 테스트 (CI: Node 20, 22)
 docs/               설정, 설계 이유, 장치 분류, 시연 출력, 연혁
 ```
 
@@ -226,8 +226,10 @@ git clone https://github.com/KimNahun/Harness-Engineering.git
 ## 개발
 
 ```bash
-node --test                                        # 테스트
+node --test                                        # 테스트 (시연 출력과 문서 일치 확인 포함)
 node .claude/hooks/lib/config.js examples/*.json   # 설정 검증
+./scripts/demo-tdd.sh                              # TDD 흐름 시연
+claude plugin validate .                           # 플러그인 매니페스트 검증
 ```
 
 ## License

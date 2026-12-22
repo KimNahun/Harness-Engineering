@@ -47,6 +47,20 @@ test('파이썬 바이트코드(__pycache__, .pyc)는 테스트 파일로 기록
   assert.deepStrictEqual(Object.keys(rec.tests), ['test/sum.test.js']);
 });
 
+test('불합격 뒤 테스트 단계로 돌아가 재현 테스트를 더하면 RED 를 다시 기록한다', () => {
+  const root = repo();
+  writeTest(root, "if (sum(1, 2) !== 3) { console.error('expected 3'); process.exit(1); }");
+  assert.strictEqual(run(root, 'red').status, 0);
+  fs.writeFileSync(path.join(root, 'src', 'sum.js'), 'module.exports = (a, b) => (a === 1 ? 3 : 0);\n');
+  fs.writeFileSync(path.join(root, '.harness', 'stage'), 'test');
+  fs.writeFileSync(path.join(root, 'test', 'edge.test.js'), "const sum = require('../src/sum');\nif (sum(2, 2) !== 4) { console.error('expected 4'); process.exit(1); }\n");
+  const r = run(root, 'red');
+  assert.strictEqual(r.status, 0, r.stderr);
+  const rec = JSON.parse(fs.readFileSync(path.join(root, '.harness', 'red.json'), 'utf8'));
+  assert.deepStrictEqual(Object.keys(rec.tests).sort(), ['test/edge.test.js', 'test/sum.test.js']);
+  assert.match(rec.output, /expected 4/);
+});
+
 test('이미 통과하는 테스트는 RED 로 인정하지 않는다', () => {
   const root = repo();
   writeTest(root, "if (sum(1, 2) !== 0) process.exit(1);");

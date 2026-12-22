@@ -18,25 +18,40 @@ const { projectRoot, load, under } = require('./config');
 const redPath = (root) => path.join(root, '.harness', 'red.json');
 const hash = (file) => crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex');
 
+// HEAD 대비 바뀐 파일 + 새 파일. harness.json 이 있는 폴더 기준 상대 경로.
+// -z 로 읽어 한글 등 비ASCII 경로가 8진수 이스케이프로 깨지지 않게, --relative 로 하위 폴더 설치에서도 맞게.
+function changedFiles(root) {
+  const run = (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  const diff = run(['diff', '--name-only', '-z', '--relative', 'HEAD']);
+  if (diff.status !== 0) throw new Error('git 저장소가 아니거나 커밋이 없어 바뀐 파일을 찾을 수 없습니다');
+  const untracked = run(['ls-files', '-z', '-o', '--exclude-standard']);
+  return [...new Set(`${diff.stdout}${untracked.stdout}`.split('\0').filter(Boolean))];
+}
+
 function changedTests(root, cfg) {
-  const r = spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: root, encoding: 'utf8' });
-  if (r.status !== 0) throw new Error('git 저장소가 아니라 바뀐 테스트 파일을 찾을 수 없습니다');
-  return r.stdout
-    .split('\n')
-    .filter(Boolean)
-    .map((l) => l.slice(3).replace(/^"|"$/g, '').split(' -> ').pop())
-    .filter((f) => under(f, cfg.paths.tests || []) && fs.existsSync(path.join(root, f)));
+  return changedFiles(root).filter((f) => under(f, cfg.paths.tests || []) && fs.existsSync(path.join(root, f)));
 }
 
 function red(root = projectRoot()) {
   const cfg = load(root);
   if (!cfg || !cfg.tdd) throw new Error('harness.json 의 tdd 가 true 가 아닙니다');
+  let stage = '';
+  try {
+    stage = fs.readFileSync(path.join(root, '.harness', 'stage'), 'utf8').trim();
+  } catch {}
+  if (stage === 'generate') {
+    throw new Error('생성 단계에서는 RED 를 다시 기록할 수 없습니다. 테스트를 고친 뒤 다시 기록하면 잠금이 무의미해집니다.');
+  }
   const files = changedTests(root, cfg);
   if (files.length === 0) throw new Error(`paths.tests(${(cfg.paths.tests || []).join(', ')}) 안에 새로 쓴 테스트가 없습니다`);
   const r = spawnSync('sh', ['-c', cfg.commands.test], { cwd: root, encoding: 'utf8', timeout: 10 * 60 * 1000 });
   const tail = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-30).join('\n');
   if (r.status === 0) {
     throw new Error(`테스트가 이미 통과합니다. RED 가 아닙니다: 새 테스트가 아직 없는 동작을 확인하는지 보세요.\n${tail}`);
+  }
+  // 명령을 못 찾음(127)·실행 불가(126)·시간 초과·신호 종료는 테스트 실패가 아니다
+  if (r.error || r.signal || r.status === null || r.status === 126 || r.status === 127) {
+    throw new Error(`테스트가 실패한 것이 아니라 테스트 명령이 제대로 돌지 않았습니다 (exit ${r.status}${r.signal ? `, ${r.signal}` : ''}). commands.test 를 확인하세요.\n${tail}`);
   }
   const record = {
     at: new Date().toISOString(),
@@ -59,7 +74,7 @@ function changedSinceRed(root = projectRoot()) {
     .map(([f]) => f);
 }
 
-module.exports = { red, changedSinceRed, redPath };
+module.exports = { red, changedSinceRed, changedFiles, redPath };
 
 if (require.main === module) {
   const cmd = process.argv[2];

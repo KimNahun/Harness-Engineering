@@ -59,3 +59,32 @@ test('RED 이후 테스트를 고치면 check 가 잡는다', () => {
   assert.strictEqual(r.status, 1);
   assert.match(r.stderr, /test\/sum.test.js/);
 });
+
+test('한글 이름 테스트 파일도 찾는다', () => {
+  const root = repo();
+  fs.writeFileSync(path.join(root, 'test', '합계.test.js'), "const sum = require('../src/sum');\nif (sum(1, 2) !== 3) process.exit(1);\n");
+  const r = run(root, 'red');
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stdout, /합계\.test\.js/);
+});
+
+test('테스트 명령 자체가 안 돌면(exit 127) RED 로 인정하지 않는다', () => {
+  const root = repo();
+  const cfg = JSON.parse(fs.readFileSync(path.join(root, 'harness.json'), 'utf8'));
+  cfg.commands.test = 'nod --test';
+  fs.writeFileSync(path.join(root, 'harness.json'), JSON.stringify(cfg));
+  writeTest(root, "if (sum(1, 2) !== 3) process.exit(1);");
+  const r = run(root, 'red');
+  assert.strictEqual(r.status, 2);
+  assert.match(r.stderr, /제대로 돌지 않았습니다/);
+});
+
+test('생성 단계에서는 RED 를 다시 기록할 수 없다', () => {
+  const root = repo();
+  writeTest(root, "if (sum(1, 2) !== 3) process.exit(1);");
+  fs.mkdirSync(path.join(root, '.harness'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.harness', 'stage'), 'generate');
+  const r = run(root, 'red');
+  assert.strictEqual(r.status, 2);
+  assert.match(r.stderr, /생성 단계/);
+});

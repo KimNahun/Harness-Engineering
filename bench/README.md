@@ -29,6 +29,15 @@
 4. 숨긴 테스트를 결과 코드에 돌려 통과 수를 센다. 에이전트가 쓴 테스트도 따로 돌린다
 5. `results/<과제>-<조건>-<회차>/` 에 Claude 출력(비용·턴), 숨긴 테스트 출력, 최종 diff, 하네스 작업 파일을 남긴다
 
+## 두 가지 설정
+
+| 결과 폴더 | 모델 | 보는 것 |
+|---|---|---|
+| `results/` | 메인 opus, 하네스 하위 에이전트는 정의대로 | 실제로 쓰는 그대로의 차이 |
+| `results-<모델>/` | 메인·하위 에이전트 전부 한 모델 (`BENCH_ONE_MODEL=<모델 id>`) | 모델 차이를 뺀 하네스 구조만의 차이 |
+
+`BENCH_ONE_MODEL` 은 `CLAUDE_CODE_SUBAGENT_MODEL` 과 opus·sonnet·haiku 별칭을 모두 그 모델로 돌린다. 각 실행의 `claude.json` `modelUsage` 에 그 모델 하나만 있는지로 확인할 수 있다.
+
 ## 공정성을 위해
 
 - 두 조건의 메인 모델·과제 문장·시작 코드가 같다. 하네스 쪽 하위 에이전트는 정의대로(planner·evaluator opus, generator·test-writer sonnet, explorer haiku)
@@ -38,6 +47,9 @@
 ## 다시 돌리기
 
 ```bash
-bench/run-all.sh 3 4     # 회차 3, 동시 4
-node bench/report.js     # RESULTS.md, chart.svg 다시 만들기
+bench/run-all.sh 3 3                                   # 메인 opus, 회차 3, 동시 3
+BENCH_ONE_MODEL=claude-haiku-5-5 bench/run-all.sh 3 3  # 전부 haiku
+node bench/sanitize.js   # 공개 전: 결과 파일의 PC 경로 → <repo>·~·<tmp>, 세션 id 삭제
+node bench/report.js     # RESULTS.md, chart-<설정>.svg
+node bench/example.js    # 평가를 가장 많이 돈 실행을 docs/example-run.md 로
 ```

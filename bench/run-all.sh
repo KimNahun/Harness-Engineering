@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# 전체 벤치마크: 과제 × 조건(baseline, harness) × 회차를 동시에 N 개씩 돌린다.
+#   bench/run-all.sh [회차=3] [동시=4]
+set -uo pipefail
+B="$(cd "$(dirname "$0")" && pwd)"
+reps="${1:-3}" par="${2:-4}"
+for t in "$B"/tasks/*/; do
+  for r in $(seq 1 "$reps"); do
+    for a in harness baseline; do echo "$(basename "$t") $a $r"; done
+  done
+done | xargs -P "$par" -L 1 bash -c '"$0"/run.sh "$1" "$2" "$3" > "$0/results/$1-$2-$3.log" 2>&1' "$B"
+node "$B/report.js" > /dev/null && echo "끝: $B/RESULTS.md"

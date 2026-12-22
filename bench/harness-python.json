@@ -1,0 +1,20 @@
+{
+  "name": "bench-python",
+  "stack": "Python 3 표준 라이브러리 · unittest · 외부 패키지 없음",
+  "tdd": true,
+  "paths": { "source": ["app/"], "tests": ["tests/"] },
+  "commands": { "build": "python3 -m compileall -q app", "lint": "", "test": "python3 -m unittest discover -s tests -t ." },
+  "checks": [{ "ext": [".py"], "run": "python3 -m py_compile \"$FILE\"" }],
+  "secrets": [".env*"],
+  "rules": [],
+  "rubric": {
+    "pass": 7.5,
+    "floor": 5,
+    "maxRounds": 3,
+    "criteria": [
+      { "name": "요구 충족", "weight": 60, "critical": true, "check": "TASK.md 의 모든 규칙과 예외가 테스트로 확인되는가" },
+      { "name": "경계 처리", "weight": 25, "check": "빈 값·음수·큰 값·잘못된 입력" },
+      { "name": "단순성", "weight": 15, "check": "필요 없는 코드가 없는가" }
+    ]
+  }
+}

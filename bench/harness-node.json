@@ -1,0 +1,20 @@
+{
+  "name": "bench-node",
+  "stack": "Node.js 20+ · node:test · 외부 패키지 없음",
+  "tdd": true,
+  "paths": { "source": ["src/"], "tests": ["test/"] },
+  "commands": { "build": "node --check src/*.js", "lint": "", "test": "node --test" },
+  "checks": [{ "ext": [".js"], "run": "node --check \"$FILE\"" }],
+  "secrets": [".env*"],
+  "rules": [],
+  "rubric": {
+    "pass": 7.5,
+    "floor": 5,
+    "maxRounds": 3,
+    "criteria": [
+      { "name": "요구 충족", "weight": 60, "critical": true, "check": "TASK.md 의 모든 규칙과 예외가 테스트로 확인되는가" },
+      { "name": "경계 처리", "weight": 25, "check": "빈 값·음수·큰 값·잘못된 입력" },
+      { "name": "단순성", "weight": 15, "check": "필요 없는 코드가 없는가" }
+    ]
+  }
+}

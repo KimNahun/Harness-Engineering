@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 346052,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.5180536749999995,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 31604,
+    "cache_read_input_tokens": 396033,
+    "output_tokens": 5735,
+    "output_tokens_details": {
+      "thinking_tokens": 121
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 31604,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1160,
+        "cache_read_input_tokens": 42738,
+        "cache_creation_input_tokens": 773,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 773
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 50,
+      "outputTokens": 33056,
+      "cacheReadInputTokens": 590025,
+      "cacheCreationInputTokens": 85413,
+      "webSearchRequests": 0,
+      "costUSD": 1.301202,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7192,
+      "cacheCreationEphemeral5mInputTokens": 53809,
+      "cacheCreationEphemeral1hInputTokens": 31604,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 2154,
+      "cacheReadInputTokens": 19380,
+      "cacheCreationInputTokens": 9267,
+      "webSearchRequests": 0,
+      "costUSD": 0.0024297750000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 325,
+      "cacheCreationEphemeral5mInputTokens": 9267,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 10431,
+      "cacheReadInputTokens": 112209,
+      "cacheCreationInputTokens": 39542,
+      "webSearchRequests": 0,
+      "costUSD": 0.21442189999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 854,
+      "cacheCreationEphemeral5mInputTokens": 39542,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`TASK.md` 요구사항을 구현했고 평가 1회차에 합격했습니다. 커밋은 `15fc3ca` 하나입니다.\n\n- **크기:** full (테스트 → 생성 → 평가)\n- **회차:** 1회\n- **최종 점수:** 9.0 / 10 (합격선 7.5). 요구 충족·경계 처리·단순성 모두 9점입니다.\n- **기준 통과:** 수용 기준 27개 모두 통과, 테스트 25개 모두 통과\n- **바꾼 파일:**\n  - `src/semver.js`: `compare` 와 `satisfies` 구현. 외부 패키지는 쓰지 않았고, 아주 큰 숫자도 정확히 비교합니다.\n  - `test/semver.test.js`: 새로 만든 테스트 파일. 구현보다 먼저 써서 실패부터 확인했습니다.\n\n**정한 가정** (`TASK.md` 에 없어서 추천안으로 정한 것입니다. 다르면 알려 주세요):\n- A1: 범위 안의 버전도 `v` 접두사와 빌드(`+...`)를 허용합니다.\n- A2: 버전 문자열 앞뒤에 공백이 있으면 `TypeError` 입니다.\n- A3: `>= 1.2.3` 처럼 연산자 뒤에 공백이 있으면 `TypeError` 입니다.\n- A4: x 범위는 `*`, `1.x`, `1.2.x` 세 가지 꼴만 받습니다. 아래는 모두 `TypeError` 입니다.\n  - `1`, `1.2` 같은 부분 버전\n  - `1.X`, `1.*`, `1.x.x`\n  - `^1.x`, `>=1.x`\n  - x 범위에 프리릴리스·빌드가 붙은 것\n- A5: `^1.2.3-beta.1` 은 `>=1.2.3-beta.1 <2.0.0` 처럼, 프리릴리스는 아래 경계에만 붙습니다.\n- A6: `1.0.0 ||` 처럼 `||` 묶음이 비어 있으면 모든 버전으로 봅니다. 단, 프리릴리스 버전은 만족하지 않습니다.\n- A7: 빌드 식별자는 앞자리 0을 허용합니다.\n- A8: 숫자 자릿수 제한은 없습니다.\n- A9: 문자열이 아닌 인자는 모두 `TypeError` 입니다.\n\n**남은 것** (평가자가 불합격 사유가 아니라 참고로만 남긴 것입니다):\n- A4 중 x 범위에 프리릴리스·빌드가 붙은 경우(`1.x-beta`, `1.2.x+b`)는 테스트가 없습니다. 실제 동작은 맞습니다.\n- 범위 형식이 틀려도 오류 메시지가 `invalid version` 으로 나옵니다. `invalid range` 로 바꾸면 원인을 찾기 쉽습니다.\n- 정규식 `OP_RE` 에 필요 없는 `s` 플래그가 붙어 있습니다.\n\n평가에서 나온 규칙 후보는 없어서 `harness.json` 은 그대로 두었습니다.",
+  "ttft_ms": 1183,
+  "type": "result",
+  "duration_ms": 362332,
+  "ttft_stream_ms": 878,
+  "time_to_request_ms": 148,
+  "first_content_frame_ms": 878,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

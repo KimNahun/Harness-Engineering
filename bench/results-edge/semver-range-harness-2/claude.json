@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 340900,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.4647929800000001,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 28982,
+    "cache_read_input_tokens": 352482,
+    "output_tokens": 5549,
+    "output_tokens_details": {
+      "thinking_tokens": 99
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 28982,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1337,
+        "cache_read_input_tokens": 40600,
+        "cache_creation_input_tokens": 289,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 289
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 46,
+      "outputTokens": 33783,
+      "cacheReadInputTokens": 532245,
+      "cacheCreationInputTokens": 83628,
+      "webSearchRequests": 0,
+      "costUSD": 1.2873789999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7524,
+      "cacheCreationEphemeral5mInputTokens": 54646,
+      "cacheCreationEphemeral1hInputTokens": 28982,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 3409,
+      "cacheReadInputTokens": 19413,
+      "cacheCreationInputTokens": 17574,
+      "webSearchRequests": 0,
+      "costUSD": 0.00409598,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 574,
+      "cacheCreationEphemeral5mInputTokens": 17574,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 8698,
+      "cacheReadInputTokens": 107745,
+      "cacheCreationInputTokens": 30211,
+      "webSearchRequests": 0,
+      "costUSD": 0.173318,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 743,
+      "cacheCreationEphemeral5mInputTokens": 30211,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`TASK.md` 요구사항을 구현했고 첫 회차 평가에서 합격했습니다. 점수는 8.8 / 10(합격선 7.5)입니다. 커밋은 `1102603` 하나입니다.\n\n- **크기 / 회차:** full, 1회차에 합격\n- **수용 기준:** 14개 모두 통과. 테스트 13/13, 빌드 검사(`node --check`) 통과\n- **항목별 점수:** 요구 충족 9, 경계 처리 8, 단순성 9\n- **바꾼 파일:** `src/semver.js`(구현), `test/semver.test.js`(새 테스트, 구현 전에 실패하는 것을 확인함)\n\n**합격했지만 고치지 않은 것** (평가가 지적한 항목. 합격이라 다음 회차를 돌리지 않았습니다)\n1. `1.x.x` 범위가 TypeError를 던집니다. 명세의 가정은 \"`1.x` 와 같은 뜻으로 받는다\"여서 가정과 실제 동작이 다릅니다.\n2. 범위에 줄바꿈이 섞이면 TypeError가 나긴 하지만, 의도한 형식 검사가 아니라 정규식 결과(null)를 그대로 쓰다가 우연히 나는 오류입니다(`src/semver.js:59`).\n3. 프리릴리스 규칙 테스트가 `>=` 연산자만 다룹니다. `<1.2.3-rc` 같은 다른 연산자는 동작은 맞는데 테스트가 없습니다.\n\n원하시면 `/harness` 로 이 세 가지를 고치겠습니다.\n\n**정한 가정** (전부 `.harness/spec.md` 의 `가정` 에 있습니다. 바로잡을 게 있으면 알려 주세요)\n- 문자열이 아닌 인자는 TypeError입니다. 버전 앞뒤 공백은 허용하지 않습니다.\n- 버전 앞의 `v` 는 소문자 하나만 허용합니다. 범위 안의 버전에도 붙일 수 있습니다(`=v1.2.3`).\n- 빌드 식별자는 앞자리 0을 허용합니다(`+001`).\n- 큰 숫자도 정확히 비교합니다(BigInt 사용).\n- `>= 1.2.3`(연산자 뒤 공백), `>>`, `=>`, `|||` 는 TypeError입니다.\n- 빈 범위, 공백만 있는 범위, `||` 옆의 빈 묶음은 모두 \"모든 버전\"으로 봅니다.\n- x 범위는 단독으로만 씁니다. `1`, `1.2`, `^1.x`, `>=1.x` 는 TypeError입니다.\n- `^`·`~` 뒤의 버전에 프리릴리스를 붙일 수 있습니다. `^0.0.0` 은 `>=0.0.0 <0.0.1` 입니다.\n- 프리릴리스 규칙은 `^`·`~`·x 범위를 풀어 쓴 뒤의 비교식에 적용합니다. 그래서 `1.2.3-beta` 는 `*` 를 만족하지 않습니다. 비교식의 연산자 종류는 따지지 않습니다.\n\n**규칙 후보** (승인하시면 `harness.json` `rules` 에 한 줄로 넣겠습니다)\n> 정규식 `exec` 결과는 null 검사 뒤에 쓴다. 틀린 입력은 우연한 런타임 오류가 아니라 명시적인 `TypeError` 로 거절한다.\n\n평가 결과는 `.harness/eval-1.md` 에 있습니다.",
+  "ttft_ms": 1837,
+  "type": "result",
+  "duration_ms": 347400,
+  "ttft_stream_ms": 742,
+  "time_to_request_ms": 154,
+  "first_content_frame_ms": 742,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

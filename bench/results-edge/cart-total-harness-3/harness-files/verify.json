@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-22T06:33:57.101Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "{ subtotal, discount, shipping, total } 을 돌려주고 subtotal = Σ price×qty 이며, 같은 sku 여러 줄은 수량을 합친다 (예: A 10000×2, B 5000×1 → subtotal 25000, discount 0, shipping 3000, total 28000)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "items 가 배열이 아니면 (undefined, null, 객체, 문자열) TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "sku 가 빈 문자열이 아닌 문자열이 아니면 (없음, '', 숫자) TypeError. 항목 자체가 객체가 아니면 (null, 숫자) TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "price 가 0 이상 정수가 아니면 (-1, 1.5, '100', NaN, 없음) RangeError, qty 가 1 이상 정수가 아니면 (0, -1, 1.5, 없음) RangeError. price 0 은 허용",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "같은 sku 인데 price 가 다르면 (줄이 떨어져 있어도) RangeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "percent 쿠폰: rate 는 1~50 정수 (0, 51, 10.5, '10', 없음 → RangeError, 1·50 허용). 여러 장이면 rate 최대 한 장만 쓰고 할인은 subtotal×rate/100 의 10원 미만 버림 (12345×15% → 1850)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "fixed 쿠폰: amount 는 1 이상 정수 (0, -1, 1.5, 없음 → RangeError). 여러 장이면 모두 더하고 percent 뒤에 뺀다 (20000, percent 10 + fixed 1000 → 쿠폰 할인 3000)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "freeship 쿠폰이 있으면 subtotal−discount 가 50000 미만이어도 shipping 0",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C9",
+      "text": "percent·fixed·freeship 이 아닌 type (없음 포함) 은 TypeError. options.coupons 가 없으면 빈 배열로 본다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C10",
+      "text": "쿠폰 할인 합계는 subtotal 을 넘지 않는다 (subtotal 10000, fixed 8000+5000 → discount 10000, shipping 3000, total 3000)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C11",
+      "text": "member 'gold' 면 쿠폰 할인 뒤 남은 금액의 3% (1원 미만 버림) 를 더 할인한다 (20000, percent 10 + fixed 1000 + gold → discount 3510; subtotal 10001 gold → 300). 'silver'·'GOLD'·없음은 추가 할인 없음",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C12",
+      "text": "배송비는 subtotal−discount 가 50000 이상이면 0, 미만이면 3000 (50000 → 0, 49999 → 3000, subtotal 52000 − fixed 3000 → 3000). items 가 빈 배열이면 0 (total 0)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C13",
+      "text": "options 를 생략해도 동작하고, total = subtotal − discount + shipping 이며 모든 값이 정수다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C14",
+      "text": "빌드와 전체 테스트가 통과한다 (node --check src/*.js, npm test)",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C11: gold 1원 미만 버림 (10001 -> 300) (0.033042ms)\n✔ C11: silver/GOLD/없음은 추가 할인 없음 (0.042708ms)\n✔ C12: 배송비 경계 50000 -> 0, 49999 -> 3000 (0.03275ms)\n✔ C12: 할인 후 금액 기준 (52000 - fixed 3000 -> 배송 3000) (0.037542ms)\n✔ C12: items 빈 배열이면 전부 0 (0.045292ms)\n✔ C13: options 생략 가능, total 식과 정수 (0.065125ms)\n✔ C13: 큰 금액에서도 정수 (1e9 x 1000) (0.050917ms)\nℹ tests 28\nℹ suites 0\nℹ pass 28\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 108.374459"
+    }
+  ]
+}

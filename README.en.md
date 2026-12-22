@@ -72,6 +72,7 @@ Every block message ends with what to do next, so the agent can fix it from the 
 The same 8 tasks given to the same model twice — plain Claude Code vs. `/harness` — and graded by tests the agent never sees. Method and raw outputs: [bench/](bench/README.md), results: [bench/RESULTS.md](bench/RESULTS.md).
 
 - **Edge cases caught every time**: on the semver task, all 3 runs without the harness accepted invalid ranges like `>=1.2`; with the harness, per-criterion check commands and failing-tests-first caught it in all 3 → runs passing every hidden test 21/24 → **24/24**.
+  - A separate replication agrees: across 6 runs each on semver, perfect runs went **0/6 → 6/6** (Fisher's exact p ≈ 0.002). Two new rule-heavy tasks (phone normalization, order totals) were perfect either way ([full results](bench/RESULTS.md)).
 - **The evaluator rejects code that passes its tests**: with all 23 criteria green, it reproduced a Decimal 28-digit rounding bug, failed the round, and the generator fixed it with `Fraction` ([real run](docs/example-run.md)).
 - **Three harness bugs found and fixed**: headless runs stopped at open questions (two zero-score CSV runs), `__pycache__` recorded as RED tests, no path to add the evaluator's reproduction tests ([CHANGELOG](CHANGELOG.md)).
 
@@ -82,7 +83,7 @@ The same 8 tasks given to the same model twice — plain Claude Code vs. `/harne
 | time (mean) | 46 s | 297 s |
 | cost (mean, API-equivalent) | $0.24 | $1.26 |
 
-- Limit: 7 of 8 tasks were solved perfectly either way; the gap shows only on edge cases.
+- Limit: 9 of 10 tasks were solved perfectly either way; Opus follows most stated rules on its own, and the gap shows where a general rule applies somewhere less obvious.
 - Price: ~6× time and ~5× cost; small edits use `size: quick` to skip the test and review stages.
 
 ## Install

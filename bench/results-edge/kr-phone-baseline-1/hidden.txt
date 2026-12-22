@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: 010 기본
+ok 1 - 010 기본
+  ---
+  duration_ms: 0.83625
+  type: 'test'
+  ...
+# Subtest: 무시할 문자
+ok 2 - 무시할 문자
+  ---
+  duration_ms: 0.085166
+  type: 'test'
+  ...
+# Subtest: 국제 표기
+ok 3 - 국제 표기
+  ---
+  duration_ms: 0.049791
+  type: 'test'
+  ...
+# Subtest: 국제 표기 뒤 0 하나만 지움
+ok 4 - 국제 표기 뒤 0 하나만 지움
+  ---
+  duration_ms: 0.082
+  type: 'test'
+  ...
+# Subtest: 구 휴대폰 10·11자리
+ok 5 - 구 휴대폰 10·11자리
+  ---
+  duration_ms: 0.066708
+  type: 'test'
+  ...
+# Subtest: 서울 9·10자리
+ok 6 - 서울 9·10자리
+  ---
+  duration_ms: 0.058625
+  type: 'test'
+  ...
+# Subtest: 지역번호 10·11자리
+ok 7 - 지역번호 10·11자리
+  ---
+  duration_ms: 0.054667
+  type: 'test'
+  ...
+# Subtest: 070
+ok 8 - 070
+  ---
+  duration_ms: 0.041083
+  type: 'test'
+  ...
+# Subtest: 대표번호
+ok 9 - 대표번호
+  ---
+  duration_ms: 0.053083
+  type: 'test'
+  ...
+# Subtest: 대표번호는 국제 표기 불가
+ok 10 - 대표번호는 국제 표기 불가
+  ---
+  duration_ms: 0.234209
+  type: 'test'
+  ...
+# Subtest: 대표번호 자릿수
+ok 11 - 대표번호 자릿수
+  ---
+  duration_ms: 0.072667
+  type: 'test'
+  ...
+# Subtest: 010 은 11자리만
+ok 12 - 010 은 11자리만
+  ---
+  duration_ms: 0.058209
+  type: 'test'
+  ...
+# Subtest: 070 은 11자리만
+ok 13 - 070 은 11자리만
+  ---
+  duration_ms: 0.04025
+  type: 'test'
+  ...
+# Subtest: 서울 자릿수 밖
+ok 14 - 서울 자릿수 밖
+  ---
+  duration_ms: 0.06
+  type: 'test'
+  ...
+# Subtest: 지역번호 자릿수 밖
+ok 15 - 지역번호 자릿수 밖
+  ---
+  duration_ms: 1.314209
+  type: 'test'
+  ...
+# Subtest: 표에 없는 앞자리
+ok 16 - 표에 없는 앞자리
+  ---
+  duration_ms: 0.111916
+  type: 'test'
+  ...
+# Subtest: 다른 글자
+ok 17 - 다른 글자
+  ---
+  duration_ms: 0.050792
+  type: 'test'
+  ...
+# Subtest: + 는 맨 앞 +82 만
+ok 18 - + 는 맨 앞 +82 만
+  ---
+  duration_ms: 0.054875
+  type: 'test'
+  ...
+# Subtest: 빈 값
+ok 19 - 빈 값
+  ---
+  duration_ms: 0.042
+  type: 'test'
+  ...
+# Subtest: 문자열 아님
+ok 20 - 문자열 아님
+  ---
+  duration_ms: 0.074584
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91.632959

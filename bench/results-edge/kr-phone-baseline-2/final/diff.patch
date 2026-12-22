@@ -1,0 +1,219 @@
+diff --git a/src/phone.js b/src/phone.js
+index fafd208..94600b5 100644
+--- a/src/phone.js
++++ b/src/phone.js
+@@ -1,7 +1,75 @@
+ 'use strict';
+ 
++// 3자리 앞자리 → 허용 자릿수
++const THREE_DIGIT_PREFIXES = new Map([
++  ['010', [11]],
++  ['011', [10, 11]],
++  ['016', [10, 11]],
++  ['017', [10, 11]],
++  ['018', [10, 11]],
++  ['019', [10, 11]],
++  ['070', [11]],
++]);
++for (const area of [
++  '031', '032', '033',
++  '041', '042', '043', '044',
++  '051', '052', '053', '054', '055',
++  '061', '062', '063', '064',
++]) {
++  THREE_DIGIT_PREFIXES.set(area, [10, 11]);
++}
++
++const ALLOWED = /^[0-9+\s\-.()]*$/;
++const IGNORED = /[\s\-.()]/g;
++
++function invalid(input) {
++  return new TypeError(`invalid Korean phone number: ${JSON.stringify(input)}`);
++}
++
++function format(digits, prefixLength) {
++  const rest = digits.slice(prefixLength);
++  const middleLength = rest.length - 4;
++  return `${digits.slice(0, prefixLength)}-${rest.slice(0, middleLength)}-${rest.slice(middleLength)}`;
++}
++
+ function normalize(input) {
+-  throw new Error('not implemented');
++  if (typeof input !== 'string') {
++    throw new TypeError(`expected a string, got ${input === null ? 'null' : typeof input}`);
++  }
++  if (!ALLOWED.test(input)) throw invalid(input);
++
++  let s = input.replace(IGNORED, '');
++  let international = false;
++
++  if (s.startsWith('+')) {
++    if (!s.startsWith('+82')) throw invalid(input);
++    s = s.slice(3);
++    if (s.startsWith('0')) s = s.slice(1);
++    s = '0' + s;
++    international = true;
++  }
++
++  // 이 시점에서는 숫자만 남아 있어야 한다 ('+' 는 맨 앞 '+82' 로만 허용)
++  if (!/^[0-9]+$/.test(s)) throw invalid(input);
++
++  const len = s.length;
++
++  // 대표번호
++  if (/^1[568]/.test(s)) {
++    if (international || len !== 8) throw invalid(input);
++    return `${s.slice(0, 4)}-${s.slice(4)}`;
++  }
++
++  // 서울
++  if (s.startsWith('02')) {
++    if (len !== 9 && len !== 10) throw invalid(input);
++    return format(s, 2);
++  }
++
++  const lengths = THREE_DIGIT_PREFIXES.get(s.slice(0, 3));
++  if (lengths && lengths.includes(len)) return format(s, 3);
++
++  throw invalid(input);
+ }
+ 
+ module.exports = { normalize };
+diff --git a/test/.gitkeep b/test/.gitkeep
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/test/phone.test.js b/test/phone.test.js
+new file mode 100644
+index 0000000..61ca4b3
+--- /dev/null
++++ b/test/phone.test.js
+@@ -0,0 +1,129 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { normalize } = require('../src/phone.js');
++
++const valid = [
++  // 010
++  ['01012345678', '010-1234-5678'],
++  ['010-1234-5678', '010-1234-5678'],
++  ['010 1234 5678', '010-1234-5678'],
++  ['010.1234.5678', '010-1234-5678'],
++  ['(010) 1234-5678', '010-1234-5678'],
++  ['  0 1 0-12 34-56 78  ', '010-1234-5678'],
++  // 011, 016~019
++  ['0111234567', '011-123-4567'],
++  ['01112345678', '011-1234-5678'],
++  ['016-123-4567', '016-123-4567'],
++  ['0171234567', '017-123-4567'],
++  ['01812345678', '018-1234-5678'],
++  ['019 1234 5678', '019-1234-5678'],
++  // 02
++  ['021234567', '02-123-4567'],
++  ['0212345678', '02-1234-5678'],
++  ['(02) 123-4567', '02-123-4567'],
++  // 지역번호
++  ['0311234567', '031-123-4567'],
++  ['03112345678', '031-1234-5678'],
++  ['032-123-4567', '032-123-4567'],
++  ['033-1234-5678', '033-1234-5678'],
++  ['0411234567', '041-123-4567'],
++  ['0421234567', '042-123-4567'],
++  ['0431234567', '043-123-4567'],
++  ['0441234567', '044-123-4567'],
++  ['051-123-4567', '051-123-4567'],
++  ['0521234567', '052-123-4567'],
++  ['0531234567', '053-123-4567'],
++  ['0541234567', '054-123-4567'],
++  ['05512345678', '055-1234-5678'],
++  ['0611234567', '061-123-4567'],
++  ['0621234567', '062-123-4567'],
++  ['0631234567', '063-123-4567'],
++  ['064-123-4567', '064-123-4567'],
++  // 070
++  ['07012345678', '070-1234-5678'],
++  // 대표번호
++  ['15881234', '1588-1234'],
++  ['1644-1234', '1644-1234'],
++  ['1800 1234', '1800-1234'],
++  // 국제 표기
++  ['+82 10-1234-5678', '010-1234-5678'],
++  ['+82 (0)10 1234 5678', '010-1234-5678'],
++  ['+821012345678', '010-1234-5678'],
++  ['+8201012345678', '010-1234-5678'],
++  ['+82 2 123 4567', '02-123-4567'],
++  ['+82-2-1234-5678', '02-1234-5678'],
++  ['+82 31 123 4567', '031-123-4567'],
++  ['+82 70 1234 5678', '070-1234-5678'],
++  ['+82 11 123 4567', '011-123-4567'],
++];
++
++for (const [input, expected] of valid) {
++  test(`normalize(${JSON.stringify(input)}) === ${expected}`, () => {
++    assert.equal(normalize(input), expected);
++  });
++}
++
++test('문자열이 아니면 TypeError', () => {
++  for (const v of [undefined, null, 1012345678, 0, true, {}, [], ['01012345678'], Symbol('x')]) {
++    assert.throws(() => normalize(v), TypeError);
++  }
++});
++
++const invalid = [
++  // 빈 값
++  '',
++  '   ',
++  '()-.',
++  // 허용되지 않은 문자
++  '010-1234-567a',
++  '010/1234/5678',
++  '010_1234_5678',
++  '０１０-1234-5678', // 전각 숫자
++  '010-1234-5678#',
++  '010+12345678',
++  // + 위치/국가번호
++  '+1 010 1234 5678',
++  '+8',
++  '+',
++  '+82',
++  '++821012345678',
++  '+82+1012345678',
++  '01012345678+',
++  // 자릿수 오류
++  '0101234567', // 010 은 11자리만
++  '010123456789',
++  '011123456', // 9자리
++  '011123456789', // 12자리
++  '02123456', // 8자리
++  '02123456789', // 11자리
++  '031123456',
++  '031123456789',
++  '0701234567', // 070 은 11자리만
++  '1588123',
++  '158812345',
++  // 표에 없는 앞자리
++  '0351234567',
++  '0121234567',
++  '08012345678',
++  '0501234567',
++  '0651234567',
++  '00012345678',
++  '1234-5678',
++  '1900-1234',
++  '01',
++  '0',
++  // 대표번호는 국제 표기 불가
++  '+82 1588 1234',
++  '+82 0 1588 1234',
++  '+82 1644-1234',
++  // +82 뒤 0 은 하나만 지운다
++  '+82 00 10 1234 5678',
++];
++
++for (const input of invalid) {
++  test(`normalize(${JSON.stringify(input)}) throws TypeError`, () => {
++    assert.throws(() => normalize(input), TypeError);
++  });
++}

@@ -1,0 +1,38 @@
+{
+  "title": "src/cart.js 의 total(items, options) 구현 — 상품 검증·병합, 쿠폰, 골드 회원 할인, 배송비",
+  "size": "full",
+  "criteria": [
+    { "id": "C1", "text": "items 가 배열이 아니면(undefined, null, 객체, 문자열) TypeError 를 던진다. 배열 원소가 객체가 아니면(null, 숫자) TypeError", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C1:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C2", "text": "sku 가 빈 문자열이거나 문자열이 아니면(없음, 숫자, null) TypeError 를 던진다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C2:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C3", "text": "price 가 0 이상 정수가 아니면(-1, 1.5, NaN, Infinity, '100', 없음) RangeError 를 던지고, price 0 은 허용한다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C3:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C4", "text": "qty 가 1 이상 정수가 아니면(0, -1, 1.5, '2', 없음) RangeError 를 던진다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C4:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C5", "text": "같은 sku 여러 줄은 수량을 합쳐 계산하고(결과 subtotal 이 price×합친 qty), 같은 sku 인데 price 가 다르면 RangeError 를 던진다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C5:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C6", "text": "subtotal = Σ price×qty 이고, items 가 빈 배열이면 { subtotal: 0, discount: 0, shipping: 0, total: 0 } 을 돌려준다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C6:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C7", "text": "percent 쿠폰 rate 가 1~50 정수가 아니면(0, 51, 10.5, 없음) RangeError, 1 과 50 은 허용하며, 여러 장이면 rate 가 가장 큰 한 장만 적용한다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C7:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C8", "text": "percent 할인은 subtotal×rate/100 을 10원 미만 버림한다 (예: subtotal 12,345, rate 10 → 1,230)", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C8:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C9", "text": "fixed 쿠폰 amount 가 1 이상 정수가 아니면(0, -1, 1.5, 없음) RangeError, 여러 장이면 모두 합쳐 percent 할인 뒤에 더한다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C9:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C10", "text": "쿠폰 할인 합계는 subtotal 을 넘지 않는다 (fixed 합이 남은 금액보다 커도 쿠폰 할인 = subtotal, total 은 음수가 되지 않는다)", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C10:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C11", "text": "freeship 쿠폰이 있으면 subtotal−discount 가 50,000 미만이어도 shipping 은 0 이다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C11:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C12", "text": "쿠폰 type 이 percent·fixed·freeship 이 아니거나(없음, 'bogus') 쿠폰이 객체가 아니면 TypeError, options.coupons 가 주어졌는데 배열이 아니면 TypeError", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C12:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C13", "text": "member 가 'gold' 면 쿠폰 할인 뒤 남은 금액의 3% 를 1원 미만 버림해 더 할인한다 (예: 남은 금액 10,001 → 300). 'silver'·'GOLD'·없음은 추가 할인 0", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C13:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C14", "text": "shipping 은 subtotal−discount 가 50,000 이상이면 0, 49,999 이하면 3,000 이며 할인 뒤 금액 기준이다 (subtotal 50,000 + 할인으로 49,999 이하 → 3,000)", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C14:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C15", "text": "discount = 쿠폰 할인 + 회원 할인, total = subtotal − discount + shipping 이고 네 값 모두 정수다 (percent+fixed+gold+배송비 복합 예시로 확인)", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C15:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C16", "text": "options 를 생략하거나 {} 를 넘기면 쿠폰·회원 할인 없이 계산한다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C16:' 2>&1); s=$?; echo \"$out\" | tail -25; [ $s -eq 0 ] && echo \"$out\" | grep -Eq '^# pass [1-9]'" },
+    { "id": "C17", "text": "빌드 검사와 전체 테스트가 통과한다", "verify": "node --check src/cart.js && npm test" }
+  ],
+  "outOfScope": [
+    "Number.MAX_SAFE_INTEGER 를 넘는 금액 검출",
+    "options 가 null 인 경우의 동작",
+    "src/cart.js 외 파일 추가, 외부 패키지"
+  ],
+  "risks": [
+    "--test-name-pattern 이 아무 테스트에도 맞지 않으면 node --test 가 0 으로 끝나므로 verify 는 '# pass N(≥1)' 을 함께 확인한다",
+    "percent 계산의 부동소수 오차 — 정수 연산(Math.floor(subtotal*rate/1000)*10)으로 피한다"
+  ],
+  "questions": [
+    "배열 원소가 객체가 아닐 때 오류 종류 — TypeError",
+    "options.coupons 가 배열이 아닐 때 — TypeError",
+    "검증 순서 — 상품을 줄 순서대로 sku→price→qty, 그다음 쿠폰을 순서대로 모두 검증(안 쓰이는 percent 도 검증)",
+    "빈 items + 쿠폰 — 쿠폰 검증은 하고 결과는 전부 0"
+  ]
+}

@@ -1,0 +1,21 @@
+✔ C1 compare 숫자 비교와 v 접두 (1.169625ms)
+✔ C2 compare 빌드 메타데이터 무시 (0.10575ms)
+✔ C3 compare 프리릴리스 순서 (0.115792ms)
+✔ C4 compare 잘못된 버전은 TypeError (0.407709ms)
+✔ C5 compare 큰 숫자 정확 비교 (0.066042ms)
+✔ C6 satisfies 단일 비교식 (0.3545ms)
+✔ C7 satisfies AND / OR / 공백 (0.09125ms)
+✔ C8 satisfies ^ 범위 (0.610042ms)
+✔ C9 satisfies ~ 범위 (0.144834ms)
+✔ C10 satisfies x 범위와 빈 범위 (0.135083ms)
+✔ C11 satisfies 프리릴리스 규칙(AND 묶음 단위) (0.154583ms)
+✔ C12 satisfies 잘못된 범위/버전은 TypeError (0.261834ms)
+✔ C13 export 는 compare, satisfies 만 (0.801834ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.1335

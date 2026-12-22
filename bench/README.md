@@ -36,7 +36,7 @@
 | `results/` | 메인 opus, 하네스 하위 에이전트는 정의대로 | 실제로 쓰는 그대로의 차이 |
 | `results-<모델>/` | 메인·하위 에이전트 전부 한 모델 (`BENCH_ONE_MODEL=<모델 id>`) | 모델 차이를 뺀 하네스 구조만의 차이 |
 
-지금 [RESULTS.md](RESULTS.md) 에는 `results/` (메인 opus) 결과만 있다.
+지금 [RESULTS.md](RESULTS.md) 에는 메인 opus 결과 두 묶음이 있다: `results/` (기본 과제 8개), `results-edge/` (경계 사례가 많은 과제 3개 재실험).
 
 `BENCH_ONE_MODEL` 은 `CLAUDE_CODE_SUBAGENT_MODEL` 과 opus·sonnet·haiku 별칭을 모두 그 모델로 돌린다. 각 실행의 `claude.json` `modelUsage` 에 그 모델 하나만 있는지로 확인할 수 있다.
 
@@ -51,6 +51,7 @@
 ```bash
 bench/run-all.sh 3 3                                   # 메인 opus, 회차 3, 동시 3
 BENCH_ONE_MODEL=claude-haiku-5-5 bench/run-all.sh 3 3  # 전부 haiku
+BENCH_OUT=results-edge BENCH_TASKS="kr-phone cart-total semver-range" bench/run-all.sh 3 12  # 경계 사례 과제만
 node bench/sanitize.js   # 공개 전: 결과 파일의 PC 경로 → <repo>·~·<tmp>, 세션 id 삭제
 node bench/report.js     # RESULTS.md, chart-<설정>.svg
 node bench/example.js    # 평가를 가장 많이 돈 실행을 docs/example-run.md 로

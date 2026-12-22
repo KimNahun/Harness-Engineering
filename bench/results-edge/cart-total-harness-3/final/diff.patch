@@ -1,0 +1,235 @@
+diff --git a/src/cart.js b/src/cart.js
+index b8d4fb7..aefc8e9 100644
+--- a/src/cart.js
++++ b/src/cart.js
+@@ -1,7 +1,53 @@
+ 'use strict';
+ 
+-function total(items, options) {
+-  throw new Error('not implemented');
++const isNonNegInt = (v) => Number.isInteger(v) && v >= 0;
++
++function total(items, options = {}) {
++  if (!Array.isArray(items)) throw new TypeError('items must be an array');
++  const { coupons = [], member } = options;
++  if (!Array.isArray(coupons)) throw new TypeError('coupons must be an array');
++
++  const prices = new Map();
++  const qtys = new Map();
++  for (const it of items) {
++    if (it === null || typeof it !== 'object') throw new TypeError('item must be an object');
++    if (typeof it.sku !== 'string' || it.sku === '') throw new TypeError('sku must be a non-empty string');
++    if (!isNonNegInt(it.price)) throw new RangeError('price must be a non-negative integer');
++    if (!Number.isInteger(it.qty) || it.qty < 1) throw new RangeError('qty must be a positive integer');
++    if (prices.has(it.sku) && prices.get(it.sku) !== it.price) {
++      throw new RangeError('same sku with different price');
++    }
++    prices.set(it.sku, it.price);
++    qtys.set(it.sku, (qtys.get(it.sku) || 0) + it.qty);
++  }
++
++  let maxRate = 0;
++  let fixed = 0;
++  let freeship = false;
++  for (const c of coupons) {
++    if (c === null || typeof c !== 'object') throw new TypeError('coupon must be an object');
++    if (c.type === 'percent') {
++      if (!Number.isInteger(c.rate) || c.rate < 1 || c.rate > 50) throw new RangeError('rate must be an integer 1..50');
++      maxRate = Math.max(maxRate, c.rate);
++    } else if (c.type === 'fixed') {
++      if (!Number.isInteger(c.amount) || c.amount < 1) throw new RangeError('amount must be a positive integer');
++      fixed += c.amount;
++    } else if (c.type === 'freeship') {
++      freeship = true;
++    } else {
++      throw new TypeError('unknown coupon type');
++    }
++  }
++
++  let subtotal = 0;
++  for (const [sku, qty] of qtys) subtotal += prices.get(sku) * qty;
++
++  const couponDiscount = Math.min(subtotal, Math.floor((subtotal * maxRate) / 1000) * 10 + fixed);
++  const gold = member === 'gold' ? Math.floor(((subtotal - couponDiscount) * 3) / 100) : 0;
++  const discount = couponDiscount + gold;
++  const shipping = items.length === 0 || freeship || subtotal - discount >= 50000 ? 0 : 3000;
++
++  return { subtotal, discount, shipping, total: subtotal - discount + shipping };
+ }
+ 
+ module.exports = { total };
+diff --git a/test/cart.test.js b/test/cart.test.js
+new file mode 100644
+index 0000000..ee1da39
+--- /dev/null
++++ b/test/cart.test.js
+@@ -0,0 +1,169 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { total } = require('../src/cart.js');
++
++const item = (sku = 'A', price = 10000, qty = 1) => ({ sku, price, qty });
++const pct = (rate) => ({ type: 'percent', rate });
++const fix = (amount) => ({ type: 'fixed', amount });
++const free = { type: 'freeship' };
++
++test('C1: 반환 모양과 예시 합계', () => {
++  const r = total([item('A', 10000, 2), item('B', 5000, 1)]);
++  assert.deepEqual(r, { subtotal: 25000, discount: 0, shipping: 3000, total: 28000 });
++});
++
++test('C1: 같은 sku 여러 줄은 수량을 합산', () => {
++  const r = total([item('A', 1000, 2), item('B', 500, 1), item('A', 1000, 3)]);
++  assert.equal(r.subtotal, 5500);
++});
++
++test('C2: items 비배열이면 TypeError', () => {
++  for (const bad of [undefined, null, {}, 'x']) {
++    assert.throws(() => total(bad), TypeError);
++  }
++});
++
++test('C3: sku 가 없음/빈 문자열/숫자면 TypeError', () => {
++  assert.throws(() => total([{ price: 100, qty: 1 }]), TypeError);
++  assert.throws(() => total([{ sku: '', price: 100, qty: 1 }]), TypeError);
++  assert.throws(() => total([{ sku: 5, price: 100, qty: 1 }]), TypeError);
++});
++
++test('C3: 항목이 null/숫자면 TypeError', () => {
++  assert.throws(() => total([null]), TypeError);
++  assert.throws(() => total([5]), TypeError);
++});
++
++test('C4: price 가 잘못되면 RangeError', () => {
++  for (const price of [-1, 1.5, '100', NaN]) {
++    assert.throws(() => total([{ sku: 'A', price, qty: 1 }]), RangeError, String(price));
++  }
++  assert.throws(() => total([{ sku: 'A', qty: 1 }]), RangeError);
++});
++
++test('C4: qty 가 잘못되면 RangeError', () => {
++  for (const qty of [0, -1, 1.5]) {
++    assert.throws(() => total([{ sku: 'A', price: 100, qty }]), RangeError, String(qty));
++  }
++  assert.throws(() => total([{ sku: 'A', price: 100 }]), RangeError);
++});
++
++test('C4: price 0 은 허용', () => {
++  const r = total([item('A', 0, 3)]);
++  assert.equal(r.subtotal, 0);
++  assert.equal(r.total, r.subtotal - r.discount + r.shipping);
++});
++
++test('C5: 같은 sku 다른 price 면 RangeError (떨어진 줄 포함)', () => {
++  assert.throws(() => total([item('A', 100, 1), item('A', 200, 1)]), RangeError);
++  assert.throws(() => total([item('A', 100, 1), item('B', 100, 1), item('A', 200, 1)]), RangeError);
++});
++
++test('C6: percent rate 가 잘못되면 RangeError', () => {
++  for (const rate of [0, 51, 10.5, '10']) {
++    assert.throws(() => total([item()], { coupons: [{ type: 'percent', rate }] }), RangeError, String(rate));
++  }
++  assert.throws(() => total([item()], { coupons: [{ type: 'percent' }] }), RangeError);
++});
++
++test('C6: rate 1 과 50 은 허용, 계산 확인', () => {
++  assert.equal(total([item('A', 100000, 1)], { coupons: [pct(1)] }).discount, 1000);
++  assert.equal(total([item('A', 100000, 1)], { coupons: [pct(50)] }).discount, 50000);
++});
++
++test('C6: 여러 장이면 최대 rate 한 장만', () => {
++  const r = total([item('A', 100000, 1)], { coupons: [pct(10), pct(30), pct(20)] });
++  assert.equal(r.discount, 30000);
++});
++
++test('C6: 10원 미만 버림 (12345 x 15% -> 1850)', () => {
++  const r = total([item('A', 12345, 1)], { coupons: [pct(15)] });
++  assert.equal(r.discount, 1850);
++});
++
++test('C7: fixed amount 가 잘못되면 RangeError', () => {
++  for (const amount of [0, -1, 1.5]) {
++    assert.throws(() => total([item()], { coupons: [{ type: 'fixed', amount }] }), RangeError, String(amount));
++  }
++  assert.throws(() => total([item()], { coupons: [{ type: 'fixed' }] }), RangeError);
++});
++
++test('C7: fixed 여러 장 합산', () => {
++  const r = total([item('A', 20000, 1)], { coupons: [fix(1000), fix(2000)] });
++  assert.equal(r.discount, 3000);
++});
++
++test('C7: percent 뒤 fixed 적용 (20000, 10% + 1000 -> 3000)', () => {
++  const r = total([item('A', 20000, 1)], { coupons: [fix(1000), pct(10)] });
++  assert.equal(r.discount, 3000);
++  assert.equal(r.total, 20000 - 3000 + 3000);
++});
++
++test('C8: freeship 이면 50000 미만이어도 shipping 0', () => {
++  const r = total([item('A', 10000, 1)], { coupons: [free] });
++  assert.equal(r.shipping, 0);
++  assert.equal(r.total, 10000);
++});
++
++test('C9: 알 수 없는 type / type 없음이면 TypeError', () => {
++  assert.throws(() => total([item()], { coupons: [{ type: 'bogus' }] }), TypeError);
++  assert.throws(() => total([item()], { coupons: [{ rate: 10 }] }), TypeError);
++});
++
++test('C9: coupons 가 없거나 배열이 아니면', () => {
++  assert.deepEqual(total([item('A', 10000, 1)], {}), { subtotal: 10000, discount: 0, shipping: 3000, total: 13000 });
++  assert.throws(() => total([item()], { coupons: 'x' }), TypeError);
++  assert.throws(() => total([item()], { coupons: [null] }), TypeError);
++});
++
++test('C10: 쿠폰 할인은 subtotal 을 넘지 않는다', () => {
++  const r = total([item('A', 10000, 1)], { coupons: [fix(8000), fix(5000)] });
++  assert.deepEqual(r, { subtotal: 10000, discount: 10000, shipping: 3000, total: 3000 });
++});
++
++test('C11: gold 는 쿠폰 뒤 남은 금액의 3% (20000 -> discount 3510)', () => {
++  const r = total([item('A', 20000, 1)], { coupons: [pct(10), fix(1000)], member: 'gold' });
++  assert.equal(r.discount, 3510);
++  assert.equal(r.total, 20000 - 3510 + 3000);
++});
++
++test('C11: gold 1원 미만 버림 (10001 -> 300)', () => {
++  const r = total([item('A', 10001, 1)], { member: 'gold' });
++  assert.equal(r.discount, 300);
++});
++
++test('C11: silver/GOLD/없음은 추가 할인 없음', () => {
++  for (const member of ['silver', 'GOLD', undefined]) {
++    assert.equal(total([item('A', 10000, 1)], { member }).discount, 0, String(member));
++  }
++});
++
++test('C12: 배송비 경계 50000 -> 0, 49999 -> 3000', () => {
++  assert.equal(total([item('A', 50000, 1)]).shipping, 0);
++  assert.equal(total([item('A', 49999, 1)]).shipping, 3000);
++});
++
++test('C12: 할인 후 금액 기준 (52000 - fixed 3000 -> 배송 3000)', () => {
++  const r = total([item('A', 52000, 1)], { coupons: [fix(3000)] });
++  assert.deepEqual(r, { subtotal: 52000, discount: 3000, shipping: 3000, total: 52000 });
++});
++
++test('C12: items 빈 배열이면 전부 0', () => {
++  assert.deepEqual(total([]), { subtotal: 0, discount: 0, shipping: 0, total: 0 });
++  assert.deepEqual(total([], { coupons: [fix(1000)], member: 'gold' }), { subtotal: 0, discount: 0, shipping: 0, total: 0 });
++});
++
++test('C13: options 생략 가능, total 식과 정수', () => {
++  const r = total([item('A', 12345, 2)]);
++  assert.equal(r.total, r.subtotal - r.discount + r.shipping);
++  for (const v of Object.values(r)) assert.ok(Number.isInteger(v));
++});
++
++test('C13: 큰 금액에서도 정수 (1e9 x 1000)', () => {
++  const r = total([item('A', 1e9, 1000)], { coupons: [pct(15), fix(7)], member: 'gold' });
++  assert.equal(r.subtotal, 1e12);
++  assert.equal(r.total, r.subtotal - r.discount + r.shipping);
++  for (const v of Object.values(r)) assert.ok(Number.isInteger(v));
++  assert.equal(r.discount, 150000000000 + 7 + Math.floor((1e12 - 150000000000 - 7) * 3 / 100));
++});

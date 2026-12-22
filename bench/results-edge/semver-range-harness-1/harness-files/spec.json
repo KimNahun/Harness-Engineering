@@ -1,0 +1,85 @@
+{
+  "title": "src/semver.js 에 compare(a, b) 와 satisfies(version, range) 구현 (외부 패키지 없음)",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "올바른 버전 형식(v 접두 1개, 프리릴리스, 빌드, 단독 0)을 받아들이고 v 접두와 빌드는 비교 결과에 영향이 없다",
+      "verify": "node -e 'const {compare:c}=require(\"./src/semver\");const a=require(\"assert\");a.strictEqual(c(\"v1.2.3\",\"1.2.3\"),0);a.strictEqual(c(\"0.0.0\",\"0.0.0\"),0);a.strictEqual(c(\"1.2.3-alpha.1+build.5\",\"1.2.3-alpha.1\"),0);a.strictEqual(c(\"1.0.0-0\",\"1.0.0-0\"),0);a.strictEqual(c(\"1.0.0-x-y.0a\",\"1.0.0-x-y.0a\"),0);a.strictEqual(c(\"1.0.0+001.a-b\",\"1.0.0\"),0)'"
+    },
+    {
+      "id": "C2",
+      "text": "형식이 틀린 버전(앞자리 0, 부분 버전, 빈 문자열, 빈/잘못된 식별자, 공백, 문자열이 아닌 값)은 compare 에서 TypeError",
+      "verify": "node -e 'const {compare:c}=require(\"./src/semver\");const a=require(\"assert\");for(const v of [\"01.2.3\",\"1.02.3\",\"1.2.03\",\"1.2\",\"1\",\"1.2.3.4\",\"\",\"v\",\"vv1.2.3\",\"-1.2.3\",\"1.-2.3\",\"a.b.c\",\"1.2.3-\",\"1.2.3-01\",\"1.2.3-a..b\",\"1.2.3-a_b\",\"1.2.3+\",\"1.2.3+a_b\",\" 1.2.3\",\"1.2.3 \",null,undefined,123,{}]){a.throws(()=>c(v,\"1.0.0\"),TypeError,String(v));a.throws(()=>c(\"1.0.0\",v),TypeError,String(v));}'"
+    },
+    {
+      "id": "C3",
+      "text": "compare 는 MAJOR→MINOR→PATCH 순으로 숫자 비교해 정확히 -1/0/1 을 돌려준다 (1.10.0 > 1.9.0)",
+      "verify": "node -e 'const {compare:c}=require(\"./src/semver\");const a=require(\"assert\");a.strictEqual(c(\"1.2.3\",\"1.2.4\"),-1);a.strictEqual(c(\"1.2.4\",\"1.2.3\"),1);a.strictEqual(c(\"1.3.0\",\"1.2.9\"),1);a.strictEqual(c(\"2.0.0\",\"1.99.99\"),1);a.strictEqual(c(\"1.10.0\",\"1.9.0\"),1);a.strictEqual(c(\"1.2.10\",\"1.2.9\"),1);a.strictEqual(c(\"0.0.1\",\"0.0.0\"),1);a.strictEqual(c(\"1.2.3\",\"1.2.3\"),0)'"
+    },
+    {
+      "id": "C4",
+      "text": "Number.MAX_SAFE_INTEGER 를 넘는 숫자 부분·숫자 식별자도 정밀도 손실 없이 비교한다",
+      "verify": "node -e 'const {compare:c}=require(\"./src/semver\");const a=require(\"assert\");a.strictEqual(c(\"9007199254740993.0.0\",\"9007199254740992.0.0\"),1);a.strictEqual(c(\"1.0.0-9007199254740992\",\"1.0.0-9007199254740993\"),-1);a.strictEqual(c(\"1.99999999999999999999.0\",\"1.99999999999999999999.0\"),0)'"
+    },
+    {
+      "id": "C5",
+      "text": "프리릴리스 순서: 없는 쪽이 크고, 식별자별로 숫자끼리 숫자·문자끼리 ASCII·숫자<문자, 앞이 같으면 식별자가 적은 쪽이 작다. 빌드는 무시",
+      "verify": "node -e 'const {compare:c}=require(\"./src/semver\");const a=require(\"assert\");const o=[\"1.0.0-1\",\"1.0.0-2\",\"1.0.0-10\",\"1.0.0-B\",\"1.0.0-alpha\",\"1.0.0-alpha.1\",\"1.0.0-alpha.beta\",\"1.0.0-alpha-1\",\"1.0.0-beta\",\"1.0.0-beta.2\",\"1.0.0-beta.11\",\"1.0.0-rc.1\",\"1.0.0\",\"1.0.1-0\"];for(let i=0;i<o.length;i++)for(let j=0;j<o.length;j++)a.strictEqual(c(o[i],o[j]),Math.sign(i-j),o[i]+\" vs \"+o[j]);a.strictEqual(c(\"1.0.0-1a\",\"1.0.0-2\"),1);a.strictEqual(c(\"1.0.0+a\",\"1.0.0+b\"),0);a.strictEqual(c(\"1.0.0-alpha+z\",\"1.0.0-alpha+a\"),0)'"
+    },
+    {
+      "id": "C6",
+      "text": "satisfies 는 =, >, >=, <, <=, 연산자 없는 비교식과 공백 AND, || OR 을 처리하고 boolean 을 돌려준다",
+      "verify": "node -e 'const {satisfies:s}=require(\"./src/semver\");const a=require(\"assert\");const t=(v,r)=>a.strictEqual(s(v,r),true,v+\" in \"+r);const f=(v,r)=>a.strictEqual(s(v,r),false,v+\" not in \"+r);t(\"1.2.3\",\"1.2.3\");f(\"1.2.4\",\"1.2.3\");t(\"1.2.3\",\"=1.2.3\");f(\"1.2.4\",\"=1.2.3\");t(\"1.2.3\",\"v1.2.3\");t(\"1.2.4\",\">1.2.3\");f(\"1.2.3\",\">1.2.3\");t(\"1.2.3\",\">=1.2.3\");f(\"1.2.2\",\">=1.2.3\");t(\"1.2.2\",\"<1.2.3\");f(\"1.2.3\",\"<1.2.3\");t(\"1.2.3\",\"<=1.2.3\");f(\"1.2.4\",\"<=1.2.3\");t(\"1.2.3+build\",\"1.2.3\");t(\"1.5.0\",\">=1.2.3 <2.0.0\");f(\"2.0.0\",\">=1.2.3 <2.0.0\");f(\"1.0.0\",\">=1.2.3 <2.0.0\");t(\"1.5.0\",\"  >=1.0.0   <2.0.0  \");t(\"3.1.0\",\"<1.0.0 || >=3.0.0\");t(\"0.5.0\",\"<1.0.0||>=3.0.0\");f(\"2.0.0\",\"<1.0.0 || >=3.0.0\")'"
+    },
+    {
+      "id": "C7",
+      "text": "^ 범위: ^1.2.3 = >=1.2.3 <2.0.0, ^0.2.3 = >=0.2.3 <0.3.0, ^0.0.3 = >=0.0.3 <0.0.4",
+      "verify": "node -e 'const {satisfies:s}=require(\"./src/semver\");const a=require(\"assert\");const t=(v,r)=>a.strictEqual(s(v,r),true,v+\" in \"+r);const f=(v,r)=>a.strictEqual(s(v,r),false,v+\" not in \"+r);t(\"1.2.3\",\"^1.2.3\");t(\"1.9.9\",\"^1.2.3\");f(\"1.2.2\",\"^1.2.3\");f(\"2.0.0\",\"^1.2.3\");t(\"0.2.3\",\"^0.2.3\");t(\"0.2.9\",\"^0.2.3\");f(\"0.3.0\",\"^0.2.3\");f(\"0.2.2\",\"^0.2.3\");t(\"0.0.3\",\"^0.0.3\");f(\"0.0.4\",\"^0.0.3\");f(\"0.0.2\",\"^0.0.3\");f(\"0.1.0\",\"^0.0.3\")'"
+    },
+    {
+      "id": "C8",
+      "text": "~ 범위: ~1.2.3 = >=1.2.3 <1.3.0",
+      "verify": "node -e 'const {satisfies:s}=require(\"./src/semver\");const a=require(\"assert\");const t=(v,r)=>a.strictEqual(s(v,r),true,v+\" in \"+r);const f=(v,r)=>a.strictEqual(s(v,r),false,v+\" not in \"+r);t(\"1.2.3\",\"~1.2.3\");t(\"1.2.9\",\"~1.2.3\");f(\"1.3.0\",\"~1.2.3\");f(\"1.2.2\",\"~1.2.3\");t(\"0.2.5\",\"~0.2.3\");f(\"0.3.0\",\"~0.2.3\")'"
+    },
+    {
+      "id": "C9",
+      "text": "x 범위: * 와 빈(공백뿐인) 문자열은 모든 정식 버전, 1.x = >=1.0.0 <2.0.0, 1.2.x = >=1.2.0 <1.3.0",
+      "verify": "node -e 'const {satisfies:s}=require(\"./src/semver\");const a=require(\"assert\");const t=(v,r)=>a.strictEqual(s(v,r),true,v+\" in \"+r);const f=(v,r)=>a.strictEqual(s(v,r),false,v+\" not in \"+r);t(\"0.0.0\",\"*\");t(\"99.1.2\",\"*\");t(\"1.2.3\",\"\");t(\"1.2.3\",\"   \");t(\"1.0.0\",\"1.x\");t(\"1.9.9\",\"1.x\");f(\"0.9.9\",\"1.x\");f(\"2.0.0\",\"1.x\");t(\"1.2.0\",\"1.2.x\");t(\"1.2.9\",\"1.2.x\");f(\"1.3.0\",\"1.2.x\");f(\"1.1.9\",\"1.2.x\");t(\"2.5.0\",\"1.x || 2.x\")'"
+    },
+    {
+      "id": "C10",
+      "text": "프리릴리스 규칙: 프리릴리스 버전은 같은 AND 묶음에 MAJOR.MINOR.PATCH 가 같고 프리릴리스가 붙은 비교식이 있을 때만 만족할 수 있다",
+      "verify": "node -e 'const {satisfies:s}=require(\"./src/semver\");const a=require(\"assert\");const t=(v,r)=>a.strictEqual(s(v,r),true,v+\" in \"+r);const f=(v,r)=>a.strictEqual(s(v,r),false,v+\" not in \"+r);t(\"1.2.3-beta.2\",\">=1.2.3-beta.1\");f(\"1.2.3-beta.2\",\">=1.2.0\");f(\"1.2.3-beta.0\",\">=1.2.3-beta.1\");f(\"1.2.4-alpha\",\">=1.2.3-beta.1\");t(\"1.2.3-beta.2\",\">=1.2.3-beta.1 <1.3.0\");t(\"1.2.3-beta.2\",\"<1.0.0 || >=1.2.3-beta.1\");f(\"1.2.3-beta.2\",\">=1.2.3-beta.1 <1.0.0 || >=1.0.0\");t(\"1.2.3-beta.2\",\"^1.2.3-beta.1\");t(\"1.2.3-beta.2\",\"~1.2.3-beta.1\");f(\"1.2.3-alpha\",\"*\");f(\"1.2.3-alpha\",\"\");f(\"1.2.3-beta.2\",\"1.x\");f(\"2.0.0-0\",\"^1.2.3-beta.1\");t(\"1.2.3\",\">=1.2.3-beta.1\")'"
+    },
+    {
+      "id": "C11",
+      "text": "형식이 틀린 범위나 버전, 문자열이 아닌 인자는 satisfies 에서 TypeError",
+      "verify": "node -e 'const {satisfies:s}=require(\"./src/semver\");const a=require(\"assert\");for(const r of [\">>1.2.3\",\"=>1.2.3\",\">=\",\"> 1.2.3\",\"^\",\"~\",\"01.2.3\",\">=1.2.3-01\",\"1.2\",\"abc\",\"1.2.3 - 2.0.0\",\"1.2.3 ||| 2.0.0\",\"^01.2.3\",null,undefined,123]){a.throws(()=>s(\"1.2.3\",r),TypeError,String(r));}for(const v of [\"01.2.3\",\"1.2\",\"\",null,123]){a.throws(()=>s(v,\"*\"),TypeError,String(v));}'"
+    },
+    {
+      "id": "C12",
+      "text": "test/ 에 node:test 로 쓴 테스트가 C1~C11 을 각각 이름으로 다루고 npm test 가 통과하며, src/semver.js 는 아무 모듈도 require 하지 않는다",
+      "verify": "grep -q 'node:test' test/*.js && for i in 1 2 3 4 5 6 7 8 9 10 11; do grep -qE \"C$i([^0-9]|\\$)\" test/*.js || { echo \"missing C$i\"; exit 1; }; done && npm test && ! grep -q 'require(' src/semver.js && node -e 'const p=require(\"./package.json\");process.exit(p.dependencies||p.devDependencies?1:0)'"
+    }
+  ],
+  "outOfScope": [
+    "하이픈 범위(1.2.3 - 2.0.0), 부분 버전(1, 1.2), X·* 를 자리값으로 쓰는 1.2.* / 1.X, ^·~ 와 x 의 조합(^1.x)",
+    "loose 모드, 연산자와 버전 사이 공백 허용, includePrerelease 같은 옵션",
+    "parse·valid·inc·coerce 등 compare·satisfies 외의 공개 함수",
+    "TypeScript 타입, README, package.json 변경"
+  ],
+  "risks": [
+    "프리릴리스 규칙을 OR 전체가 아니라 AND 묶음 단위로 적용해야 한다",
+    "큰 숫자를 Number 로 바꾸면 정밀도 손실 — 문자열 길이·사전순 또는 BigInt 비교 필요",
+    "범위를 공백으로 나눌 때 빈 토큰과 || 양옆 공백 처리"
+  ],
+  "questions": [
+    "빌드 식별자 형식 — 영숫자와 -, 빈 식별자 금지, 앞자리 0 허용 — SemVer 2.0.0 과 같고 TASK 는 빌드 형식을 따로 말하지 않음",
+    "큰 숫자 — 정밀도 손실 없이 비교 — 채점표 경계 처리의 '큰 값'",
+    "범위 안 v 접두(>=v1.2.3) — 허용 — 버전 형식이 v 하나를 허용하므로 비교식 안 버전도 같은 파서를 쓴다",
+    "공백만 있는 범위·앞뒤·연속 공백, 공백 없는 || — 허용(trim 후 공백 덩어리로 나눔) — TASK '공백으로 나눈' 과 '빈 문자열 = 모든 버전'",
+    "연산자 뒤 공백(> 1.2.3), 부분 버전(1.2), 하이픈 범위 — TypeError — TASK 의 비교식 목록에 없음",
+    "^·~ 뒤 프리릴리스 버전 — 허용, 하한에 프리릴리스 유지(^1.2.3-beta.1 = >=1.2.3-beta.1 <2.0.0) — TASK 의 ^·~ 정의를 그대로 적용"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "title": "src/cart.js 의 total(items, options) 구현 — 상품 합계·쿠폰·회원 할인·배송비 계산",
+  "size": "full",
+  "criteria": [
+    { "id": "C1", "text": "{ subtotal, discount, shipping, total } 을 돌려주고 subtotal = Σ price×qty 이며, 같은 sku 여러 줄은 수량을 합친다 (예: A 10000×2, B 5000×1 → subtotal 25000, discount 0, shipping 3000, total 28000)", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C1:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C2", "text": "items 가 배열이 아니면 (undefined, null, 객체, 문자열) TypeError", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C2:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C3", "text": "sku 가 빈 문자열이 아닌 문자열이 아니면 (없음, '', 숫자) TypeError. 항목 자체가 객체가 아니면 (null, 숫자) TypeError", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C3:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C4", "text": "price 가 0 이상 정수가 아니면 (-1, 1.5, '100', NaN, 없음) RangeError, qty 가 1 이상 정수가 아니면 (0, -1, 1.5, 없음) RangeError. price 0 은 허용", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C4:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C5", "text": "같은 sku 인데 price 가 다르면 (줄이 떨어져 있어도) RangeError", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C5:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C6", "text": "percent 쿠폰: rate 는 1~50 정수 (0, 51, 10.5, '10', 없음 → RangeError, 1·50 허용). 여러 장이면 rate 최대 한 장만 쓰고 할인은 subtotal×rate/100 의 10원 미만 버림 (12345×15% → 1850)", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C6:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C7", "text": "fixed 쿠폰: amount 는 1 이상 정수 (0, -1, 1.5, 없음 → RangeError). 여러 장이면 모두 더하고 percent 뒤에 뺀다 (20000, percent 10 + fixed 1000 → 쿠폰 할인 3000)", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C7:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C8", "text": "freeship 쿠폰이 있으면 subtotal−discount 가 50000 미만이어도 shipping 0", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C8:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C9", "text": "percent·fixed·freeship 이 아닌 type (없음 포함) 은 TypeError. options.coupons 가 없으면 빈 배열로 본다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C9:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C10", "text": "쿠폰 할인 합계는 subtotal 을 넘지 않는다 (subtotal 10000, fixed 8000+5000 → discount 10000, shipping 3000, total 3000)", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C10:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C11", "text": "member 'gold' 면 쿠폰 할인 뒤 남은 금액의 3% (1원 미만 버림) 를 더 할인한다 (20000, percent 10 + fixed 1000 + gold → discount 3510; subtotal 10001 gold → 300). 'silver'·'GOLD'·없음은 추가 할인 없음", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C11:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C12", "text": "배송비는 subtotal−discount 가 50000 이상이면 0, 미만이면 3000 (50000 → 0, 49999 → 3000, subtotal 52000 − fixed 3000 → 3000). items 가 빈 배열이면 0 (total 0)", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C12:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C13", "text": "options 를 생략해도 동작하고, total = subtotal − discount + shipping 이며 모든 값이 정수다", "verify": "out=$(node --test --test-reporter=tap --test-name-pattern='C13:' 2>&1) && echo \"$out\" | grep -qE '^# pass [1-9]'" },
+    { "id": "C14", "text": "빌드와 전체 테스트가 통과한다 (node --check src/*.js, npm test)", "verify": "node --check src/*.js && npm test" }
+  ],
+  "outOfScope": [
+    "쿠폰 중복 사용 제한·유효기간·최소 주문 금액",
+    "gold 외 회원 등급",
+    "금액 포맷팅·통화 처리",
+    "src/cart.js 외 파일 추가나 모듈 분리",
+    "외부 패키지"
+  ],
+  "risks": [
+    "--test-name-pattern 이 아무 테스트와도 안 맞으면 node --test 는 exit 0 이므로, verify 는 '# pass N(≥1)' 까지 확인한다. 테스트 이름은 반드시 'C<n>:' 로 시작해야 한다",
+    "percent 계산을 부동소수로 하면 10원 버림이 틀릴 수 있다 (Math.floor(subtotal*rate/1000)*10 처럼 정수 연산 권장)",
+    "검증 순서가 섞이면 TypeError/RangeError 가 바뀔 수 있다"
+  ],
+  "questions": [
+    "options.coupons 가 배열이 아니거나 쿠폰이 객체가 아니면? — TypeError — items 비배열 TypeError 규칙과 맞춤",
+    "options 가 null 이면? — 테스트하지 않음, 기본 매개변수 options = {} 로 둠 — TASK 는 '생략' 만 말함",
+    "같은 항목에 sku 와 price 오류가 함께 있으면? — 항목마다 sku(TypeError) → price → qty(RangeError) 순서로 검사, 테스트는 한 가지 오류만 넣는다 — 근거 없음(순서 미지정), 테스트가 순서에 의존하지 않게 함",
+    "items 가 비었는데 쿠폰이 있으면? — 쿠폰은 검증하고 할인은 0, shipping 0 — subtotal 0 이면 상한 규칙상 쿠폰 할인 0"
+  ]
+}

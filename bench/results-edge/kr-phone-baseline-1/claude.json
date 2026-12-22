@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 33828,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.1882028,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 12029,
+    "cache_read_input_tokens": 51934,
+    "output_tokens": 4078,
+    "output_tokens_details": {
+      "thinking_tokens": 660
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 12029,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 844,
+        "cache_read_input_tokens": 20631,
+        "cache_creation_input_tokens": 3305,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3305
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 4078,
+      "cacheReadInputTokens": 51934,
+      "cacheCreationInputTokens": 12029,
+      "webSearchRequests": 0,
+      "costUSD": 0.1882028,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 660,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 12029,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`normalize`를 `src/phone.js`에 구현했고, 테스트는 `test/phone.test.js`에 추가했습니다. `npm test`를 돌린 결과 87개 테스트가 모두 통과했습니다. 커밋은 하지 않았습니다.\n\n**처리 순서**\n1. 문자열이 아니면 `TypeError`를 던집니다. `new String(...)` 같은 문자열 객체도 여기에 포함됩니다.\n2. 공백, `-`, `.`, `(`, `)`를 지웁니다.\n3. `+82`로 시작하면 `+82`를 지우고, 바로 뒤의 `0` 하나를 지운 다음 맨 앞에 `0`을 붙입니다.\n4. 남은 글자가 숫자가 아니면 `TypeError`입니다. `+82`가 맨 앞이 아닌 곳에 있을 때도 여기서 걸립니다.\n5. 앞자리와 자릿수를 표와 대조해 하이픈을 넣습니다. 마지막 묶음은 항상 4자리입니다.\n\n**테스트 범위**\n- 표에 있는 모든 앞자리를 짧은 형식과 긴 형식 양쪽으로 확인합니다.\n- 국제 표기와 무시할 문자가 섞인 입력을 확인합니다.\n- 다음 입력은 모두 `TypeError`가 나는지 확인합니다.\n  - 자릿수가 틀린 번호\n  - 표에 없는 앞자리 (`035`, `012`, `080` 등)\n  - 허용하지 않는 문자: 전각 숫자, `_`, `/`, 중간에 있는 `+`\n  - `+82`로 쓴 대표번호\n\n**명세가 모호해서 제가 정한 부분**\n- **공백의 범위:** 정규식 `\\s`로 처리해서 탭, 줄바꿈, 전각 공백까지 무시합니다. 일반 스페이스만 허용하려면 이 부분만 바꾸면 됩니다.\n- **`+82`의 위치:** 무시할 문자를 먼저 지운 뒤에 `+82`로 시작하는지 봅니다. 그래서 `\" +82 ...\"`처럼 앞에 공백이 있어도 국제 표기로 인식합니다.",
+  "ttft_ms": 1952,
+  "type": "result",
+  "duration_ms": 35192,
+  "ttft_stream_ms": 964,
+  "time_to_request_ms": 412,
+  "first_content_frame_ms": 964,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

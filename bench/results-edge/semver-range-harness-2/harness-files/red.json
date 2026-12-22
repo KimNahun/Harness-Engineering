@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T06:35:29.000Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/semver.test.js:108:1\n✖ C12 satisfies 잘못된 범위/버전은 TypeError (0.083875ms)\n  AssertionError [ERR_ASSERTION]: >>1.2.3\n      at TestContext.<anonymous> (<tmp>/tmp.hOpWOEsgHI/semver-range/test/semver.test.js:111:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at satisfies (<tmp>/tmp.hOpWOEsgHI/semver-range/src/semver.js:8:9)\n        at <tmp>/tmp.hOpWOEsgHI/semver-range/test/semver.test.js:111:25\n        at getActual (node:assert:586:5)\n        at assert.throws (node:assert:734:24)\n        at TestContext.<anonymous> (<tmp>/tmp.hOpWOEsgHI/semver-range/test/semver.test.js:111:12)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19)\n        at Test.run (node:internal/test_runner/test:1258:12),\n    operator: 'throws',\n    diff: 'simple'\n  }",
+  "tests": {
+    "test/semver.test.js": "1aaad3d95d493ba0030c81e6f923c1fdd32b9293"
+  }
+}

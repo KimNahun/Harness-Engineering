@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: 기본 합계와 배송비
+ok 1 - 기본 합계와 배송비
+  ---
+  duration_ms: 1.510916
+  type: 'test'
+  ...
+# Subtest: options 생략
+ok 2 - options 생략
+  ---
+  duration_ms: 0.074792
+  type: 'test'
+  ...
+# Subtest: 5만원 이상 무료 배송
+ok 3 - 5만원 이상 무료 배송
+  ---
+  duration_ms: 0.056292
+  type: 'test'
+  ...
+# Subtest: 빈 장바구니는 배송비 0
+ok 4 - 빈 장바구니는 배송비 0
+  ---
+  duration_ms: 0.050166
+  type: 'test'
+  ...
+# Subtest: 같은 sku 합치기
+ok 5 - 같은 sku 합치기
+  ---
+  duration_ms: 0.088625
+  type: 'test'
+  ...
+# Subtest: 같은 sku 다른 가격
+ok 6 - 같은 sku 다른 가격
+  ---
+  duration_ms: 0.185083
+  type: 'test'
+  ...
+# Subtest: percent 10원 미만 버림
+ok 7 - percent 10원 미만 버림
+  ---
+  duration_ms: 0.061917
+  type: 'test'
+  ...
+# Subtest: percent 는 가장 큰 한 장만
+ok 8 - percent 는 가장 큰 한 장만
+  ---
+  duration_ms: 0.066542
+  type: 'test'
+  ...
+# Subtest: fixed 는 모두 합산
+ok 9 - fixed 는 모두 합산
+  ---
+  duration_ms: 0.072083
+  type: 'test'
+  ...
+# Subtest: percent 먼저, fixed 나중
+ok 10 - percent 먼저, fixed 나중
+  ---
+  duration_ms: 0.108959
+  type: 'test'
+  ...
+# Subtest: 쿠폰 할인은 subtotal 을 넘지 않음
+ok 11 - 쿠폰 할인은 subtotal 을 넘지 않음
+  ---
+  duration_ms: 0.064166
+  type: 'test'
+  ...
+# Subtest: 배송비 기준은 할인 뒤 금액
+ok 12 - 배송비 기준은 할인 뒤 금액
+  ---
+  duration_ms: 0.503542
+  type: 'test'
+  ...
+# Subtest: freeship
+ok 13 - freeship
+  ---
+  duration_ms: 0.080417
+  type: 'test'
+  ...
+# Subtest: gold 는 쿠폰 뒤 남은 금액의 3%, 1원 미만 버림
+ok 14 - gold 는 쿠폰 뒤 남은 금액의 3%, 1원 미만 버림
+  ---
+  duration_ms: 0.0485
+  type: 'test'
+  ...
+# Subtest: gold 할인 뒤 5만원 미만이면 배송비
+ok 15 - gold 할인 뒤 5만원 미만이면 배송비
+  ---
+  duration_ms: 0.045958
+  type: 'test'
+  ...
+# Subtest: gold 아닌 등급은 추가 할인 없음
+ok 16 - gold 아닌 등급은 추가 할인 없음
+  ---
+  duration_ms: 0.048125
+  type: 'test'
+  ...
+# Subtest: 쿠폰으로 0원이면 gold 할인도 0
+ok 17 - 쿠폰으로 0원이면 gold 할인도 0
+  ---
+  duration_ms: 0.045792
+  type: 'test'
+  ...
+# Subtest: 가격 0 허용
+ok 18 - 가격 0 허용
+  ---
+  duration_ms: 0.043416
+  type: 'test'
+  ...
+# Subtest: items 배열 아님
+ok 19 - items 배열 아님
+  ---
+  duration_ms: 0.074667
+  type: 'test'
+  ...
+# Subtest: sku 검사
+ok 20 - sku 검사
+  ---
+  duration_ms: 0.060833
+  type: 'test'
+  ...
+# Subtest: price·qty 검사
+ok 21 - price·qty 검사
+  ---
+  duration_ms: 0.148625
+  type: 'test'
+  ...
+# Subtest: rate 범위
+ok 22 - rate 범위
+  ---
+  duration_ms: 0.169542
+  type: 'test'
+  ...
+# Subtest: amount 범위
+ok 23 - amount 범위
+  ---
+  duration_ms: 0.076375
+  type: 'test'
+  ...
+# Subtest: 모르는 쿠폰
+ok 24 - 모르는 쿠폰
+  ---
+  duration_ms: 0.042209
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97.563291

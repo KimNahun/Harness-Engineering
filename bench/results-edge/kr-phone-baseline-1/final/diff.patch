@@ -1,0 +1,167 @@
+diff --git a/src/phone.js b/src/phone.js
+index fafd208..f3becf7 100644
+--- a/src/phone.js
++++ b/src/phone.js
+@@ -1,7 +1,67 @@
+ 'use strict';
+ 
++const AREA_CODES = new Set([
++  '031', '032', '033',
++  '041', '042', '043', '044',
++  '051', '052', '053', '054', '055',
++  '061', '062', '063', '064',
++]);
++const OLD_MOBILE = new Set(['011', '016', '017', '018', '019']);
++
++function fail(input) {
++  return new TypeError(`Invalid Korean phone number: ${JSON.stringify(input)}`);
++}
++
++// Split digits into "prefix-middle-last" where last is always 4 digits.
++function split3(digits, prefixLen) {
++  const last = digits.slice(-4);
++  const middle = digits.slice(prefixLen, -4);
++  return `${digits.slice(0, prefixLen)}-${middle}-${last}`;
++}
++
+ function normalize(input) {
+-  throw new Error('not implemented');
++  if (typeof input !== 'string') {
++    throw new TypeError('Phone number must be a string');
++  }
++
++  let s = input.replace(/[\s\-.()]/g, '');
++  let international = false;
++
++  if (s.startsWith('+82')) {
++    international = true;
++    s = s.slice(3);
++    if (s.startsWith('0')) s = s.slice(1);
++    s = '0' + s;
++  }
++
++  if (!/^[0-9]+$/.test(s)) throw fail(input);
++
++  const len = s.length;
++  const p2 = s.slice(0, 2);
++  const p3 = s.slice(0, 3);
++
++  // Representative numbers (15xx, 16xx, 18xx): 8 digits, domestic only.
++  if (/^1[568]/.test(s)) {
++    if (international || len !== 8) throw fail(input);
++    return `${s.slice(0, 4)}-${s.slice(4)}`;
++  }
++
++  if (p3 === '010' || p3 === '070') {
++    if (len !== 11) throw fail(input);
++    return split3(s, 3);
++  }
++
++  if (OLD_MOBILE.has(p3) || AREA_CODES.has(p3)) {
++    if (len !== 10 && len !== 11) throw fail(input);
++    return split3(s, 3);
++  }
++
++  if (p2 === '02') {
++    if (len !== 9 && len !== 10) throw fail(input);
++    return split3(s, 2);
++  }
++
++  throw fail(input);
+ }
+ 
+ module.exports = { normalize };
+diff --git a/test/phone.test.js b/test/phone.test.js
+new file mode 100644
+index 0000000..98dcf40
+--- /dev/null
++++ b/test/phone.test.js
+@@ -0,0 +1,88 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { normalize } = require('../src/phone');
++
++const valid = [
++  // mobile
++  ['01012345678', '010-1234-5678'],
++  ['010-1234-5678', '010-1234-5678'],
++  ['010.1234.5678', '010-1234-5678'],
++  ['(010) 1234 5678', '010-1234-5678'],
++  [' 0 1 0 - 1234-5678 ', '010-1234-5678'],
++  ['0111234567', '011-123-4567'],
++  ['01112345678', '011-1234-5678'],
++  ['016-123-4567', '016-123-4567'],
++  ['0171234567', '017-123-4567'],
++  ['01812345678', '018-1234-5678'],
++  ['0191234567', '019-123-4567'],
++  // Seoul
++  ['021234567', '02-123-4567'],
++  ['0212345678', '02-1234-5678'],
++  ['(02) 123-4567', '02-123-4567'],
++  // area codes
++  ['0311234567', '031-123-4567'],
++  ['03112345678', '031-1234-5678'],
++  ['032-123-4567', '032-123-4567'],
++  ['033-123-4567', '033-123-4567'],
++  ['041-123-4567', '041-123-4567'],
++  ['042-123-4567', '042-123-4567'],
++  ['043-123-4567', '043-123-4567'],
++  ['044-1234-5678', '044-1234-5678'],
++  ['051-123-4567', '051-123-4567'],
++  ['052-123-4567', '052-123-4567'],
++  ['053-123-4567', '053-123-4567'],
++  ['054-123-4567', '054-123-4567'],
++  ['055-123-4567', '055-123-4567'],
++  ['061-123-4567', '061-123-4567'],
++  ['062-123-4567', '062-123-4567'],
++  ['063-123-4567', '063-123-4567'],
++  ['064-1234-5678', '064-1234-5678'],
++  // internet phone
++  ['07012345678', '070-1234-5678'],
++  // representative numbers
++  ['15881234', '1588-1234'],
++  ['1644-1234', '1644-1234'],
++  ['1800 1234', '1800-1234'],
++  // international
++  ['+82 10-1234-5678', '010-1234-5678'],
++  ['+82 (0)10 1234 5678', '010-1234-5678'],
++  ['+821012345678', '010-1234-5678'],
++  ['+82-2-123-4567', '02-123-4567'],
++  ['+82 (0)2 1234 5678', '02-1234-5678'],
++  ['+82 31 123 4567', '031-123-4567'],
++  ['+82 70 1234 5678', '070-1234-5678'],
++  ['+82 11 123 4567', '011-123-4567'],
++];
++
++for (const [input, expected] of valid) {
++  test(`normalize(${JSON.stringify(input)}) === ${expected}`, () => {
++    assert.equal(normalize(input), expected);
++  });
++}
++
++const invalid = [
++  // non-strings
++  undefined, null, 1012345678, {}, [], new String('01012345678'),
++  // wrong lengths
++  '', '0', '0101234567', '010123456789', '0111234', '011123456789',
++  '02123456', '02123456789', '031123456', '031123456789',
++  '0701234567', '1588123', '158812345',
++  // unsupported prefixes
++  '0351234567', '0121234567', '08012345678', '0301234567', '0501234567',
++  '12345678', '17001234', '19001234', '1234-5678',
++  // invalid characters
++  '010-1234-567a', '010_1234_5678', '010/1234/5678', '+010-1234-5678',
++  '010+1234-5678', '+8210+12345678', '０１０-1234-5678', '010-1234-5678#',
++  // international edge cases
++  '+82', '+82 0', '+82 1588-1234', '+82 1644 1234', '+82 00 10 1234 5678',
++  '+81 10 1234 5678', '82 10 1234 5678', '+82 12 1234 5678',
++];
++
++for (const input of invalid) {
++  const label = typeof input === 'string' ? JSON.stringify(input) : String(input);
++  test(`normalize(${label}) throws TypeError`, () => {
++    assert.throws(() => normalize(input), TypeError);
++  });
++}

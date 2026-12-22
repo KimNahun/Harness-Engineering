@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T06:33:11.238Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "✖ [C12] 표에 없는 앞자리와 빈 입력은 TypeError (0.0575ms)\n  AssertionError [ERR_ASSERTION]: The error is expected to be an instance of \"TypeError\". Received \"Error\"\n  \n  Error message:\n  \n  not implemented\n      at bad (<tmp>/tmp.otanXLk866/kr-phone/test/phone.test.js:7:31)\n      at TestContext.<anonymous> (<tmp>/tmp.otanXLk866/kr-phone/test/phone.test.js:110:97)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at normalize (<tmp>/tmp.otanXLk866/kr-phone/src/phone.js:4:9)\n        at <tmp>/tmp.otanXLk866/kr-phone/test/phone.test.js:7:44\n        at getActual (node:assert:586:5)\n        at strict.throws (node:assert:734:24)\n        at bad (<tmp>/tmp.otanXLk866/kr-phone/test/phone.test.js:7:31)\n        at TestContext.<anonymous> (<tmp>/tmp.otanXLk866/kr-phone/test/phone.test.js:110:97)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19),\n    operator: 'throws',\n    diff: 'simple'\n  }",
+  "tests": {
+    "test/phone.test.js": "118a8fb716ac27bd6ae933eed861736e9f9dc59c"
+  }
+}

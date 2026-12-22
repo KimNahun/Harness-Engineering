@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T06:34:15.088Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19),\n    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/phone.test.js:104:1\n✖ C14 TypeError 자체이며 스텁 문구 없음 (0.889125ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be reference-equal to \"expected\":\n  + actual - expected\n  \n  + [Function: Error] {\n  +   stackTraceLimit: 0\n  + }\n  - [Function: TypeError]\n  \n      at TestContext.<anonymous> (<tmp>/tmp.mdUNFl4LkR/kr-phone/test/phone.test.js:109:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+  "tests": {
+    "test/phone.test.js": "1d00e62ea48092552d17f6f84bbfe8b78a6b6a80"
+  }
+}

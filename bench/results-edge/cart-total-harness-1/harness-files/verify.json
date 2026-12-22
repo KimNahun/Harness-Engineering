@@ -1,0 +1,124 @@
+{
+  "at": "2026-12-22T06:34:15.977Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "items 가 배열이 아니면(undefined, null, 객체, 문자열) TypeError 를 던진다. 배열 원소가 객체가 아니면(null, 숫자) TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C1: 배열 원소가 객체가 아니면 TypeError\nok 2 - C1: 배열 원소가 객체가 아니면 TypeError\n  ---\n  duration_ms: 0.099375\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 104.95175"
+    },
+    {
+      "id": "C2",
+      "text": "sku 가 빈 문자열이거나 문자열이 아니면(없음, 숫자, null) TypeError 를 던진다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C2: sku 가 문자열이 아니면 TypeError\nok 2 - C2: sku 가 문자열이 아니면 TypeError\n  ---\n  duration_ms: 0.0935\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 106.763833"
+    },
+    {
+      "id": "C3",
+      "text": "price 가 0 이상 정수가 아니면(-1, 1.5, NaN, Infinity, '100', 없음) RangeError 를 던지고, price 0 은 허용한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C3: price 0 은 허용\nok 2 - C3: price 0 은 허용\n  ---\n  duration_ms: 0.797458\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 100.57325"
+    },
+    {
+      "id": "C4",
+      "text": "qty 가 1 이상 정수가 아니면(0, -1, 1.5, '2', 없음) RangeError 를 던진다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C4: qty 가 1 이상 정수가 아니면 RangeError\nok 1 - C4: qty 가 1 이상 정수가 아니면 RangeError\n  ---\n  duration_ms: 1.198917\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 98.519667"
+    },
+    {
+      "id": "C5",
+      "text": "같은 sku 여러 줄은 수량을 합쳐 계산하고(결과 subtotal 이 price×합친 qty), 같은 sku 인데 price 가 다르면 RangeError 를 던진다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C5: 같은 sku 다른 price 면 RangeError\nok 2 - C5: 같은 sku 다른 price 면 RangeError\n  ---\n  duration_ms: 0.202292\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 98.377625"
+    },
+    {
+      "id": "C6",
+      "text": "subtotal = Σ price×qty 이고, items 가 빈 배열이면 { subtotal: 0, discount: 0, shipping: 0, total: 0 } 을 돌려준다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C6: 큰 금액도 정수\nok 3 - C6: 큰 금액도 정수\n  ---\n  duration_ms: 0.071292\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 97.727875"
+    },
+    {
+      "id": "C7",
+      "text": "percent 쿠폰 rate 가 1~50 정수가 아니면(0, 51, 10.5, 없음) RangeError, 1 과 50 은 허용하며, 여러 장이면 rate 가 가장 큰 한 장만 적용한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C7: 쓰이지 않는 percent 쿠폰도 검증\nok 4 - C7: 쓰이지 않는 percent 쿠폰도 검증\n  ---\n  duration_ms: 0.0615\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 99.537709"
+    },
+    {
+      "id": "C8",
+      "text": "percent 할인은 subtotal×rate/100 을 10원 미만 버림한다 (예: subtotal 12,345, rate 10 → 1,230)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C8: percent 는 10원 미만 버림\nok 1 - C8: percent 는 10원 미만 버림\n  ---\n  duration_ms: 0.998583\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 96.825125"
+    },
+    {
+      "id": "C9",
+      "text": "fixed 쿠폰 amount 가 1 이상 정수가 아니면(0, -1, 1.5, 없음) RangeError, 여러 장이면 모두 합쳐 percent 할인 뒤에 더한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C9: fixed 여러 장은 합산, percent 뒤에 적용\nok 2 - C9: fixed 여러 장은 합산, percent 뒤에 적용\n  ---\n  duration_ms: 0.114166\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 101.075708"
+    },
+    {
+      "id": "C10",
+      "text": "쿠폰 할인 합계는 subtotal 을 넘지 않는다 (fixed 합이 남은 금액보다 커도 쿠폰 할인 = subtotal, total 은 음수가 되지 않는다)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C10: 상한 뒤 gold 추가 할인은 0\nok 3 - C10: 상한 뒤 gold 추가 할인은 0\n  ---\n  duration_ms: 0.060791\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 104.465708"
+    },
+    {
+      "id": "C11",
+      "text": "freeship 쿠폰이 있으면 subtotal−discount 가 50,000 미만이어도 shipping 은 0 이다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C11: freeship 이면 50,000 미만이어도 shipping 0\nok 1 - C11: freeship 이면 50,000 미만이어도 shipping 0\n  ---\n  duration_ms: 1.717334\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 120.510167"
+    },
+    {
+      "id": "C12",
+      "text": "쿠폰 type 이 percent·fixed·freeship 이 아니거나(없음, 'bogus') 쿠폰이 객체가 아니면 TypeError, options.coupons 가 주어졌는데 배열이 아니면 TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C12: 빈 items 에서도 쿠폰 형식은 검증\nok 4 - C12: 빈 items 에서도 쿠폰 형식은 검증\n  ---\n  duration_ms: 0.437791\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 101.761959"
+    },
+    {
+      "id": "C13",
+      "text": "member 가 'gold' 면 쿠폰 할인 뒤 남은 금액의 3% 를 1원 미만 버림해 더 할인한다 (예: 남은 금액 10,001 → 300). 'silver'·'GOLD'·없음은 추가 할인 0",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C13: silver, GOLD, 없음은 추가 할인 0\nok 3 - C13: silver, GOLD, 없음은 추가 할인 0\n  ---\n  duration_ms: 0.074291\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 97.9325"
+    },
+    {
+      "id": "C14",
+      "text": "shipping 은 subtotal−discount 가 50,000 이상이면 0, 49,999 이하면 3,000 이며 할인 뒤 금액 기준이다 (subtotal 50,000 + 할인으로 49,999 이하 → 3,000)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C14: 할인 뒤 금액 기준\nok 2 - C14: 할인 뒤 금액 기준\n  ---\n  duration_ms: 0.698125\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 96.449791"
+    },
+    {
+      "id": "C15",
+      "text": "discount = 쿠폰 할인 + 회원 할인, total = subtotal − discount + shipping 이고 네 값 모두 정수다 (percent+fixed+gold+배송비 복합 예시로 확인)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C15: 복합 예시\nok 1 - C15: 복합 예시\n  ---\n  duration_ms: 1.562125\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 93.328583"
+    },
+    {
+      "id": "C16",
+      "text": "options 를 생략하거나 {} 를 넘기면 쿠폰·회원 할인 없이 계산한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C16: options 생략과 {} 는 할인 없음\nok 1 - C16: options 생략과 {} 는 할인 없음\n  ---\n  duration_ms: 1.635583\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 93.483791"
+    },
+    {
+      "id": "C17",
+      "text": "빌드 검사와 전체 테스트가 통과한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C13: gold 는 남은 금액의 3% 를 1원 미만 버림 (0.029042ms)\n✔ C13: gold 는 쿠폰 뒤 남은 금액 기준 (0.031916ms)\n✔ C13: silver, GOLD, 없음은 추가 할인 0 (0.034666ms)\n✔ C14: 경계 50,000 → 0, 49,999 → 3,000 (0.028958ms)\n✔ C14: 할인 뒤 금액 기준 (0.032167ms)\n✔ C15: 복합 예시 (0.067416ms)\n✔ C16: options 생략과 {} 는 할인 없음 (0.046792ms)\nℹ tests 34\nℹ suites 0\nℹ pass 34\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 107.178291"
+    }
+  ]
+}

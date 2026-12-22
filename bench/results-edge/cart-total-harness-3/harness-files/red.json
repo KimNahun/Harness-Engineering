@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T06:33:09.764Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/cart.test.js:157:1\n✖ C13: options 생략 가능, total 식과 정수 (0.051292ms)\n  Error: not implemented\n      at total (<tmp>/tmp.gKNcooSvOL/cart-total/src/cart.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.gKNcooSvOL/cart-total/test/cart.test.js:158:13)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/cart.test.js:163:1\n✖ C13: 큰 금액에서도 정수 (1e9 x 1000) (0.0585ms)\n  Error: not implemented\n      at total (<tmp>/tmp.gKNcooSvOL/cart-total/src/cart.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.gKNcooSvOL/cart-total/test/cart.test.js:164:13)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/cart.test.js": "d895b04338d605cf84c67d6edcfcbcff45550780"
+  }
+}

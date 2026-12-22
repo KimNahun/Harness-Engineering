@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 36048,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.2105416,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 12888,
+    "cache_read_input_tokens": 51968,
+    "output_tokens": 4851,
+    "output_tokens_details": {
+      "thinking_tokens": 237
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 12888,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 790,
+        "cache_read_input_tokens": 20669,
+        "cache_creation_input_tokens": 4126,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4126
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 4851,
+      "cacheReadInputTokens": 51968,
+      "cacheCreationInputTokens": 12888,
+      "webSearchRequests": 0,
+      "costUSD": 0.2105416,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 237,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 12888,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/cart.js`에 `total(items, options)`를 구현하고, `test/cart.test.js`에 테스트 16개를 추가했습니다. `npm test`를 돌린 결과 16개 모두 통과했습니다.\n\n계산 순서는 다음과 같습니다.\n1. 상품을 검증하고, 같은 `sku`는 수량을 합칩니다.\n2. `subtotal`을 구합니다.\n3. percent 쿠폰은 `rate`가 가장 큰 한 장만 적용하고 10원 미만은 버립니다.\n4. fixed 쿠폰 금액을 모두 더합니다. 쿠폰 할인 합계는 `subtotal`을 넘지 않게 자릅니다.\n5. gold 회원이면 남은 금액의 3%를 추가로 할인합니다(1원 미만 버림).\n6. 할인 후 금액으로 배송비를 정합니다. freeship 쿠폰이 있거나 상품이 없으면 0원입니다.\n\n부동소수 오차가 생기지 않도록 percent 할인은 정수 연산 `floor(subtotal × rate / 1000) × 10`으로 계산했습니다.\n\nTASK.md에 정해져 있지 않아 제가 정한 부분이 있으니 확인 부탁드립니다.\n- `options`가 객체가 아니거나 `options.coupons`가 배열이 아니면 `TypeError`를 던집니다.\n- 쿠폰이나 상품 원소가 객체가 아니면 `TypeError`를 던집니다. `type`이 빠진 쿠폰도 \"그 밖의 `type`\"으로 보고 `TypeError`를 던집니다.\n- `price`와 `amount`는 안전한 정수 범위(`Number.isSafeInteger`)를 넘으면 `RangeError`로 처리합니다.\n- 상품이 비어 있어도 쿠폰 검증은 그대로 합니다. 그래서 잘못된 쿠폰이 있으면 예외가 납니다.\n\n`test/.gitkeep`은 테스트 파일이 생겨서 삭제했습니다. 커밋은 하지 않았습니다.",
+  "ttft_ms": 2139,
+  "type": "result",
+  "duration_ms": 37576,
+  "ttft_stream_ms": 1099,
+  "time_to_request_ms": 387,
+  "first_content_frame_ms": 1100,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

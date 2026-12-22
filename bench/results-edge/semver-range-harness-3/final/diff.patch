@@ -1,0 +1,299 @@
+diff --git a/src/semver.js b/src/semver.js
+index 1ab142b..285474b 100644
+--- a/src/semver.js
++++ b/src/semver.js
+@@ -1,11 +1,111 @@
+ 'use strict';
+ 
++const NUM = '(0|[1-9][0-9]*)';
++const PRE_ID = '(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)';
++const VERSION_RE = new RegExp(
++  `^v?${NUM}\\.${NUM}\\.${NUM}` +
++    `(?:-(${PRE_ID}(?:\\.${PRE_ID})*))?` +
++    `(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$`
++);
++const XMINOR_RE = new RegExp(`^${NUM}\\.x$`);
++const XPATCH_RE = new RegExp(`^${NUM}\\.${NUM}\\.x$`);
++const OP_RE = /^(>=|<=|>|<|=|\^|~)?(.*)$/s;
++
++function parse(v) {
++  if (typeof v !== 'string') throw new TypeError(`invalid version: ${String(v)}`);
++  const m = VERSION_RE.exec(v);
++  if (!m) throw new TypeError(`invalid version: ${v}`);
++  return {
++    nums: [BigInt(m[1]), BigInt(m[2]), BigInt(m[3])],
++    pre: m[4] === undefined ? [] : m[4].split('.'),
++  };
++}
++
++function cmpId(x, y) {
++  const xn = /^[0-9]+$/.test(x);
++  const yn = /^[0-9]+$/.test(y);
++  if (xn && yn) {
++    const a = BigInt(x);
++    const b = BigInt(y);
++    return a < b ? -1 : a > b ? 1 : 0;
++  }
++  if (xn) return -1;
++  if (yn) return 1;
++  return x < y ? -1 : x > y ? 1 : 0;
++}
++
++function cmp(a, b) {
++  for (let i = 0; i < 3; i++) {
++    if (a.nums[i] !== b.nums[i]) return a.nums[i] < b.nums[i] ? -1 : 1;
++  }
++  if (!a.pre.length || !b.pre.length) {
++    return a.pre.length === b.pre.length ? 0 : a.pre.length ? -1 : 1;
++  }
++  const n = Math.min(a.pre.length, b.pre.length);
++  for (let i = 0; i < n; i++) {
++    const c = cmpId(a.pre[i], b.pre[i]);
++    if (c) return c;
++  }
++  return a.pre.length === b.pre.length ? 0 : a.pre.length < b.pre.length ? -1 : 1;
++}
++
+ function compare(a, b) {
+-  throw new Error('not implemented');
++  const pa = parse(a);
++  const pb = parse(b);
++  return cmp(pa, pb);
++}
++
++function make(major, minor, patch) {
++  return { nums: [BigInt(major), BigInt(minor), BigInt(patch)], pre: [] };
++}
++
++// 토큰 하나를 [연산자, 버전] 비교식 목록으로 푼다.
++function expand(token) {
++  if (token === '*') return [];
++  const m = OP_RE.exec(token);
++  const op = m[1];
++  const rest = m[2];
++  if (!op) {
++    const x1 = XMINOR_RE.exec(rest);
++    if (x1) return [['>=', make(x1[1], 0, 0)], ['<', make(BigInt(x1[1]) + 1n, 0, 0)]];
++    const x2 = XPATCH_RE.exec(rest);
++    if (x2) return [['>=', make(x2[1], x2[2], 0)], ['<', make(x2[1], BigInt(x2[2]) + 1n, 0)]];
++  }
++  const v = parse(rest);
++  if (op === '^' || op === '~') {
++    const [M, N, P] = v.nums;
++    let upper;
++    if (op === '~') upper = make(M, N + 1n, 0);
++    else if (M > 0n) upper = make(M + 1n, 0, 0);
++    else if (N > 0n) upper = make(0, N + 1n, 0);
++    else upper = make(0, 0, P + 1n);
++    return [['>=', v], ['<', upper]];
++  }
++  return [[op || '=', v]];
++}
++
++function test(c, op) {
++  switch (op) {
++    case '>': return c > 0;
++    case '>=': return c >= 0;
++    case '<': return c < 0;
++    case '<=': return c <= 0;
++    default: return c === 0;
++  }
+ }
+ 
+ function satisfies(version, range) {
+-  throw new Error('not implemented');
++  const v = parse(version);
++  if (typeof range !== 'string') throw new TypeError(`invalid range: ${String(range)}`);
++  const sets = range.split('||').map((part) => {
++    const tokens = part.split(/\s+/).filter(Boolean);
++    return tokens.flatMap(expand);
++  });
++  return sets.some((set) => {
++    if (!set.every(([op, w]) => test(cmp(v, w), op))) return false;
++    if (!v.pre.length) return true;
++    return set.some(([, w]) => w.pre.length && w.nums.every((n, i) => n === v.nums[i]));
++  });
+ }
+ 
+ module.exports = { compare, satisfies };
+diff --git a/test/semver.test.js b/test/semver.test.js
+new file mode 100644
+index 0000000..fd3bf88
+--- /dev/null
++++ b/test/semver.test.js
+@@ -0,0 +1,175 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { compare, satisfies } = require('../src/semver.js');
++
++const cmp = (pairs) => {
++  for (const [a, b, e] of pairs) assert.equal(compare(a, b), e, `compare(${a}, ${b})`);
++};
++const bad = (v) => {
++  assert.throws(() => compare(v, '1.0.0'), TypeError, `a=${String(v)}`);
++  assert.throws(() => compare('1.0.0', v), TypeError, `b=${String(v)}`);
++};
++const sat = (pairs) => {
++  for (const [v, r, e] of pairs) assert.equal(satisfies(v, r), e, `satisfies(${v}, ${JSON.stringify(r)})`);
++};
++
++test('C1 릴리스 순서는 숫자 비교이고 -1/0/1 을 돌려준다', () => {
++  cmp([['1.2.3', '1.2.4', -1], ['2.0.0', '1.9.9', 1], ['1.2.3', '1.2.3', 0],
++    ['1.10.0', '1.9.0', 1], ['0.0.0', '0.0.1', -1]]);
++});
++
++test('C2 MAX_SAFE_INTEGER 를 넘는 큰 값도 정확히 비교', () => {
++  cmp([['10000000000000000000.0.0', '9999999999999999999.0.0', 1],
++    ['1.0.0-18446744073709551616', '1.0.0-18446744073709551615', 1],
++    ['10000000000000000000.0.0', '10000000000000000000.0.0', 0],
++    ['1.0.0-18446744073709551616', '1.0.0-18446744073709551616', 0],
++    ['1.9007199254740993.0', '1.9007199254740992.0', 1]]);
++});
++
++test('C3 프리릴리스는 릴리스보다 작다', () => {
++  cmp([['1.0.0-alpha', '1.0.0', -1], ['1.0.0', '1.0.0-alpha', 1], ['1.0.1-alpha', '1.0.0', 1]]);
++});
++
++test('C4 숫자 식별자끼리는 숫자로', () => {
++  cmp([['1.0.0-beta.2', '1.0.0-beta.11', -1], ['1.0.0-2', '1.0.0-10', -1]]);
++});
++
++test('C5 문자 식별자끼리는 ASCII 로', () => {
++  cmp([['1.0.0-alpha', '1.0.0-beta', -1], ['1.0.0-Z', '1.0.0-a', -1], ['1.0.0-beta', '1.0.0-alpha', 1]]);
++});
++
++test('C6 숫자 식별자는 문자 식별자보다 작다', () => {
++  cmp([['1.0.0-9', '1.0.0-a', -1], ['1.0.0-alpha.1', '1.0.0-alpha.beta', -1],
++    ['1.0.0-2', '1.0.0-1a', -1], ['1.0.0-2', '1.0.0-0a', -1], ['1.0.0-1a', '1.0.0-2', 1]]);
++});
++
++test('C7 식별자가 적은 쪽이 작다', () => {
++  cmp([['1.0.0-alpha', '1.0.0-alpha.1', -1], ['1.0.0-alpha.1.0', '1.0.0-alpha.1', 1],
++    ['1.0.0-alpha.1', '1.0.0-alpha.1', 0]]);
++});
++
++test('C8 전체 순서와 대칭성', () => {
++  const order = ['1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2',
++    '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0', '1.0.1', '1.1.0', '2.0.0'];
++  const shuffled = [order[7], order[3], order[10], order[0], order[5], order[9], order[1], order[6], order[2], order[8], order[4]];
++  assert.deepEqual([...shuffled].sort(compare), order);
++  for (const a of order) for (const b of order) {
++    assert.equal(compare(a, b), -compare(b, a) || 0, `${a} vs ${b}`);
++    assert.equal(compare(a, b), Math.sign(order.indexOf(a) - order.indexOf(b)));
++  }
++});
++
++test('C9 빌드는 비교에서 무시', () => {
++  cmp([['1.0.0+a', '1.0.0+b', 0], ['1.0.0+build.1', '1.0.0', 0], ['1.0.0-alpha+x', '1.0.0-alpha', 0],
++    ['1.0.0-alpha+zzz', '1.0.0-beta+aaa', -1]]);
++});
++
++test('C10 v 접두사 하나만 허용', () => {
++  cmp([['v1.2.3', '1.2.3', 0], ['v1.0.0-alpha', '1.0.0', -1]]);
++  for (const v of ['vv1.2.3', 'V1.2.3', 'v', ' v1.2.3', 'v 1.2.3']) bad(v);
++});
++
++test('C11 숫자 부분 앞자리 0 금지', () => {
++  for (const v of ['01.2.3', '1.02.3', '1.2.03', '00.0.0']) bad(v);
++  cmp([['0.0.0', '0.0.0', 0], ['10.20.30', '10.20.30', 0], ['1.0.100', '1.0.100', 0]]);
++});
++
++test('C12 프리릴리스 식별자 형식', () => {
++  for (const v of ['1.0.0-01', '1.0.0-alpha.01', '1.0.0-', '1.0.0-a..b', '1.0.0-a.', '1.0.0-.a',
++    '1.0.0-al_pha', '1.0.0-α', '1.0.0-a b']) bad(v);
++  for (const v of ['1.0.0-0', '1.0.0-0a', '1.0.0-01a', '1.0.0-x-y.--', '1.0.0--']) {
++    assert.equal(compare(v, v), 0, v);
++  }
++});
++
++test('C13 빌드 형식', () => {
++  for (const v of ['1.0.0+001', '1.0.0+exp.sha.5114f85', '1.0.0-rc.1+build.1']) assert.equal(compare(v, v), 0, v);
++  for (const v of ['1.0.0+', '1.0.0+a..b', '1.0.0+a_b', '1.0.0+a+b']) bad(v);
++});
++
++test('C14 그 밖의 형식 오류는 TypeError', () => {
++  for (const v of ['', '1', '1.2', '1.2.3.4', 'a.b.c', '-1.2.3', '1.-2.3', '1.2.3 ', ' 1.2.3', '1.2.3\n',
++    '1.2.x', '1. 2.3', '+1.2.3', '1.2.3.', null, undefined, 123, {}]) bad(v);
++});
++
++test('C15 정확한 버전과 =, boolean 반환', () => {
++  sat([['1.2.3', '1.2.3', true], ['1.2.3', '=1.2.3', true], ['1.2.4', '1.2.3', false], ['1.2.4', '=1.2.3', false]]);
++});
++
++test('C16 비교 연산자 경계', () => {
++  sat([['1.2.3', '>1.2.3', false], ['1.2.4', '>1.2.3', true],
++    ['1.2.3', '>=1.2.3', true], ['1.2.2', '>=1.2.3', false],
++    ['1.2.3', '<1.2.3', false], ['1.2.2', '<1.2.3', true],
++    ['1.2.3', '<=1.2.3', true], ['1.2.4', '<=1.2.3', false]]);
++});
++
++test('C17 공백으로 나눈 비교식은 AND', () => {
++  sat([['1.5.0', '>=1.2.3 <2.0.0', true], ['2.0.0', '>=1.2.3 <2.0.0', false], ['1.2.2', '>=1.2.3 <2.0.0', false],
++    ['1.5.0', '  >=1.2.3   <2.0.0  ', true], ['2.0.0', '  >=1.2.3   <2.0.0  ', false],
++    ['1.5.0', '>=1.2.3\t<2.0.0', true], ['2.0.0', '>=1.2.3\t<2.0.0', false],
++    ['1.5.0', '>2.0.0 <1.0.0', false], ['0.5.0', '>2.0.0 <1.0.0', false], ['3.0.0', '>2.0.0 <1.0.0', false]]);
++});
++
++test('C18 || 는 OR', () => {
++  sat([['0.9.0', '<1.0.0 || >=2.0.0', true], ['2.1.0', '<1.0.0 || >=2.0.0', true], ['1.5.0', '<1.0.0 || >=2.0.0', false],
++    ['2.0.0', '1.2.3||2.0.0', true], ['1.2.3', '1.2.3||2.0.0', true], ['1.5.0', '1.2.3||2.0.0', false],
++    ['1.5.0', '>=1.0.0 <1.1.0 || >=2.0.0 <2.1.0', false], ['2.0.5', '>=1.0.0 <1.1.0 || >=2.0.0 <2.1.0', true],
++    ['1.0.5', '>=1.0.0 <1.1.0 || >=2.0.0 <2.1.0', true]]);
++});
++
++test('C19 ^ 범위', () => {
++  sat([['1.2.3', '^1.2.3', true], ['1.9.9', '^1.2.3', true], ['1.2.2', '^1.2.3', false], ['2.0.0', '^1.2.3', false],
++    ['0.2.3', '^0.2.3', true], ['0.2.9', '^0.2.3', true], ['0.2.2', '^0.2.3', false], ['0.3.0', '^0.2.3', false],
++    ['0.0.3', '^0.0.3', true], ['0.0.2', '^0.0.3', false], ['0.0.4', '^0.0.3', false],
++    ['0.0.0', '^0.0.0', true], ['0.0.1', '^0.0.0', false]]);
++});
++
++test('C20 ~ 범위', () => {
++  sat([['1.2.3', '~1.2.3', true], ['1.2.9', '~1.2.3', true], ['1.2.2', '~1.2.3', false], ['1.3.0', '~1.2.3', false],
++    ['0.2.5', '~0.2.3', true], ['0.3.0', '~0.2.3', false]]);
++});
++
++test('C21 x 범위', () => {
++  for (const r of ['*', '', '   ']) sat([['0.0.0', r, true], ['1.2.3', r, true], ['99.0.0', r, true]]);
++  sat([['1.0.0', '1.x', true], ['1.9.9', '1.x', true], ['0.9.9', '1.x', false], ['2.0.0', '1.x', false],
++    ['1.2.0', '1.2.x', true], ['1.2.9', '1.2.x', true], ['1.1.9', '1.2.x', false], ['1.3.0', '1.2.x', false],
++    ['1.4.0', '1.x >=1.5.0', false], ['1.5.0', '1.x >=1.5.0', true],
++    // A6: 빈 || 묶음은 모든 버전
++    ['5.0.0', '1.0.0 ||', true], ['5.0.0', '|| 1.0.0', true], ['1.2.3-beta', '1.0.0 ||', false]]);
++});
++
++test('C22 프리릴리스 규칙', () => {
++  sat([['1.2.3-beta.2', '>=1.2.3-beta.1', true], ['1.2.3-beta.2', '>=1.2.0', false],
++    ['1.2.4-beta', '>=1.2.3-beta.1', false],
++    ['1.2.3-alpha', '>=1.2.3-beta', false], ['1.2.3-beta.2', '=1.2.3-beta.2', true],
++    ['1.2.3-beta.2', '>=1.2.3-beta.1 <1.2.3', true],
++    ['1.2.3-beta.2', '>=1.2.0 || >=1.2.3-beta.1', true], ['1.2.3-beta.2', '>=1.2.3-beta.1 || >=1.2.0', true],
++    ['1.2.3-beta.2', '>=1.2.0 <1.3.0 || 1.2.3-beta.1', false],
++    ['1.2.3-beta', '*', false], ['1.2.3-beta', '', false], ['1.2.3-beta', '1.x', false],
++    ['1.2.3-beta', '^1.2.0', false], ['1.2.3-beta', '~1.2.0', false],
++    ['1.2.3-beta.2', '^1.2.3-beta.1', true], ['1.2.3-beta.2', '~1.2.3-beta.1', true],
++    ['1.2.4-beta', '^1.2.3-beta.1', false], ['1.3.0', '^1.2.3-beta.1', true],
++    ['1.2.3', '>=1.2.3-beta.1', true]]);
++});
++
++test('C23 빌드는 satisfies 에서도 무시', () => {
++  sat([['1.2.3+build.5', '1.2.3', true], ['1.2.3', '=1.2.3+other', true], ['1.2.3-beta.2+b', '>=1.2.3-beta.1', true]]);
++});
++
++test('C24 버전 형식 오류는 TypeError', () => {
++  for (const v of ['01.2.3', '1.2', '', '1.0.0-01', null, 123, undefined, ' 1.2.3', '1.2.3 ', {}]) {
++    assert.throws(() => satisfies(v, '*'), TypeError, String(v));
++  }
++  assert.throws(() => satisfies(123, '1.2.3'), TypeError);
++  assert.equal(satisfies('v1.2.3', '^1.0.0'), true);
++});
++
++test('C25 범위 형식 오류는 TypeError', () => {
++  for (const r of ['>>1.2.3', '=>1.2.3', '>= 1.2.3', '>=1.2', '1.2', '1', 'abc', '^', '~', '^1.x', '>=1.x',
++    '1.X', '1.*', 'x', '01.2.3', '>=1.2.3-01', '1.2.3 - 2.0.0', '1.0.0 ||| 2.0.0', '!1.2.3',
++    null, undefined, 123]) {
++    assert.throws(() => satisfies('1.2.3', r), TypeError, String(r));
++  }
++  assert.equal(satisfies('1.2.3', '>=v1.2.0'), true);
++});

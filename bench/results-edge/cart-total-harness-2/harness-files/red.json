@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T06:34:53.844Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/cart.test.js:164:1\n✖ C14 freeship 여러 장과 다른 쿠폰 (0.041292ms)\n  Error: not implemented\n      at total (<tmp>/tmp.WzZ0CwJB5R/cart-total/src/cart.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.WzZ0CwJB5R/cart-total/test/cart.test.js:166:5)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/cart.test.js:170:1\n✖ C15 큰 금액 정확 계산 (0.043625ms)\n  Error: not implemented\n      at total (<tmp>/tmp.WzZ0CwJB5R/cart-total/src/cart.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.WzZ0CwJB5R/cart-total/test/cart.test.js:172:5)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/cart.test.js": "fec121a4aa363eb7e43831e1457ea6bf684f0176"
+  }
+}

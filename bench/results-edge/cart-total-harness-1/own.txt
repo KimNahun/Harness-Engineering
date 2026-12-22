@@ -1,0 +1,42 @@
+✔ C1: items 가 배열이 아니면 TypeError (1.217667ms)
+✔ C1: 배열 원소가 객체가 아니면 TypeError (0.118459ms)
+✔ C2: sku 가 빈 문자열이면 TypeError (0.076667ms)
+✔ C2: sku 가 문자열이 아니면 TypeError (0.091708ms)
+✔ C3: price 가 0 이상 정수가 아니면 RangeError (0.111917ms)
+✔ C3: price 0 은 허용 (0.701709ms)
+✔ C4: qty 가 1 이상 정수가 아니면 RangeError (0.516584ms)
+✔ C5: 같은 sku 는 수량 합산 (0.097958ms)
+✔ C5: 같은 sku 다른 price 면 RangeError (0.087875ms)
+✔ C6: subtotal = Σ price×qty (0.130125ms)
+✔ C6: 빈 배열이면 전부 0 (0.061584ms)
+✔ C6: 큰 금액도 정수 (0.0525ms)
+✔ C7: percent rate 가 1~50 정수가 아니면 RangeError (0.089ms)
+✔ C7: rate 1 과 50 은 허용 (0.046416ms)
+✔ C7: 여러 장이면 최대 rate 한 장만 (0.045917ms)
+✔ C7: 쓰이지 않는 percent 쿠폰도 검증 (0.057625ms)
+✔ C8: percent 는 10원 미만 버림 (0.043417ms)
+✔ C9: fixed amount 가 1 이상 정수가 아니면 RangeError (0.101791ms)
+✔ C9: fixed 여러 장은 합산, percent 뒤에 적용 (0.037333ms)
+✔ C10: 쿠폰 할인 합계는 subtotal 을 넘지 않는다 (0.041208ms)
+✔ C10: percent + fixed 합이 subtotal 초과해도 상한 (0.03525ms)
+✔ C10: 상한 뒤 gold 추가 할인은 0 (0.035458ms)
+✔ C11: freeship 이면 50,000 미만이어도 shipping 0 (0.03575ms)
+✔ C12: type 이 셋 중 아니면 TypeError (0.066125ms)
+✔ C12: 쿠폰이 객체가 아니면 TypeError (0.059916ms)
+✔ C12: coupons 가 배열이 아니면 TypeError (0.073708ms)
+✔ C12: 빈 items 에서도 쿠폰 형식은 검증 (0.040709ms)
+✔ C13: gold 는 남은 금액의 3% 를 1원 미만 버림 (0.030375ms)
+✔ C13: gold 는 쿠폰 뒤 남은 금액 기준 (0.033416ms)
+✔ C13: silver, GOLD, 없음은 추가 할인 0 (0.033791ms)
+✔ C14: 경계 50,000 → 0, 49,999 → 3,000 (0.028584ms)
+✔ C14: 할인 뒤 금액 기준 (0.029542ms)
+✔ C15: 복합 예시 (0.070583ms)
+✔ C16: options 생략과 {} 는 할인 없음 (0.045959ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.591459

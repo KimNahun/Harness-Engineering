@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 246610,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.121319565,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 27355,
+    "cache_read_input_tokens": 445921,
+    "output_tokens": 5557,
+    "output_tokens_details": {
+      "thinking_tokens": 99
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 27355,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1033,
+        "cache_read_input_tokens": 38951,
+        "cache_creation_input_tokens": 311,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 311
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 48,
+      "outputTokens": 21564,
+      "cacheReadInputTokens": 557447,
+      "cacheCreationInputTokens": 65711,
+      "webSearchRequests": 0,
+      "costUSD": 0.9535813999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3596,
+      "cacheCreationEphemeral5mInputTokens": 38356,
+      "cacheCreationEphemeral1hInputTokens": 27355,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 2935,
+      "cacheReadInputTokens": 19269,
+      "cacheCreationInputTokens": 12487,
+      "webSearchRequests": 0,
+      "costUSD": 0.0032216650000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 458,
+      "cacheCreationEphemeral5mInputTokens": 12487,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 7929,
+      "cacheReadInputTokens": 106180,
+      "cacheCreationInputTokens": 29829,
+      "webSearchRequests": 0,
+      "costUSD": 0.16451649999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 513,
+      "cacheCreationEphemeral5mInputTokens": 29829,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "TASK.md 의 `total(items, options)` 를 구현했습니다. 평가 1회차에서 합격했고 커밋했습니다 (`553ce67`).\n\n- **크기:** full (테스트를 먼저 쓰는 TDD로 진행)\n- **회차:** 1\n- **최종 점수:** 8.75 / 10 (합격선 7.5)\n  - 요구 충족 9 · 경계 처리 8 · 단순성 9\n  - 평가자는 머리글에 8.9 라고 적었지만, 본문의 가중 계산 결과는 8.75 입니다. `eval-1.md` 에는 8.75 로 남겼습니다.\n- **기준 통과:** 17 / 17. 테스트 34개가 모두 통과했고 build 도 통과했습니다.\n- **바꾼 파일:**\n  - `src/cart.js`: 구현\n  - `test/cart.test.js`: 새로 작성\n\n## 정한 가정 (TASK.md 에 없어 추천안대로 정함, 바꾸려면 알려 주세요)\n- 객체가 아닌 상품 원소, 객체가 아닌 쿠폰은 `TypeError` 입니다. `coupons` 가 배열이 아닐 때도 `TypeError` 이고, `null` 도 여기에 포함됩니다.\n- 계산 전에 입력을 전부 검증합니다. 쓰이지 않는 percent 쿠폰(rate 가 더 작은 쿠폰)도 검증합니다.\n- `items` 가 비어 있으면 쿠폰이 붙어 있어도 결과는 `{0,0,0,0}` 입니다. 쿠폰 형식이 틀렸으면 그때는 오류를 던집니다.\n- 회원 할인은 `member` 가 정확히 `'gold'` 일 때만 줍니다. `'GOLD'` 는 할인하지 않습니다.\n- 안전 정수를 넘는 금액은 검사하지 않습니다. `options: null` 일 때의 동작은 정하지 않았습니다. 지금 구현은 `{}` 로 처리하지만 테스트는 없습니다.\n\n## 남은 것\n평가자가 짚은 테스트 보강 두 가지입니다. 합격에는 영향이 없었고, 구현은 두 경우 모두 이미 맞게 동작합니다.\n1. 빈 `items` 에 유효한 쿠폰과 gold 를 붙였을 때 `{0,0,0,0}` 이 나오는지 확인하는 테스트가 없습니다.\n2. `qty`·`rate`·`amount` 에 NaN·Infinity·문자열 숫자를 넣으면 `RangeError` 가 나는지 확인하는 테스트가 없습니다.\n\n평가에서 나온 규칙 후보는 없습니다. 작업 기록은 `.harness/` 에 있습니다 (`spec.md`, `eval-1.md`, `changes.md` 등).",
+  "ttft_ms": 2101,
+  "type": "result",
+  "duration_ms": 259560,
+  "ttft_stream_ms": 745,
+  "time_to_request_ms": 84,
+  "first_content_frame_ms": 745,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

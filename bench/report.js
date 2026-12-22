@@ -72,7 +72,9 @@ for (const d of configs) {
       ? `기본 과제 8개 · 메인 ${models} (하위 에이전트는 정의대로)`
       : d === 'results-edge'
         ? `경계 사례가 많은 과제 · 메인 ${models} (하위 에이전트는 정의대로)`
-        : `모든 에이전트 ${models}`;
+        : d === 'results-edge-haiku'
+          ? `경계 사례가 많은 과제 · 모든 에이전트 ${models}`
+          : `모든 에이전트 ${models}`;
   const svgFile = `chart-${d}.svg`;
   const [B, H] = arms.map((a) => rows.filter((r) => r.arm === a));
   lines.push(`## ${title}`, '');

@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T06:34:04.084Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at normalize (<tmp>/tmp.TIMewHomuc/kr-phone/src/phone.js:4:9)\n        at <tmp>/tmp.TIMewHomuc/kr-phone/test/phone.test.js:13:47\n        at getActual (node:assert:586:5)\n        at strict.throws (node:assert:734:24)\n        at bad (<tmp>/tmp.TIMewHomuc/kr-phone/test/phone.test.js:13:34)\n        at TestContext.<anonymous> (<tmp>/tmp.TIMewHomuc/kr-phone/test/phone.test.js:95:3)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19),\n    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/phone.test.js:102:1\n✖ C13: export 는 normalize 하나, require( 없음 (0.800542ms)\n  Error: not implemented\n      at normalize (<tmp>/tmp.TIMewHomuc/kr-phone/src/phone.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.TIMewHomuc/kr-phone/test/phone.test.js:107:16)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/phone.test.js": "bd69587529b657550a09264cb83d67db2235bcca"
+  }
+}

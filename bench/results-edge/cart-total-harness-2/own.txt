@@ -1,0 +1,40 @@
+✔ C1 기본 계산: options 생략 (1.606291ms)
+✔ C1 기본 계산: options {} (0.08975ms)
+✔ C2 빈 items 는 모두 0 (0.07225ms)
+✔ C3 items 가 배열 아니면 TypeError (0.192833ms)
+✔ C4 sku 검증과 null 항목은 TypeError (0.088958ms)
+✔ C5 price 오류는 RangeError (0.0955ms)
+✔ C5 qty 오류는 RangeError (0.1065ms)
+✔ C5 price 0 허용 (배송비 3000, A1) (0.0575ms)
+✔ C6 같은 sku 수량 합침 (0.416333ms)
+✔ C6 같은 sku 다른 price 는 RangeError (0.1295ms)
+✔ C7 percent 10원 미만 버림 (0.082167ms)
+✔ C7 percent 여러 장이면 최대 rate 한 장 (0.058833ms)
+✔ C7 rate 1 과 50 허용 (0.065417ms)
+✔ C8 percent rate 오류는 RangeError (최대 장이 아니어도) (0.169083ms)
+✔ C8 rate 오류 단독 쿠폰도 RangeError (0.145167ms)
+✔ C9 fixed 여러 장 합산 (0.056292ms)
+✔ C9 fixed 와 percent 함께 (0.046ms)
+✔ C9 fixed amount 오류는 RangeError (0.113ms)
+✔ C10 쿠폰 합계 상한 subtotal (0.03075ms)
+✔ C10 상한 도달 시 gold 할인 0 (0.033084ms)
+✔ C11 gold 는 쿠폰 할인 뒤 3% (0.029916ms)
+✔ C11 gold 1원 미만 버림 (0.030375ms)
+✔ C11 silver·GOLD·없음은 할인 없음 (A5) (0.041375ms)
+✔ C12 알 수 없는 쿠폰 type·null 쿠폰은 TypeError (0.096917ms)
+✔ C12 coupons 가 배열 아니면 TypeError (0.063875ms)
+✔ C13 배송비 경계 50000 이면 0 (0.030416ms)
+✔ C13 49999 이면 3000 (0.02775ms)
+✔ C13 쿠폰 1원 할인으로 경계 미만 (0.029167ms)
+✔ C13 gold 할인 뒤 49470 이면 3000 (0.027667ms)
+✔ C14 freeship 이면 shipping 0 (0.0325ms)
+✔ C14 freeship 여러 장과 다른 쿠폰 (0.038833ms)
+✔ C15 큰 금액 정확 계산 (0.06725ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.483083

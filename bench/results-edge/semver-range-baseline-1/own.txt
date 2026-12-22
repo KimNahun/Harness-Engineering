@@ -1,0 +1,16 @@
+✔ compare: 기본 숫자 비교 (0.873208ms)
+✔ compare: 매우 큰 숫자도 정확히 비교 (0.063041ms)
+✔ compare: 빌드 메타데이터는 무시 (0.099042ms)
+✔ compare: 프리릴리스 순서 (SemVer 스펙 예시) (0.110792ms)
+✔ compare: 잘못된 형식은 TypeError (0.368875ms)
+✔ satisfies: 표 (1.158167ms)
+✔ satisfies: 잘못된 버전은 TypeError (0.092875ms)
+✔ satisfies: 잘못된 범위는 TypeError (0.169833ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.05925

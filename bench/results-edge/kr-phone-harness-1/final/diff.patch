@@ -1,0 +1,149 @@
+diff --git a/src/phone.js b/src/phone.js
+index fafd208..786385a 100644
+--- a/src/phone.js
++++ b/src/phone.js
+@@ -1,7 +1,29 @@
+ 'use strict';
+ 
++// [앞자리 정규식, 허용 자릿수]. 02 를 0XX 보다 먼저 판정한다.
++const RULES = [
++  [/^010|^070/, [11]],
++  [/^02/, [9, 10]],
++  [/^01[16-9]|^0(3[1-3]|4[1-4]|5[1-5]|6[1-4])/, [10, 11]],
++];
++
+ function normalize(input) {
+-  throw new Error('not implemented');
++  if (typeof input !== 'string') throw new TypeError('string required');
++  let s = input.replace(/[\s\-.()]/g, '');
++  if (s.startsWith('+82')) {
++    s = s.slice(3);
++    if (s[0] === '0') s = s.slice(1);
++    s = '0' + s;
++  }
++  if (!/^\d+$/.test(s)) throw new TypeError('invalid phone number');
++  if (/^1[568]\d{6}$/.test(s)) return s.slice(0, 4) + '-' + s.slice(4);
++  for (const [prefix, lengths] of RULES) {
++    if (prefix.test(s) && lengths.includes(s.length)) {
++      const head = s.startsWith('02') ? 2 : 3;
++      return s.slice(0, head) + '-' + s.slice(head, -4) + '-' + s.slice(-4);
++    }
++  }
++  throw new TypeError('invalid phone number');
+ }
+ 
+ module.exports = { normalize };
+diff --git a/test/phone.test.js b/test/phone.test.js
+new file mode 100644
+index 0000000..5cacb1a
+--- /dev/null
++++ b/test/phone.test.js
+@@ -0,0 +1,108 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const phone = require('../src/phone.js');
++const { normalize } = phone;
++
++const eq = (cases) => {
++  for (const [input, want] of cases) assert.equal(normalize(input), want, JSON.stringify(input));
++};
++const bad = (inputs) => {
++  for (const x of inputs) assert.throws(() => normalize(x), TypeError, JSON.stringify(x));
++};
++const digits = (prefix, n) => prefix + '1234567890123456789'.slice(0, n - prefix.length);
++const fmt = (prefix, n) => {
++  const d = digits(prefix, n);
++  return d.slice(0, prefix.length) + '-' + d.slice(prefix.length, n - 4) + '-' + d.slice(n - 4);
++};
++
++test('C1: 무시 문자는 위치와 개수에 상관없이 지워진다', () => {
++  eq([
++    ['010.1234.5678', '010-1234-5678'],
++    ['(010) 1234 5678', '010-1234-5678'],
++    ['01012345678', '010-1234-5678'],
++    ['0-1-0 1 2 3 4-5678', '010-1234-5678'],
++    ['010\t1234\t5678', '010-1234-5678'],
++    ['010-1234-5678', '010-1234-5678'],
++  ]);
++});
++
++test('C2: 010 은 11자리만 허용', () => {
++  eq([['01012345678', '010-1234-5678']]);
++  bad(['0101234567', '010123456789', '0101234567801012345678']);
++});
++
++test('C3: 011/016/017/018/019 10자리 11자리, 9·12자리 오류', () => {
++  for (const p of ['011', '016', '017', '018', '019']) {
++    eq([[digits(p, 10), fmt(p, 10)], [digits(p, 11), fmt(p, 11)]]);
++    bad([digits(p, 9), digits(p, 12)]);
++  }
++  eq([['0111234567', '011-123-4567'], ['01912345678', '019-1234-5678']]);
++});
++
++test('C4: 02 는 9자리 10자리, 8·11자리 오류', () => {
++  eq([['021234567', '02-123-4567'], ['0212345678', '02-1234-5678']]);
++  bad(['02123456', '02123456789']);
++});
++
++test('C5: 지역번호 16개 10자리 11자리, 9·12자리 오류', () => {
++  const areas = ['031', '032', '033', '041', '042', '043', '044', '051', '052', '053', '054', '055', '061', '062', '063', '064'];
++  for (const p of areas) {
++    eq([[digits(p, 10), fmt(p, 10)], [digits(p, 11), fmt(p, 11)]]);
++    bad([digits(p, 9), digits(p, 12)]);
++  }
++  eq([['0311234567', '031-123-4567'], ['03112345678', '031-1234-5678']]);
++});
++
++test('C6: 070 은 11자리만 허용', () => {
++  eq([['07012345678', '070-1234-5678']]);
++  bad(['0701234567', '070123456789']);
++});
++
++test('C7: 대표번호 15/16/18 8자리', () => {
++  eq([['1588-1234', '1588-1234'], ['16441234', '1644-1234'], ['1800 1234', '1800-1234']]);
++  bad(['1588123', '158812345', '14881234', '12345678']);
++});
++
++test('C8: +82 국제 표기를 국내 표기로', () => {
++  eq([
++    ['+82 10-1234-5678', '010-1234-5678'],
++    ['+82 (0)10 1234 5678', '010-1234-5678'],
++    ['+821012345678', '010-1234-5678'],
++    ['+ 82 10 1234 5678', '010-1234-5678'],
++    ['+82 2-123-4567', '02-123-4567'],
++    ['+82 (0)2 1234 5678', '02-1234-5678'],
++    ['+82 31 123 4567', '031-123-4567'],
++    ['+82 70 1234 5678', '070-1234-5678'],
++  ]);
++});
++
++test('C9: 대표번호 국제 표기는 오류', () => {
++  bad(['+82 1588-1234', '+82 (0)1588-1234', '+82 1644 1234']);
++});
++
++test('C10: 표에 없는 앞자리는 오류', () => {
++  bad(['0351234567', '01212345678', '0801234567', '08012345678', '0601234567', '05012345678', '00112345678', '+82 00 1234 5678']);
++});
++
++test('C11: 문자열이 아닌 입력은 오류', () => {
++  bad([undefined, null, 1012345678, -1012345678, ['010-1234-5678'], {}, new String('010-1234-5678')]);
++});
++
++test('C12: 잘못된 글자나 + 는 오류', () => {
++  bad([
++    '010-1234-567a', '010#1234#5678', '010/1234/5678', '010_1234_5678',
++    '０１０-１２３４-５６７８', '010+8212345678', '+1 010 1234 5678',
++    '+82+82 10 1234 5678', '82 10 1234 5678', '', '   ', '--()..', '+82', '+82 0',
++  ]);
++});
++
++test('C13: export 는 normalize 하나, require( 없음', () => {
++  assert.deepEqual(Object.keys(phone), ['normalize']);
++  assert.equal(typeof normalize, 'function');
++  const src = fs.readFileSync(path.join(__dirname, '../src/phone.js'), 'utf8');
++  assert.ok(!src.includes('require('));
++  assert.equal(normalize('01012345678'), '010-1234-5678');
++});

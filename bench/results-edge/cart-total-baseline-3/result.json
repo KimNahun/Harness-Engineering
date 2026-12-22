@@ -1,0 +1,15 @@
+{
+  "task": "cart-total",
+  "arm": "baseline",
+  "rep": 3,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 37,
+  "hidden_pass": 24,
+  "hidden_total": 24,
+  "own_tests_green": true,
+  "own_test_count": 15,
+  "cost_usd": 0.2118896,
+  "turns": 4,
+  "is_error": false
+}

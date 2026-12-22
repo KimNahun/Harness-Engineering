@@ -1,0 +1,194 @@
+{
+  "at": "2026-12-22T06:36:37.517Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "compare 는 MAJOR→MINOR→PATCH 를 숫자로 비교하고 정확히 -1·0·1 을 돌려준다 (1.10.0 > 1.9.0)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C1 릴리스 순서는 숫자 비교이고 -1/0/1 을 돌려준다\nok 1 - C1 릴리스 순서는 숫자 비교이고 -1/0/1 을 돌려준다\n  ---\n  duration_ms: 1.016125\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 90.028417"
+    },
+    {
+      "id": "C2",
+      "text": "Number.MAX_SAFE_INTEGER 를 넘는 숫자 부분·숫자 식별자도 정확히 비교한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C2 MAX_SAFE_INTEGER 를 넘는 큰 값도 정확히 비교\nok 1 - C2 MAX_SAFE_INTEGER 를 넘는 큰 값도 정확히 비교\n  ---\n  duration_ms: 1.12525\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 89.011417"
+    },
+    {
+      "id": "C3",
+      "text": "프리릴리스가 있으면 같은 MAJOR.MINOR.PATCH 의 릴리스보다 작다 (1.0.0-alpha < 1.0.0)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C3 프리릴리스는 릴리스보다 작다\nok 1 - C3 프리릴리스는 릴리스보다 작다\n  ---\n  duration_ms: 1.022875\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 88.892708"
+    },
+    {
+      "id": "C4",
+      "text": "숫자 프리릴리스 식별자끼리는 숫자로 비교한다 (beta.2 < beta.11)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C4 숫자 식별자끼리는 숫자로\nok 1 - C4 숫자 식별자끼리는 숫자로\n  ---\n  duration_ms: 1.099292\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 94.188833"
+    },
+    {
+      "id": "C5",
+      "text": "문자 프리릴리스 식별자끼리는 ASCII 문자열로 비교한다 (alpha < beta, Z < a)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C5 문자 식별자끼리는 ASCII 로\nok 1 - C5 문자 식별자끼리는 ASCII 로\n  ---\n  duration_ms: 1.086416\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 88.934917"
+    },
+    {
+      "id": "C6",
+      "text": "숫자 식별자는 문자 식별자보다 작다 (1.0.0-9 < 1.0.0-a, 1a 는 문자 식별자)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C6 숫자 식별자는 문자 식별자보다 작다\nok 1 - C6 숫자 식별자는 문자 식별자보다 작다\n  ---\n  duration_ms: 1.376458\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 101.756541"
+    },
+    {
+      "id": "C7",
+      "text": "앞 식별자가 다 같으면 식별자가 적은 쪽이 작다 (alpha < alpha.1)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C7 식별자가 적은 쪽이 작다\nok 1 - C7 식별자가 적은 쪽이 작다\n  ---\n  duration_ms: 1.1155\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 106.655625"
+    },
+    {
+      "id": "C8",
+      "text": "semver.org 예시 순서로 정렬되고 모든 쌍에서 compare(a,b) === -compare(b,a)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C8 전체 순서와 대칭성\nok 1 - C8 전체 순서와 대칭성\n  ---\n  duration_ms: 2.891334\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 98.834417"
+    },
+    {
+      "id": "C9",
+      "text": "빌드(+...)는 compare 에서 무시한다 (1.0.0+a 와 1.0.0+b 는 0)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C9 빌드는 비교에서 무시\nok 1 - C9 빌드는 비교에서 무시\n  ---\n  duration_ms: 1.070667\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 90.345584"
+    },
+    {
+      "id": "C10",
+      "text": "앞의 v 하나는 허용하고 (v1.2.3 == 1.2.3) vv·V·v 단독·공백 섞인 v 는 TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C10 v 접두사 하나만 허용\nok 1 - C10 v 접두사 하나만 허용\n  ---\n  duration_ms: 1.472083\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 95.295083"
+    },
+    {
+      "id": "C11",
+      "text": "숫자 부분이 0 으로 시작하면 (01.2.3, 1.02.3, 1.2.03) TypeError, 0.0.0 은 유효",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C11 숫자 부분 앞자리 0 금지\nok 1 - C11 숫자 부분 앞자리 0 금지\n  ---\n  duration_ms: 1.5075\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 102.889417"
+    },
+    {
+      "id": "C12",
+      "text": "프리릴리스 식별자는 영숫자와 - 만, 빈 식별자 금지, 숫자만인 식별자 앞자리 0 금지 (1.0.0-01 TypeError, 1.0.0-0a 유효)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C12 프리릴리스 식별자 형식\nok 1 - C12 프리릴리스 식별자 형식\n  ---\n  duration_ms: 1.386459\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 92.666125"
+    },
+    {
+      "id": "C13",
+      "text": "빌드는 . 으로 나눈 영숫자·- 식별자 (앞자리 0 허용), 빈 빌드·빈 식별자·다른 문자는 TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C13 빌드 형식\nok 1 - C13 빌드 형식\n  ---\n  duration_ms: 1.212416\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 88.979958"
+    },
+    {
+      "id": "C14",
+      "text": "그 밖의 버전 형식 오류(빈 문자열, 1.2, 1.2.3.4, -1.2.3, 앞뒤 공백, x, 문자열 아닌 값)는 a·b 어느 쪽이든 TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C14 그 밖의 형식 오류는 TypeError\nok 1 - C14 그 밖의 형식 오류는 TypeError\n  ---\n  duration_ms: 1.471916\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 94.727417"
+    },
+    {
+      "id": "C15",
+      "text": "satisfies 는 boolean 을 돌려주고 1.2.3 과 =1.2.3 은 정확히 같은 버전만 만족한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C15 정확한 버전과 =, boolean 반환\nok 1 - C15 정확한 버전과 =, boolean 반환\n  ---\n  duration_ms: 1.995625\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 102.39975"
+    },
+    {
+      "id": "C16",
+      "text": ">, >=, <, <= 가 경계 버전에서 맞게 판정된다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C16 비교 연산자 경계\nok 1 - C16 비교 연산자 경계\n  ---\n  duration_ms: 1.409042\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 102.945833"
+    },
+    {
+      "id": "C17",
+      "text": "공백(여러 개·탭·앞뒤 포함)으로 나눈 비교식은 AND 로 판정한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C17 공백으로 나눈 비교식은 AND\nok 1 - C17 공백으로 나눈 비교식은 AND\n  ---\n  duration_ms: 1.342334\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 96.977875"
+    },
+    {
+      "id": "C18",
+      "text": "|| 로 나눈 묶음은 OR 로 판정하고 || 앞뒤 공백은 없어도 된다",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C18 || 는 OR\nok 1 - C18 || 는 OR\n  ---\n  duration_ms: 1.455916\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 99.369209"
+    },
+    {
+      "id": "C19",
+      "text": "^1.2.3 = >=1.2.3 <2.0.0, ^0.2.3 = >=0.2.3 <0.3.0, ^0.0.3 = >=0.0.3 <0.0.4 (상·하한 경계 포함)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C19 ^ 범위\nok 1 - C19 ^ 범위\n  ---\n  duration_ms: 1.395584\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 93.182958"
+    },
+    {
+      "id": "C20",
+      "text": "~1.2.3 = >=1.2.3 <1.3.0 (상·하한 경계 포함)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C20 ~ 범위\nok 1 - C20 ~ 범위\n  ---\n  duration_ms: 1.354208\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 103.478875"
+    },
+    {
+      "id": "C21",
+      "text": "* 와 빈 문자열은 모든 릴리스 버전, 1.x = >=1.0.0 <2.0.0, 1.2.x = >=1.2.0 <1.3.0",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C21 x 범위\nok 1 - C21 x 범위\n  ---\n  duration_ms: 1.496459\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 91.67"
+    },
+    {
+      "id": "C22",
+      "text": "프리릴리스 버전은 같은 AND 묶음에 같은 MAJOR.MINOR.PATCH 의 프리릴리스 비교식이 있을 때만 만족한다 (1.2.3-beta.2 는 >=1.2.3-beta.1 만족, >=1.2.0 불만족)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C22 프리릴리스 규칙\nok 1 - C22 프리릴리스 규칙\n  ---\n  duration_ms: 1.706042\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 97.633166"
+    },
+    {
+      "id": "C23",
+      "text": "빌드는 satisfies 에서도 무시한다 (버전 쪽·범위 쪽 모두)",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C23 빌드는 satisfies 에서도 무시\nok 1 - C23 빌드는 satisfies 에서도 무시\n  ---\n  duration_ms: 1.278709\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 96.066042"
+    },
+    {
+      "id": "C24",
+      "text": "satisfies 의 버전 형식이 틀리면 (문자열 아닌 값 포함) 범위와 상관없이 TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C24 버전 형식 오류는 TypeError\nok 1 - C24 버전 형식 오류는 TypeError\n  ---\n  duration_ms: 1.42625\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 90.556209"
+    },
+    {
+      "id": "C25",
+      "text": "범위 형식이 틀리면 (>>, =>, >= 뒤 공백, 부분 버전, ^1.x, 1.X, 하이픈 범위, |||, 문자열 아닌 값 등) TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "# Subtest: C25 범위 형식 오류는 TypeError\nok 1 - C25 범위 형식 오류는 TypeError\n  ---\n  duration_ms: 1.558292\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 93.693083"
+    },
+    {
+      "id": "C26",
+      "text": "src/semver.js 가 compare·satisfies 함수를 내보내고 require 를 쓰지 않으며 package.json 에 의존성이 없다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C27",
+      "text": "빌드(node --check src/*.js)와 전체 테스트(node --test)가 통과한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C19 ^ 범위 (0.102667ms)\n✔ C20 ~ 범위 (0.040875ms)\n✔ C21 x 범위 (0.088875ms)\n✔ C22 프리릴리스 규칙 (0.115291ms)\n✔ C23 빌드는 satisfies 에서도 무시 (0.048542ms)\n✔ C24 버전 형식 오류는 TypeError (0.137ms)\n✔ C25 범위 형식 오류는 TypeError (0.17925ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 104.742834"
+    }
+  ]
+}

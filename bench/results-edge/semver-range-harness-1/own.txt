@@ -1,0 +1,19 @@
+✔ C1 올바른 버전 형식 (v 접두, 프리릴리스, 빌드, 0) (1.039875ms)
+✔ C2 틀린 버전은 compare 에서 TypeError (0.356583ms)
+✔ C3 MAJOR MINOR PATCH 숫자 비교, 반환값 -1/0/1 (0.074125ms)
+✔ C4 MAX_SAFE_INTEGER 초과 숫자 정확 비교 (0.064292ms)
+✔ C5 프리릴리스 순서와 빌드 무시 (0.37225ms)
+✔ C6 비교식, 공백 AND, || OR, boolean (0.735708ms)
+✔ C7 caret 범위 (0.108417ms)
+✔ C8 tilde 범위 (0.062042ms)
+✔ C9 x 범위, *, 빈 범위 (0.097834ms)
+✔ C10 프리릴리스 규칙 (0.172667ms)
+✔ C11 틀린 범위/버전은 satisfies 에서 TypeError (0.2285ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.891

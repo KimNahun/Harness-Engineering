@@ -1,0 +1,21 @@
+✔ compare: 기본 숫자 비교 (0.966209ms)
+✔ compare: 빌드 메타데이터 무시 (0.114792ms)
+✔ compare: 큰 숫자 (0.063917ms)
+✔ compare: 프리릴리스 순서 (SemVer 스펙 예시) (0.165584ms)
+✔ compare: 숫자 식별자 < 문자 식별자, ASCII 비교 (0.062458ms)
+✔ compare: 형식 오류는 TypeError (0.36425ms)
+✔ satisfies: 단순 비교식 (0.548291ms)
+✔ satisfies: AND / OR (0.43075ms)
+✔ satisfies: 캐럿 (0.113208ms)
+✔ satisfies: 틸드 (0.108625ms)
+✔ satisfies: x 범위 (0.123333ms)
+✔ satisfies: 프리릴리스 규칙 (0.131833ms)
+✔ satisfies: 형식 오류는 TypeError (0.201208ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.284125

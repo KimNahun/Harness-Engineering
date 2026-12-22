@@ -1,0 +1,143 @@
+diff --git a/src/phone.js b/src/phone.js
+index fafd208..6e3ebd5 100644
+--- a/src/phone.js
++++ b/src/phone.js
+@@ -1,7 +1,19 @@
+ 'use strict';
+ 
++const LENGTHS = { '010': [11], '070': [11], '02': [9, 10] };
++for (const p of ['011', '016', '017', '018', '019']) LENGTHS[p] = [10, 11];
++for (const p of ['031', '032', '033', '041', '042', '043', '044', '051', '052', '053',
++  '054', '055', '061', '062', '063', '064']) LENGTHS[p] = [10, 11];
++
+ function normalize(input) {
+-  throw new Error('not implemented');
++  if (typeof input !== 'string') throw new TypeError('input must be a string');
++  let s = input.replace(/[ \-.()]/g, '');
++  if (!/^(\+82)?\d+$/.test(s)) throw new TypeError('invalid characters');
++  if (s.startsWith('+82')) s = '0' + s.slice(3).replace(/^0/, '');
++  if (/^1[568]\d{6}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4)}`;
++  const prefix = s.startsWith('02') ? '02' : s.slice(0, 3);
++  if (!(LENGTHS[prefix] || []).includes(s.length)) throw new TypeError('unsupported number');
++  return `${prefix}-${s.slice(prefix.length, -4)}-${s.slice(-4)}`;
+ }
+ 
+ module.exports = { normalize };
+diff --git a/test/phone.test.js b/test/phone.test.js
+new file mode 100644
+index 0000000..0df2134
+--- /dev/null
++++ b/test/phone.test.js
+@@ -0,0 +1,112 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert');
++const { normalize: n } = require('../src/phone');
++
++const throwsType = (v, msg) =>
++  assert.throws(() => n(v), (e) => e.constructor === TypeError, msg);
++const D = (len, p) => p + '1234567890123'.slice(0, len - p.length);
++const fmt = (p, len) => {
++  const d = D(len, p);
++  return `${p}-${d.slice(p.length, len - 4)}-${d.slice(len - 4)}`;
++};
++
++test('C1 010 11자리와 무시 문자', () => {
++  for (const s of ['01012345678', '010-1234-5678', '010.1234.5678', '(010) 1234 5678',
++    '0 1 0 1 2 3 4 5 6 7 8', '010)1234(5678', ' -010--1234..5678- ', '-01012345678'])
++    assert.strictEqual(n(s), '010-1234-5678', s);
++});
++
++test('C2 010 자릿수 오류', () => {
++  for (const s of ['0101234567', '010123456789', '010']) throwsType(s, s);
++});
++
++test('C3 01X 휴대폰', () => {
++  for (const p of ['011', '016', '017', '018', '019']) {
++    assert.strictEqual(n(D(10, p)), fmt(p, 10));
++    assert.strictEqual(n(D(11, p)), fmt(p, 11));
++    throwsType(D(9, p));
++    throwsType(D(12, p));
++  }
++});
++
++test('C4 02 서울', () => {
++  assert.strictEqual(n('021234567'), '02-123-4567');
++  assert.strictEqual(n('02-1234-5678'), '02-1234-5678');
++  assert.strictEqual(n('(02) 123 4567'), '02-123-4567');
++  for (const s of ['02123456', '02123456789']) throwsType(s, s);
++});
++
++test('C5 지역번호 16개', () => {
++  for (const p of ['031', '032', '033', '041', '042', '043', '044', '051', '052', '053',
++    '054', '055', '061', '062', '063', '064']) {
++    assert.strictEqual(n(D(10, p)), fmt(p, 10), p);
++    assert.strictEqual(n(D(11, p)), fmt(p, 11), p);
++    throwsType(D(9, p), p);
++    throwsType(D(12, p), p);
++  }
++});
++
++test('C6 070', () => {
++  assert.strictEqual(n('07012345678'), '070-1234-5678');
++  assert.strictEqual(n('070 1234 5678'), '070-1234-5678');
++  for (const s of ['0701234567', '070123456789']) throwsType(s, s);
++});
++
++test('C7 대표번호', () => {
++  assert.strictEqual(n('15881234'), '1588-1234');
++  assert.strictEqual(n('1644-1234'), '1644-1234');
++  assert.strictEqual(n('1800.1234'), '1800-1234');
++  assert.strictEqual(n('1899 0000'), '1899-0000');
++  for (const s of ['1588123', '158812345', '1588']) throwsType(s, s);
++});
++
++test('C8 +82 변환', () => {
++  const c = [['+82 10-1234-5678', '010-1234-5678'], ['+82 (0)10 1234 5678', '010-1234-5678'],
++    ['+821012345678', '010-1234-5678'], ['+82-10-1234-5678', '010-1234-5678'],
++    [' +82 10 1234 5678', '010-1234-5678'], ['+82 2-123-4567', '02-123-4567'],
++    ['+82 (0)2 1234 5678', '02-1234-5678'], ['+82 31 123 4567', '031-123-4567'],
++    ['+82 70 1234 5678', '070-1234-5678'], ['+82 11 123 4567', '011-123-4567']];
++  for (const [i, o] of c) assert.strictEqual(n(i), o, i);
++});
++
++test('C9 +82 뒤 0 하나만, 단독/형식 밖', () => {
++  for (const s of ['+82', '+82 ', '+82 00 10 1234 5678', '+82 010 1234 567', '+82 35 123 4567'])
++    throwsType(s, s);
++});
++
++test('C10 대표번호 +82 금지', () => {
++  for (const s of ['+82 1588-1234', '+82 (0)1588-1234', '+8215881234', '+82 1644 1234', '+82 1800 1234'])
++    throwsType(s, s);
++});
++
++test('C11 비문자열', () => {
++  for (const v of [1012345678, -1012345678, 0, NaN, null, undefined, {}, [], ['01012345678'],
++    new String('01012345678'), true, false, Symbol('x'), 10n])
++    throwsType(v);
++});
++
++test('C12 허용 밖 글자/빈 값/긴 값', () => {
++  for (const s of ['', '   ', '-().', '010-1234-567a', '010_1234_5678', '010/1234/5678',
++    '010+1234+5678', '+ 010 1234 5678', '+83 10 1234 5678', '++82 10 1234 5678',
++    '82 10 1234 5678', '010-1234-5678+82', '０１０１２３４５６７８', '010#1234#5678',
++    '0'.repeat(100000), '010-1234-5678x', '010\t1234\t5678', '010\n12345678', '010\u00a01234 5678'])
++    throwsType(s, JSON.stringify(s).slice(0, 40));
++});
++
++test('C13 표에 없는 앞자리', () => {
++  for (const s of ['03512345678', '0351234567', '0121234567', '01212345678', '08012345678',
++    '0801234567', '01412345678', '0501234567', '03412345678', '0651234567', '12345678',
++    '19001234', '14001234', '00012345678', '10123456789'])
++    throwsType(s, s);
++});
++
++test('C14 TypeError 자체이며 스텁 문구 없음', () => {
++  for (const v of ['x', '', null, '035', '+82 1588 1234']) {
++    let e = null;
++    try { n(v); } catch (x) { e = x; }
++    assert.ok(e, 'no throw: ' + String(v));
++    assert.strictEqual(e.constructor, TypeError);
++    assert.doesNotMatch(e.message, /not implemented/);
++  }
++});

@@ -1,0 +1,15 @@
+{
+  "task": "cart-total",
+  "arm": "harness",
+  "rep": 3,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 259,
+  "hidden_pass": 24,
+  "hidden_total": 24,
+  "own_tests_green": true,
+  "own_test_count": 28,
+  "cost_usd": 1.16884683,
+  "turns": 15,
+  "is_error": false
+}

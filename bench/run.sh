@@ -16,7 +16,7 @@ RESULTS="$B/${BENCH_OUT:-results}"
 if [ -n "${BENCH_ONE_MODEL:-}" ]; then
   MODEL="$BENCH_ONE_MODEL"
   export CLAUDE_CODE_SUBAGENT_MODEL="$MODEL" ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL" ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL"
-  RESULTS="$B/results-$MODEL"
+  RESULTS="$B/${BENCH_OUT:-results-$MODEL}"
 fi
 lang=$(node -p "require('$T/meta.json').lang")
 id="$task-$arm-$rep"

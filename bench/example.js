@@ -24,6 +24,7 @@ const task = read(path.join(__dirname, 'tasks', result.task, 'TASK.md'));
 const spec = JSON.parse(read(path.join(H, 'spec.json')) || '{}');
 const red = JSON.parse(read(path.join(H, 'red.json')) || '{}');
 const evals = fs.readdirSync(H).filter((f) => /^eval-\d+\.md$/.test(f)).sort((a, b) => parseInt(a.slice(5), 10) - parseInt(b.slice(5), 10));
+const cell = (x) => String(x).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const fence = (s, lang = '') => '```' + lang + '\n' + s + '\n```';
 
 const out = [
@@ -32,6 +33,14 @@ const out = [
   `[bench/results/${name}](../bench/results/${name}) 의 파일을 그대로 옮겼다. 손으로 고친 곳은 없다 (길면 앞부분만).`,
   '',
   `- 결과: 숨긴 테스트 ${result.hidden_pass}/${result.hidden_total}, ${result.seconds}초, 평가 ${evals.length}회, 에이전트가 쓴 테스트 ${result.own_test_count}개`,
+  `- 평가 흐름: ${evals
+    .map((f) => {
+      const t = read(path.join(H, f));
+      const v = (t.match(/판정:\s*(\S+)/) || [])[1] || '?';
+      const sc = (t.match(/가중 점수:\s*([\d.]+)/) || [])[1];
+      return `${f.replace('.md', '')} ${v}${sc ? ` ${sc}점` : ''}`;
+    })
+    .join(' → ')}`,
   '',
   '## 0. 요청 (TASK.md)',
   '',
@@ -47,7 +56,17 @@ const out = [
   '',
   '| id | 기준 | 확인 명령 |',
   '|---|---|---|',
-  ...(spec.criteria || []).map((c) => `| ${c.id} | ${String(c.text).replace(/\|/g, '\\|')} | \`${String(c.verify).replace(/\|/g, '\\|')}\` |`),
+  ...(spec.criteria || []).map((c) => {
+    const v = String(c.verify).split('\n');
+    const shown = v[0].length > 60 ? v[0].slice(0, 60) + '…' : v[0] + (v.length > 1 ? ' …' : '');
+    return `| ${c.id} | ${cell(c.text)} | \`${cell(shown)}\` |`;
+  }),
+  '',
+  '<details><summary>spec.json 원문</summary>',
+  '',
+  fence(JSON.stringify(spec, null, 2), 'json'),
+  '',
+  '</details>',
   '',
   '## 2. 테스트: RED 기록 (구현 전, 실패 확인)',
   '',

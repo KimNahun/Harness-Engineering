@@ -51,3 +51,18 @@ test('경로에 glob 을 쓰면 어느 깊이의 폴더든 맞춘다', () => {
   assert.ok(under('src/features/cart/__tests__/a.test.ts', ['src/**/__tests__/']));
   assert.ok(!under('src/features/cart/a.ts', ['src/**/__tests__/']));
 });
+
+test('tdd 는 true/false, 켜면 test 명령이 필요하다', () => {
+  assert.ok(validate(validConfig({ tdd: 'yes' })).some((e) => e.startsWith('tdd:')));
+  assert.ok(validate(validConfig({ tdd: true })).some((e) => e.includes('commands.test')));
+  assert.deepStrictEqual(validate(validConfig({ tdd: true, commands: { test: 'npm test' } })), []);
+});
+
+test('blockCommands 는 올바른 정규식이어야 한다', () => {
+  assert.deepStrictEqual(validate(validConfig({ blockCommands: ['kubectl delete'] })), []);
+  assert.ok(validate(validConfig({ blockCommands: ['('] })).some((e) => e.includes('blockCommands[0]')));
+});
+
+test('e2e 명령을 쓸 수 있다', () => {
+  assert.deepStrictEqual(validate(validConfig({ commands: { test: 'x', e2e: 'npx playwright test' } })), []);
+});

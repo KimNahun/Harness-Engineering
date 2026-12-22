@@ -27,7 +27,7 @@ function validate(cfg) {
 
   const c = cfg.commands || {};
   for (const k of Object.keys(c)) {
-    if (!['build', 'test', 'lint'].includes(k)) errors.push(`commands.${k}: build·test·lint만 씁니다`);
+    if (!['build', 'test', 'lint', 'e2e'].includes(k)) errors.push(`commands.${k}: build·lint·test·e2e만 씁니다`);
     else if (typeof c[k] !== 'string') errors.push(`commands.${k}: 문자열 (안 쓰면 빈 문자열)`);
   }
 
@@ -39,6 +39,18 @@ function validate(cfg) {
 
   if (!isStrArr(cfg.secrets)) errors.push('secrets: glob 문자열 배열');
   if (!isStrArr(cfg.rules)) errors.push('rules: 문자열 배열 (없으면 [])');
+  if (cfg.tdd !== undefined && typeof cfg.tdd !== 'boolean') errors.push('tdd: true/false (실패 테스트 먼저 쓰기 강제)');
+  if (cfg.tdd === true && !(c.test || '').trim()) errors.push('tdd: true 면 commands.test 가 있어야 합니다');
+  if (cfg.blockCommands !== undefined) {
+    if (!isStrArr(cfg.blockCommands)) errors.push('blockCommands: 정규식 문자열 배열');
+    else cfg.blockCommands.forEach((r, i) => {
+      try {
+        new RegExp(r);
+      } catch {
+        errors.push(`blockCommands[${i}]: 정규식이 아닙니다`);
+      }
+    });
+  }
 
   const r = cfg.rubric || {};
   if (typeof r.pass !== 'number' || r.pass <= 0 || r.pass > 10) errors.push('rubric.pass: 0 초과 10 이하 숫자');

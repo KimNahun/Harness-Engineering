@@ -1,0 +1,1 @@
+{"task":"safe-sum","arm":"baseline","rep":1,"model":"claude-haiku-5-5","exit":0,"seconds":39,"hidden_pass":12,"hidden_total":12,"own_tests_green":true,"own_test_count":12,"cost_usd":0.009314900000000001,"turns":7,"is_error":false}

@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 48251,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.25353840000000005,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 14018,
+    "cache_read_input_tokens": 95372,
+    "output_tokens": 6114,
+    "output_tokens_details": {
+      "thinking_tokens": 576
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 14018,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 852,
+        "cache_read_input_tokens": 22882,
+        "cache_creation_input_tokens": 3043,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3043
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 10,
+      "outputTokens": 6114,
+      "cacheReadInputTokens": 95372,
+      "cacheCreationInputTokens": 14018,
+      "webSearchRequests": 0,
+      "costUSD": 0.25353840000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 576,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 14018,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/date.js`에 네 함수를 모두 구현했고, `test/date.test.js`에 테스트를 작성했습니다. `npm test` 결과 13개 테스트가 모두 통과합니다.\n\n**구현 방식**\n- 날짜를 `1970-01-01` 기준 정수 일련번호로 바꿔 계산합니다. JS `Date`는 쓰지 않았습니다. `Date`는 0~99년을 1900년대로 해석하기 때문에 `0001`~`0099`년에서 틀린 결과가 나옵니다.\n- 형식 검사는 `/^(\\d{4})-(\\d{2})-(\\d{2})$/`로 합니다. 앞뒤 공백, 줄바꿈, 전각 숫자, 부호 붙은 연도는 모두 `TypeError`입니다.\n- 결과가 `0001-01-01`~`9999-12-31`을 벗어나면 `RangeError`입니다. 정수지만 아주 큰 `n`(예: `1e20`)도 여기에 걸립니다.\n\n**명세에 정해져 있지 않아 제가 정한 부분**\n- `addDays`에 날짜와 `n`이 둘 다 잘못 들어오면 날짜 오류를 먼저 던집니다.\n- `n`은 `number` 타입이면서 정수여야 합니다. `'1'`, `1n`(BigInt), `NaN`, `Infinity`는 `TypeError`입니다.\n- `range`는 날짜가 정확히 366개면 허용하고 367개부터 `RangeError`입니다. 그래서 윤년 한 해 전체(`2024-01-01..2024-12-31`)는 됩니다.\n- `range`의 `A...B`처럼 점이 세 개면 `..`로 나눈 두 번째 부분이 `.B`가 되어 형식 오류(`TypeError`)로 처리됩니다.\n\n**테스트 범위**\n- 윤년 규칙(1900, 2000, 0400, 0004년)과 허용 범위 양끝 날짜\n- 1970~2100년의 모든 날짜를 `Date.UTC` 결과와 비교\n- 각 오류 상황에서 `TypeError`와 `RangeError`가 맞게 구분되는지\n\n커밋은 하지 않았습니다.",
+  "ttft_ms": 1644,
+  "type": "result",
+  "duration_ms": 49165,
+  "ttft_stream_ms": 800,
+  "time_to_request_ms": 23,
+  "first_content_frame_ms": 801,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

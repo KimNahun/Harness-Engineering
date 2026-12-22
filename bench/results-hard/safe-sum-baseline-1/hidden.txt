@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: sum 기본
+ok 1 - sum 기본
+  ---
+  duration_ms: 0.79725
+  type: 'test'
+  ...
+# Subtest: sum 원소 검사
+ok 2 - sum 원소 검사
+  ---
+  duration_ms: 0.25825
+  type: 'test'
+  ...
+# Subtest: sum 결과 넘침
+ok 3 - sum 결과 넘침
+  ---
+  duration_ms: 0.082625
+  type: 'test'
+  ...
+# Subtest: sum 중간값 넘침 (결과는 범위 안이어도)
+ok 4 - sum 중간값 넘침 (결과는 범위 안이어도)
+  ---
+  duration_ms: 0.070125
+  type: 'test'
+  ...
+# Subtest: sum 범위 끝은 허용
+ok 5 - sum 범위 끝은 허용
+  ---
+  duration_ms: 0.050792
+  type: 'test'
+  ...
+# Subtest: mean 내림
+ok 6 - mean 내림
+  ---
+  duration_ms: 0.070875
+  type: 'test'
+  ...
+# Subtest: mean 빈 배열
+ok 7 - mean 빈 배열
+  ---
+  duration_ms: 0.05175
+  type: 'test'
+  ...
+# Subtest: mean 도 같은 규칙
+ok 8 - mean 도 같은 규칙
+  ---
+  duration_ms: 0.079209
+  type: 'test'
+  ...
+# Subtest: parseAmount 기본
+ok 9 - parseAmount 기본
+  ---
+  duration_ms: 0.254708
+  type: 'test'
+  ...
+# Subtest: parseAmount 쉼표 자리
+ok 10 - parseAmount 쉼표 자리
+  ---
+  duration_ms: 0.132833
+  type: 'test'
+  ...
+# Subtest: parseAmount 형식
+ok 11 - parseAmount 형식
+  ---
+  duration_ms: 0.101792
+  type: 'test'
+  ...
+# Subtest: parseAmount 범위
+ok 12 - parseAmount 범위
+  ---
+  duration_ms: 0.068792
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89.653834

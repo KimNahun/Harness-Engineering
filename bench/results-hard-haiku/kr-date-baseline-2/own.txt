@@ -1,0 +1,19 @@
+✔ parse returns numeric y, m, d (1.378042ms)
+✔ parse validates format and calendar (0.244291ms)
+✔ leap years follow the 4/100/400 rule (0.081625ms)
+✔ addDays moves forward and backward across months and years (0.121416ms)
+✔ addDays rejects non-integer days and out-of-range results (0.12975ms)
+✔ diff returns b - a in days (0.067ms)
+✔ addDays and diff are consistent (0.153083ms)
+✔ range returns inclusive arrays (0.099334ms)
+✔ range accepts exactly 366 dates and rejects 367 (0.688792ms)
+✔ range rejects malformed specs with TypeError (0.145458ms)
+✔ range rejects reversed bounds and invalid dates (0.072416ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.430542

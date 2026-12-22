@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: parse
+ok 1 - parse
+  ---
+  duration_ms: 1.522042
+  type: 'test'
+  ...
+# Subtest: 형식 오류는 TypeError
+ok 2 - 형식 오류는 TypeError
+  ---
+  duration_ms: 0.245875
+  type: 'test'
+  ...
+# Subtest: 없는 날짜는 RangeError
+ok 3 - 없는 날짜는 RangeError
+  ---
+  duration_ms: 0.102292
+  type: 'test'
+  ...
+# Subtest: 윤년 규칙
+ok 4 - 윤년 규칙
+  ---
+  duration_ms: 0.089625
+  type: 'test'
+  ...
+# Subtest: addDays 기본·월·연 넘김
+ok 5 - addDays 기본·월·연 넘김
+  ---
+  duration_ms: 0.162916
+  type: 'test'
+  ...
+# Subtest: addDays 큰 값
+ok 6 - addDays 큰 값
+  ---
+  duration_ms: 0.053209
+  type: 'test'
+  ...
+# Subtest: 100년 미만 연도
+ok 7 - 100년 미만 연도
+  ---
+  duration_ms: 0.136208
+  type: 'test'
+  ...
+# Subtest: 결과가 범위 밖이면 RangeError
+ok 8 - 결과가 범위 밖이면 RangeError
+  ---
+  duration_ms: 0.07125
+  type: 'test'
+  ...
+# Subtest: addDays n 검사
+ok 9 - addDays n 검사
+  ---
+  duration_ms: 0.089916
+  type: 'test'
+  ...
+# Subtest: addDays 입력 날짜도 검사
+ok 10 - addDays 입력 날짜도 검사
+  ---
+  duration_ms: 0.097125
+  type: 'test'
+  ...
+# Subtest: diff
+ok 11 - diff
+  ---
+  duration_ms: 0.060833
+  type: 'test'
+  ...
+# Subtest: diff 입력 검사
+ok 12 - diff 입력 검사
+  ---
+  duration_ms: 0.068541
+  type: 'test'
+  ...
+# Subtest: range
+ok 13 - range
+  ---
+  duration_ms: 0.523125
+  type: 'test'
+  ...
+# Subtest: range 한 날
+ok 14 - range 한 날
+  ---
+  duration_ms: 0.062416
+  type: 'test'
+  ...
+# Subtest: range 양끝 날짜 검사
+ok 15 - range 양끝 날짜 검사
+  ---
+  duration_ms: 0.073
+  type: 'test'
+  ...
+# Subtest: range 순서·길이
+ok 16 - range 순서·길이
+  ---
+  duration_ms: 0.396625
+  type: 'test'
+  ...
+# Subtest: range 구분자
+ok 17 - range 구분자
+  ---
+  duration_ms: 0.088958
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92.328291

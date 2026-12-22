@@ -1,0 +1,27 @@
+✔ parse returns numeric parts (1.520375ms)
+✔ parse accepts leap days only in leap years (0.226334ms)
+✔ parse rejects non-strings and wrong formats with TypeError (0.118084ms)
+✔ parse rejects nonexistent dates and out-of-range years with RangeError (0.090083ms)
+✔ addDays moves forward and backward across month and year boundaries (0.160958ms)
+✔ addDays handles century rules (0.06075ms)
+✔ addDays rejects non-integer n with TypeError (0.094792ms)
+✔ addDays rejects results outside 0001-01-01 ~ 9999-12-31 with RangeError (0.089541ms)
+✔ addDays validates the date argument (0.075167ms)
+✔ diff returns b - a in days (0.10725ms)
+✔ diff is consistent with addDays (0.0595ms)
+✔ diff covers full calendar span (0.048625ms)
+✔ diff validates both arguments (0.414833ms)
+✔ range returns inclusive list of dates (0.090166ms)
+✔ range with same start and end returns single date (0.051541ms)
+✔ range allows exactly 366 dates and rejects 367 (0.331125ms)
+✔ range with start after end is RangeError (0.046542ms)
+✔ range requires exactly two parts separated by ".." (TypeError) (0.136666ms)
+✔ range validates each endpoint (0.056083ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.621083

@@ -1,0 +1,21 @@
+✔ parse: 정상 (1.709042ms)
+✔ parse: 형식 오류는 TypeError (0.299416ms)
+✔ parse: 존재하지 않는 날짜·범위 밖 연도는 RangeError (0.104041ms)
+✔ parse: 윤년 규칙 (0.086041ms)
+✔ addDays: 기본 (0.174167ms)
+✔ addDays: n 이 정수가 아니면 TypeError (0.092125ms)
+✔ addDays: 결과 범위 밖은 RangeError (0.107416ms)
+✔ addDays: 입력 검증 (0.0685ms)
+✔ diff (0.107042ms)
+✔ addDays/diff 일관성 (Date 와 비교) (4.939167ms)
+✔ range: 기본 (0.130834ms)
+✔ range: 366개 경계 (0.175458ms)
+✔ range: 오류 (0.192625ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.486875

@@ -1,0 +1,3 @@
+ src/phone.js           | 66 ++++++++++++++++++++++++++++++++++-
+ test/normalize.test.js | 95 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 160 insertions(+), 1 deletion(-)

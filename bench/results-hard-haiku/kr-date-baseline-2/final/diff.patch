@@ -1,0 +1,223 @@
+diff --git a/src/date.js b/src/date.js
+index fb22211..a16bbc3 100644
+--- a/src/date.js
++++ b/src/date.js
+@@ -1,16 +1,114 @@
+ 'use strict';
+ 
++const FORMAT = /^\d{4}-\d{2}-\d{2}$/;
++const MIN_YEAR = 1;
++const MAX_YEAR = 9999;
++const MAX_RANGE_DAYS = 366;
++
++function isLeap(y) {
++  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
++}
++
++function daysInMonth(y, m) {
++  if (m === 2) return isLeap(y) ? 29 : 28;
++  return [4, 6, 9, 11].includes(m) ? 30 : 31;
++}
++
++// 입력 검증: 형식 오류는 TypeError, 존재하지 않는 날짜·범위 밖은 RangeError.
++function parseStrict(s) {
++  if (typeof s !== 'string' || !FORMAT.test(s)) {
++    throw new TypeError(`invalid date format: ${String(s)}`);
++  }
++  const y = Number(s.slice(0, 4));
++  const m = Number(s.slice(5, 7));
++  const d = Number(s.slice(8, 10));
++  if (y < MIN_YEAR || y > MAX_YEAR) {
++    throw new RangeError(`year out of range: ${s}`);
++  }
++  if (m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m)) {
++    throw new RangeError(`non-existent date: ${s}`);
++  }
++  return { y, m, d };
++}
++
++// 프롤렙틱 그레고리력 기준 일 번호 (1970-01-01 = 0). Howard Hinnant 알고리즘.
++function toDayNumber({ y, m, d }) {
++  const yy = m <= 2 ? y - 1 : y;
++  const era = Math.floor(yy / 400);
++  const yoe = yy - era * 400;
++  const mp = m > 2 ? m - 3 : m + 9;
++  const doy = Math.floor((153 * mp + 2) / 5) + d - 1;
++  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
++  return era * 146097 + doe - 719468;
++}
++
++function fromDayNumber(z0) {
++  const z = z0 + 719468;
++  const era = Math.floor(z / 146097);
++  const doe = z - era * 146097;
++  const yoe = Math.floor(
++    (doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365
++  );
++  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
++  const mp = Math.floor((5 * doy + 2) / 153);
++  const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
++  const m = mp < 10 ? mp + 3 : mp - 9;
++  const y = yoe + era * 400 + (m <= 2 ? 1 : 0);
++  return { y, m, d };
++}
++
++const MIN_DAY = toDayNumber({ y: MIN_YEAR, m: 1, d: 1 });
++const MAX_DAY = toDayNumber({ y: MAX_YEAR, m: 12, d: 31 });
++
++function format({ y, m, d }) {
++  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
++}
++
+ function parse(s) {
+-  throw new Error('not implemented');
++  return parseStrict(s);
+ }
++
+ function addDays(s, n) {
+-  throw new Error('not implemented');
++  const base = parseStrict(s);
++  if (!Number.isInteger(n)) {
++    throw new TypeError(`days must be an integer: ${String(n)}`);
++  }
++  const target = toDayNumber(base) + n;
++  if (target < MIN_DAY || target > MAX_DAY) {
++    throw new RangeError(`result out of range: ${s} + ${n}`);
++  }
++  return format(fromDayNumber(target));
+ }
++
+ function diff(a, b) {
+-  throw new Error('not implemented');
++  const da = parseStrict(a);
++  const db = parseStrict(b);
++  return toDayNumber(db) - toDayNumber(da);
+ }
++
+ function range(spec) {
+-  throw new Error('not implemented');
++  if (typeof spec !== 'string') {
++    throw new TypeError(`range spec must be a string: ${String(spec)}`);
++  }
++  const parts = spec.split('..');
++  if (parts.length !== 2) {
++    throw new TypeError(`range spec must be "A..B": ${spec}`);
++  }
++  const start = parseStrict(parts[0]);
++  const end = parseStrict(parts[1]);
++  const count = toDayNumber(end) - toDayNumber(start) + 1;
++  if (count < 1) {
++    throw new RangeError(`range start is after end: ${spec}`);
++  }
++  if (count > MAX_RANGE_DAYS) {
++    throw new RangeError(`range exceeds ${MAX_RANGE_DAYS} days: ${spec}`);
++  }
++  const first = toDayNumber(start);
++  const result = [];
++  for (let i = 0; i < count; i++) {
++    result.push(format(fromDayNumber(first + i)));
++  }
++  return result;
+ }
+ 
+ module.exports = { parse, addDays, diff, range };
+diff --git a/test/date.test.js b/test/date.test.js
+new file mode 100644
+index 0000000..b5b9e70
+--- /dev/null
++++ b/test/date.test.js
+@@ -0,0 +1,94 @@
++'use strict';
++
++const { test } = require('node:test');
++const assert = require('node:assert/strict');
++const { parse, addDays, diff, range } = require('../src/date.js');
++
++test('parse returns numeric y, m, d', () => {
++  assert.deepEqual(parse('2026-12-22'), { y: 2026, m: 12, d: 22 });
++  assert.deepEqual(parse('0001-01-01'), { y: 1, m: 1, d: 1 });
++});
++
++test('parse validates format and calendar', () => {
++  assert.throws(() => parse(20261222), TypeError);
++  assert.throws(() => parse(' 2026-12-22'), TypeError);
++  assert.throws(() => parse('2026-12-22\n'), TypeError);
++  assert.throws(() => parse('2026/12/22'), TypeError);
++  assert.throws(() => parse('26-12-22'), TypeError);
++  assert.throws(() => parse('2026-02-30'), RangeError);
++  assert.throws(() => parse('2026-13-01'), RangeError);
++  assert.throws(() => parse('2026-00-01'), RangeError);
++  assert.throws(() => parse('0000-01-01'), RangeError);
++  assert.throws(() => parse('10000-01-01'), TypeError);
++});
++
++test('leap years follow the 4/100/400 rule', () => {
++  assert.deepEqual(parse('2024-02-29'), { y: 2024, m: 2, d: 29 });
++  assert.deepEqual(parse('2000-02-29'), { y: 2000, m: 2, d: 29 });
++  assert.throws(() => parse('2100-02-29'), RangeError);
++  assert.throws(() => parse('2026-02-29'), RangeError);
++});
++
++test('addDays moves forward and backward across months and years', () => {
++  assert.equal(addDays('2026-12-22', 0), '2026-12-22');
++  assert.equal(addDays('2026-12-22', 10), '2027-01-01');
++  assert.equal(addDays('2026-01-01', -1), '2025-12-31');
++  assert.equal(addDays('2024-02-28', 1), '2024-02-29');
++  assert.equal(addDays('2026-02-28', 1), '2026-03-01');
++});
++
++test('addDays rejects non-integer days and out-of-range results', () => {
++  assert.throws(() => addDays('2026-01-01', 1.5), TypeError);
++  assert.throws(() => addDays('2026-01-01', '1'), TypeError);
++  assert.throws(() => addDays('2026-01-01', NaN), TypeError);
++  assert.throws(() => addDays('0001-01-01', -1), RangeError);
++  assert.throws(() => addDays('9999-12-31', 1), RangeError);
++  assert.equal(addDays('0001-01-01', 0), '0001-01-01');
++  assert.equal(addDays('9999-12-31', -1), '9999-12-30');
++});
++
++test('diff returns b - a in days', () => {
++  assert.equal(diff('2026-12-22', '2026-12-22'), 0);
++  assert.equal(diff('2026-01-01', '2026-12-22'), 355);
++  assert.equal(diff('2026-12-22', '2026-01-01'), -355);
++  assert.equal(diff('2024-02-28', '2024-03-01'), 2);
++  assert.equal(diff('0001-01-01', '9999-12-31'), 3652058);
++});
++
++test('addDays and diff are consistent', () => {
++  const samples = ['0001-01-01', '1900-02-28', '2026-12-22', '9999-12-31'];
++  for (const s of samples) {
++    for (const n of [-400, -1, 0, 1, 365, 1461]) {
++      const t = (() => { try { return addDays(s, n); } catch { return null; } })();
++      if (t !== null) assert.equal(diff(s, t), n);
++    }
++  }
++});
++
++test('range returns inclusive arrays', () => {
++  assert.deepEqual(range('2026-02-27..2026-03-02'), [
++    '2026-02-27',
++    '2026-02-28',
++    '2026-03-01',
++    '2026-03-02',
++  ]);
++  assert.deepEqual(range('2026-05-01..2026-05-01'), ['2026-05-01']);
++});
++
++test('range accepts exactly 366 dates and rejects 367', () => {
++  assert.equal(range('2024-01-01..2024-12-31').length, 366);
++  assert.throws(() => range('2024-01-01..2025-01-01'), RangeError);
++});
++
++test('range rejects malformed specs with TypeError', () => {
++  assert.throws(() => range(['2026-01-01', '2026-01-02']), TypeError);
++  assert.throws(() => range('2026-01-01'), TypeError);
++  assert.throws(() => range('2026-01-01..2026-01-02..2026-01-03'), TypeError);
++  assert.throws(() => range('2026-01-01...2026-01-03'), TypeError);
++  assert.throws(() => range('2026-01-01 .. 2026-01-03'), TypeError);
++});
++
++test('range rejects reversed bounds and invalid dates', () => {
++  assert.throws(() => range('2026-01-03..2026-01-01'), RangeError);
++  assert.throws(() => range('2026-02-30..2026-03-01'), RangeError);
++});

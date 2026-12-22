@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 36591,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.00981659,
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 18077,
+    "cache_read_input_tokens": 184309,
+    "output_tokens": 8713,
+    "output_tokens_details": {
+      "thinking_tokens": 2595
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18077,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 748,
+        "cache_read_input_tokens": 29365,
+        "cache_creation_input_tokens": 735,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 735
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 8713,
+      "cacheReadInputTokens": 184309,
+      "cacheCreationInputTokens": 18077,
+      "webSearchRequests": 0,
+      "costUSD": 0.00981659,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2595,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18077,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/stats.js` 의 `sum`, `mean`, `parseAmount` 을 구현했고, `test/stats.test.js` 를 작성했습니다. `npm test` 14개 전부 통과합니다. 커밋은 하지 않았습니다.\n\n**구현 메모**\n\n- **`sum`**: 원소마다 안전 정수인지 확인하고, 누적할 때마다 중간값도 확인합니다. 범위를 벗어난 참값은 부동소수점에서도 `|x| ≥ 2^53`으로 나오므로 `Number.isSafeInteger` 검사로 빠짐없이 잡힙니다.\n- **`mean`**: 합계는 `sum`으로 구하고, 나눗셈은 `BigInt`로 합니다. `Number` 나눗셈은 2^53 근처에서 정밀도가 깨져서(예: `(2^53−1)/2` 가 반올림됨) 내림 결과가 틀리기 때문입니다. 음수는 0 쪽이 아니라 −∞ 쪽으로 내립니다 (`-1.5 → -2`).\n- **`parseAmount`**: 정규식 하나로 부호, 앞자리 0, 쉼표 위치, `원` 을 검사합니다. `-0`은 형식 오류로 `TypeError`로 처리했습니다. 형식은 맞지만 안전 범위를 넘는 값은 `RangeError`입니다.\n\n**판단이 필요했던 부분**\n\n- `-0` 은 TASK.md 에 \"형식이 틀리면 TypeError\" 아래에 있어서 `TypeError` 로 두었습니다.\n- `mean` 의 빈 배열 또는 비배열 검사 순서는 TASK.md 대로, 비배열이면 `TypeError`, 그다음 빈 배열이면 `RangeError` 입니다.\n\n테스트 파일은 `test/stats.test.js` 하나에 있고, 기존 `test/.gitkeep` 은 그대로 두었습니다.",
+  "ttft_ms": 852,
+  "type": "result",
+  "duration_ms": 37579,
+  "ttft_stream_ms": 769,
+  "time_to_request_ms": 211,
+  "first_content_frame_ms": 770,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

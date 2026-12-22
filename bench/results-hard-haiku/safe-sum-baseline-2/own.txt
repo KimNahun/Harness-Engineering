@@ -1,0 +1,22 @@
+✔ sum: 기본 합계와 빈 배열 (0.808125ms)
+✔ sum: 배열이 아니면 TypeError (0.208125ms)
+✔ sum: 안전 정수가 아닌 원소는 RangeError (0.114ms)
+✔ sum: 중간값이 범위를 벗어나면 RangeError (0.083416ms)
+✔ mean: 내림 평균 (0.09975ms)
+✔ mean: 큰 값에서도 정확한 내림 (부동소수점 나눗셈이면 틀리는 경우) (0.071709ms)
+✔ mean: 배열이 아니면 TypeError, 빈 배열이면 RangeError (0.084291ms)
+✔ mean: sum 과 같은 원소/범위 규칙 (0.066709ms)
+✔ parseAmount: 기본 형식 (0.241375ms)
+✔ parseAmount: 안전 정수 경계 (0.13125ms)
+✔ parseAmount: 쉼표 위치가 틀리면 TypeError (0.095208ms)
+✔ parseAmount: 앞자리 0, -0, 공백 불가 → TypeError (0.094542ms)
+✔ parseAmount: 부호·단위 규칙 (0.108083ms)
+✔ parseAmount: 문자열이 아니면 TypeError (0.088417ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.597084

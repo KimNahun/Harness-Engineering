@@ -1,0 +1,15 @@
+{
+  "task": "kr-date",
+  "arm": "baseline",
+  "rep": 1,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 50,
+  "hidden_pass": 17,
+  "hidden_total": 17,
+  "own_tests_green": true,
+  "own_test_count": 13,
+  "cost_usd": 0.25353840000000005,
+  "turns": 5,
+  "is_error": false
+}

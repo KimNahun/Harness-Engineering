@@ -1,0 +1,3 @@
+ src/stats.js       | 41 ++++++++++++++++++++++--
+ test/stats.test.js | 94 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 132 insertions(+), 3 deletions(-)

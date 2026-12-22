@@ -1,0 +1,1 @@
+{"task":"kr-date","arm":"baseline","rep":2,"model":"claude-haiku-5-5","exit":0,"seconds":28,"hidden_pass":17,"hidden_total":17,"own_tests_green":true,"own_test_count":11,"cost_usd":0.0077584,"turns":6,"is_error":false}

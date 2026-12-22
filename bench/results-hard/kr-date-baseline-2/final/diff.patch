@@ -1,0 +1,253 @@
+diff --git a/src/date.js b/src/date.js
+index fb22211..10eea3a 100644
+--- a/src/date.js
++++ b/src/date.js
+@@ -1,16 +1,92 @@
+ 'use strict';
+ 
++// 날짜는 0001-01-01 을 0 으로 하는 일련번호(serial)로 바꿔 계산한다.
++// JS Date 는 0~99 년을 1900 년대로 해석하는 등 함정이 있어 쓰지 않는다.
++
++const FORMAT = /^(\d{4})-(\d{2})-(\d{2})$/;
++const MAX_RANGE = 366;
++
++function isLeap(y) {
++  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
++}
++
++function daysInMonth(y, m) {
++  if (m === 2) return isLeap(y) ? 29 : 28;
++  return [4, 6, 9, 11].includes(m) ? 30 : 31;
++}
++
+ function parse(s) {
+-  throw new Error('not implemented');
++  if (typeof s !== 'string') throw new TypeError(`날짜는 문자열이어야 합니다: ${String(s)}`);
++  const match = FORMAT.exec(s);
++  if (!match) throw new TypeError(`YYYY-MM-DD 형식이 아닙니다: ${JSON.stringify(s)}`);
++  const y = Number(match[1]);
++  const m = Number(match[2]);
++  const d = Number(match[3]);
++  if (y < 1 || y > 9999) throw new RangeError(`연도는 0001~9999 여야 합니다: ${s}`);
++  if (m < 1 || m > 12) throw new RangeError(`존재하지 않는 월입니다: ${s}`);
++  if (d < 1 || d > daysInMonth(y, m)) throw new RangeError(`존재하지 않는 날짜입니다: ${s}`);
++  return { y, m, d };
++}
++
++// 1년 1월 1일부터 (y-1)년 말까지의 일 수
++function daysBeforeYear(y) {
++  const p = y - 1;
++  return p * 365 + Math.floor(p / 4) - Math.floor(p / 100) + Math.floor(p / 400);
++}
++
++const MAX_SERIAL = daysBeforeYear(10000) - 1; // 9999-12-31
++
++function toSerial({ y, m, d }) {
++  let days = daysBeforeYear(y);
++  for (let i = 1; i < m; i++) days += daysInMonth(y, i);
++  return days + d - 1;
+ }
++
++function fromSerial(n) {
++  if (!(n >= 0 && n <= MAX_SERIAL)) {
++    throw new RangeError('결과 날짜가 0001-01-01 ~ 9999-12-31 범위를 벗어납니다');
++  }
++  // 400년 주기(146097일)로 근사한 뒤 보정
++  let y = Math.floor(n / 146097) * 400 + 1;
++  let rest = n - daysBeforeYear(y);
++  while (rest >= (isLeap(y) ? 366 : 365)) {
++    rest -= isLeap(y) ? 366 : 365;
++    y++;
++  }
++  let m = 1;
++  while (rest >= daysInMonth(y, m)) {
++    rest -= daysInMonth(y, m);
++    m++;
++  }
++  return format(y, m, rest + 1);
++}
++
++function format(y, m, d) {
++  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
++}
++
+ function addDays(s, n) {
+-  throw new Error('not implemented');
++  const serial = toSerial(parse(s));
++  if (!Number.isInteger(n)) throw new TypeError(`일 수는 정수여야 합니다: ${String(n)}`);
++  return fromSerial(serial + n);
+ }
++
+ function diff(a, b) {
+-  throw new Error('not implemented');
++  return toSerial(parse(b)) - toSerial(parse(a));
+ }
++
+ function range(spec) {
+-  throw new Error('not implemented');
++  if (typeof spec !== 'string') throw new TypeError(`범위는 문자열이어야 합니다: ${String(spec)}`);
++  const parts = spec.split('..');
++  if (parts.length !== 2) throw new TypeError(`"A..B" 형식이 아닙니다: ${JSON.stringify(spec)}`);
++  const start = toSerial(parse(parts[0]));
++  const end = toSerial(parse(parts[1]));
++  if (start > end) throw new RangeError(`시작 날짜가 끝 날짜보다 뒤입니다: ${spec}`);
++  const count = end - start + 1;
++  if (count > MAX_RANGE) throw new RangeError(`날짜가 ${MAX_RANGE}개를 넘습니다 (${count}개): ${spec}`);
++  const out = [];
++  for (let i = start; i <= end; i++) out.push(fromSerial(i));
++  return out;
+ }
+ 
+ module.exports = { parse, addDays, diff, range };
+diff --git a/test/.gitkeep b/test/.gitkeep
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/test/date.test.js b/test/date.test.js
+new file mode 100644
+index 0000000..27fb104
+--- /dev/null
++++ b/test/date.test.js
+@@ -0,0 +1,143 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { parse, addDays, diff, range } = require('../src/date.js');
++
++// 교차 검증용: JS Date(UTC) 로 계산한 참값. setUTCFullYear 로 0~99년 함정 회피.
++function refSerial(s) {
++  const [y, m, d] = s.split('-').map(Number);
++  const dt = new Date(0);
++  dt.setUTCFullYear(y, m - 1, d);
++  return Math.round(dt.getTime() / 86400000);
++}
++function refFormat(ms) {
++  const dt = new Date(ms);
++  const y = String(dt.getUTCFullYear()).padStart(4, '0');
++  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
++  const d = String(dt.getUTCDate()).padStart(2, '0');
++  return `${y}-${m}-${d}`;
++}
++
++test('parse: 정상 입력', () => {
++  assert.deepEqual(parse('2026-12-22'), { y: 2026, m: 12, d: 22 });
++  assert.deepEqual(parse('0001-01-01'), { y: 1, m: 1, d: 1 });
++  assert.deepEqual(parse('9999-12-31'), { y: 9999, m: 12, d: 31 });
++  assert.deepEqual(parse('0050-06-15'), { y: 50, m: 6, d: 15 });
++});
++
++test('parse: 형식 오류는 TypeError', () => {
++  const bad = [
++    undefined, null, 20261222, {}, new String('2026-01-01'),
++    '', '2026-1-01', '2026-01-1', '26-01-01', '02026-01-01', '2026/01/01',
++    ' 2026-01-01', '2026-01-01 ', '2026-01-01\n', '2026-01-01T00:00',
++    '２０２６-01-01', '+2026-01-01', '2026-0a-01', '2026-01-01..',
++  ];
++  for (const s of bad) assert.throws(() => parse(s), TypeError, String(s));
++});
++
++test('parse: 존재하지 않는 날짜·범위 밖 연도는 RangeError', () => {
++  const bad = [
++    '0000-01-01', '2026-00-01', '2026-13-01', '2026-01-00', '2026-01-32',
++    '2026-02-29', '2026-02-30', '2026-04-31', '2026-06-31', '2026-09-31', '2026-11-31',
++    '1900-02-29', '2100-02-29',
++  ];
++  for (const s of bad) assert.throws(() => parse(s), RangeError, s);
++});
++
++test('윤년 규칙: 4 / 100 / 400', () => {
++  assert.deepEqual(parse('2024-02-29'), { y: 2024, m: 2, d: 29 });
++  assert.deepEqual(parse('2000-02-29'), { y: 2000, m: 2, d: 29 });
++  assert.deepEqual(parse('0004-02-29'), { y: 4, m: 2, d: 29 });
++  assert.deepEqual(parse('0400-02-29'), { y: 400, m: 2, d: 29 });
++  assert.throws(() => parse('1900-02-29'), RangeError);
++  assert.throws(() => parse('0100-02-29'), RangeError);
++  assert.equal(diff('2000-01-01', '2001-01-01'), 366);
++  assert.equal(diff('1900-01-01', '1901-01-01'), 365);
++  assert.equal(diff('2023-01-01', '2024-01-01'), 365);
++  assert.equal(diff('2024-01-01', '2025-01-01'), 366);
++});
++
++test('addDays: 기본', () => {
++  assert.equal(addDays('2026-12-22', 0), '2026-12-22');
++  assert.equal(addDays('2026-12-22', 10), '2027-01-01');
++  assert.equal(addDays('2027-01-01', -10), '2026-12-22');
++  assert.equal(addDays('2024-02-28', 1), '2024-02-29');
++  assert.equal(addDays('2023-02-28', 1), '2023-03-01');
++  assert.equal(addDays('1900-02-28', 1), '1900-03-01');
++  assert.equal(addDays('2000-02-28', 1), '2000-02-29');
++  assert.equal(addDays('0099-12-31', 1), '0100-01-01');
++  assert.equal(addDays('0001-01-01', 3652058), '9999-12-31');
++  assert.equal(addDays('9999-12-31', -3652058), '0001-01-01');
++  assert.equal(addDays('2026-01-01', -0), '2026-01-01');
++});
++
++test('addDays: n 이 정수가 아니면 TypeError', () => {
++  for (const n of [1.5, NaN, Infinity, -Infinity, '1', null, undefined, 1n, [1]]) {
++    assert.throws(() => addDays('2026-01-01', n), TypeError, String(n));
++  }
++});
++
++test('addDays: 결과가 범위 밖이면 RangeError', () => {
++  assert.throws(() => addDays('0001-01-01', -1), RangeError);
++  assert.throws(() => addDays('9999-12-31', 1), RangeError);
++  assert.throws(() => addDays('2026-01-01', Number.MAX_SAFE_INTEGER), RangeError);
++  assert.throws(() => addDays('2026-01-01', 1e300), RangeError);
++  assert.throws(() => addDays('2026-01-01', -1e300), RangeError);
++});
++
++test('addDays: 입력 날짜 검증', () => {
++  assert.throws(() => addDays('2026-1-1', 1), TypeError);
++  assert.throws(() => addDays('2026-02-30', 1), RangeError);
++});
++
++test('diff', () => {
++  assert.equal(diff('2026-12-22', '2026-12-22'), 0);
++  assert.equal(diff('2026-12-22', '2027-01-01'), 10);
++  assert.equal(diff('2027-01-01', '2026-12-22'), -10);
++  assert.equal(diff('0001-01-01', '9999-12-31'), 3652058);
++  assert.throws(() => diff('2026-01-01', 'x'), TypeError);
++  assert.throws(() => diff('2026-13-01', '2026-01-01'), RangeError);
++});
++
++test('JS Date 와 교차 검증 (전 범위 표본)', () => {
++  let seed = 12345;
++  const rnd = (k) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % k; };
++  const base = refSerial('0001-01-01');
++  for (let i = 0; i < 20000; i++) {
++    const off = rnd(3652059);
++    const s = refFormat((base + off) * 86400000);
++    assert.equal(addDays('0001-01-01', off), s);
++    assert.equal(diff('0001-01-01', s), off);
++    const other = refFormat((base + rnd(3652059)) * 86400000);
++    assert.equal(diff(s, other), refSerial(other) - refSerial(s));
++  }
++});
++
++test('range: 기본', () => {
++  assert.deepEqual(range('2026-12-30..2027-01-02'),
++    ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
++  assert.deepEqual(range('2026-01-01..2026-01-01'), ['2026-01-01']);
++  assert.deepEqual(range('2024-02-28..2024-03-01'), ['2024-02-28', '2024-02-29', '2024-03-01']);
++  assert.deepEqual(range('9999-12-31..9999-12-31'), ['9999-12-31']);
++});
++
++test('range: 366개 경계', () => {
++  const r = range('2024-01-01..2024-12-31'); // 윤년 366일
++  assert.equal(r.length, 366);
++  assert.equal(r[59], '2024-02-29');
++  assert.throws(() => range('2024-01-01..2025-01-01'), RangeError); // 367
++  assert.throws(() => range('0001-01-01..9999-12-31'), RangeError);
++});
++
++test('range: 형식 오류는 TypeError', () => {
++  for (const spec of [
++    undefined, 1, '2026-01-01', '2026-01-01..2026-01-02..2026-01-03',
++    '2026-01-01...2026-01-02', '2026-01-01 .. 2026-01-02', '..', '2026-01-01..',
++  ]) assert.throws(() => range(spec), TypeError, String(spec));
++});
++
++test('range: 역순·존재하지 않는 날짜는 RangeError', () => {
++  assert.throws(() => range('2026-01-02..2026-01-01'), RangeError);
++  assert.throws(() => range('2026-02-30..2026-03-01'), RangeError);
++});

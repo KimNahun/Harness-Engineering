@@ -1,0 +1,15 @@
+{
+  "task": "kr-phone",
+  "arm": "baseline",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "exit": 0,
+  "seconds": 44,
+  "hidden_pass": 20,
+  "hidden_total": 20,
+  "own_tests_green": true,
+  "own_test_count": 12,
+  "cost_usd": 0.01005953,
+  "turns": 6,
+  "is_error": false
+}

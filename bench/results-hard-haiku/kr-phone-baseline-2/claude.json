@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 37895,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.010368460000000001,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 19216,
+    "cache_read_input_tokens": 219096,
+    "output_tokens": 8665,
+    "output_tokens_details": {
+      "thinking_tokens": 4100
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19216,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 337,
+        "cache_read_input_tokens": 30540,
+        "cache_creation_input_tokens": 699,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 699
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 8665,
+      "cacheReadInputTokens": 219096,
+      "cacheCreationInputTokens": 19216,
+      "webSearchRequests": 0,
+      "costUSD": 0.010368460000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4100,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19216,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/phone.js` now implements `normalize` per TASK.md, and I added `test/normalize.test.js` with 14 `node:test` cases. `npm test` passes all of them.\n\nThe implementation strips whitespace, `-`, `.`, `(`, `)` anywhere, then handles `+82` (drop it, drop one following `0`, prepend `0`). It rejects non-strings, any leftover non-digit character, and any digit string that doesn't match a format in the table. Representative numbers with `+82` fall through to `TypeError` because the converted number never matches the 8-digit `15`/`16`/`18` rule.\n\nTwo interpretation choices to check:\n- I read the leading `0` in the `+82` rule as unconditional, so `+82 2 1234 5678` becomes `02-1234-5678`.\n- `+82` followed by two zeros (`+82 00…`) is rejected.\n\nI did not commit; the changes are in the working tree.",
+  "ttft_ms": 1266,
+  "type": "result",
+  "duration_ms": 39139,
+  "ttft_stream_ms": 772,
+  "time_to_request_ms": 181,
+  "first_content_frame_ms": 772,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1,0 +1,5 @@
+{
+  "name": "safe-sum",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

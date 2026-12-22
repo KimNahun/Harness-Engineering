@@ -1,0 +1,178 @@
+diff --git a/src/phone.js b/src/phone.js
+index fafd208..435c6d0 100644
+--- a/src/phone.js
++++ b/src/phone.js
+@@ -1,7 +1,71 @@
+ 'use strict';
+ 
++// 지역번호 (3자리, 서울 02 제외)
++const REGIONAL_AREA_CODES = new Set([
++  '031', '032', '033', '041', '042', '043', '044',
++  '051', '052', '053', '054', '055',
++  '061', '062', '063', '064',
++]);
++
++// 011 016 017 018 019 (010 은 별도 규칙)
++const MOBILE_01X = new Set(['011', '016', '017', '018', '019']);
++
++function invalid() {
++  return new TypeError('invalid Korean phone number');
++}
++
++// digits 를 sizes 길이대로 잘라 '-' 로 잇는다.
++function group(digits, sizes) {
++  const parts = [];
++  let pos = 0;
++  for (const size of sizes) {
++    parts.push(digits.slice(pos, pos + size));
++    pos += size;
++  }
++  return parts.join('-');
++}
++
++// 숫자만 남긴 문자열을 표준 표기로 바꾼다. 맞는 형식이 없으면 TypeError.
++function format(digits) {
++  const n = digits.length;
++  const p2 = digits.slice(0, 2);
++  const p3 = digits.slice(0, 3);
++
++  if (p3 === '010' && n === 11) return group(digits, [3, 4, 4]);
++  if (MOBILE_01X.has(p3) && n === 10) return group(digits, [3, 3, 4]);
++  if (MOBILE_01X.has(p3) && n === 11) return group(digits, [3, 4, 4]);
++  if (p2 === '02' && n === 9) return group(digits, [2, 3, 4]);
++  if (p2 === '02' && n === 10) return group(digits, [2, 4, 4]);
++  if (REGIONAL_AREA_CODES.has(p3) && n === 10) return group(digits, [3, 3, 4]);
++  if (REGIONAL_AREA_CODES.has(p3) && n === 11) return group(digits, [3, 4, 4]);
++  if (p3 === '070' && n === 11) return group(digits, [3, 4, 4]);
++  if (['15', '16', '18'].includes(p2) && n === 8) return group(digits, [4, 4]);
++
++  throw invalid();
++}
++
+ function normalize(input) {
+-  throw new Error('not implemented');
++  if (typeof input !== 'string') {
++    throw new TypeError('input must be a string');
++  }
++
++  // 공백, '-', '.', '(', ')' 는 위치와 상관없이 무시한다.
++  const stripped = input.replace(/[\s\-.()]/g, '');
++
++  let digits;
++  if (stripped.startsWith('+82')) {
++    // 국제 표기: +82 를 지우고, 바로 뒤의 0 하나를 지운 뒤, 맨 앞에 0 을 붙인다.
++    let rest = stripped.slice(3);
++    if (rest.startsWith('0')) rest = rest.slice(1);
++    digits = '0' + rest;
++  } else {
++    digits = stripped;
++  }
++
++  // 남은 글자는 숫자뿐이어야 한다 (그 외 문자, 중간의 '+' 는 거부).
++  if (!/^[0-9]+$/.test(digits)) throw invalid();
++
++  return format(digits);
+ }
+ 
+ module.exports = { normalize };
+diff --git a/test/normalize.test.js b/test/normalize.test.js
+new file mode 100644
+index 0000000..0a87cd4
+--- /dev/null
++++ b/test/normalize.test.js
+@@ -0,0 +1,95 @@
++'use strict';
++
++const { test } = require('node:test');
++const assert = require('node:assert');
++const { normalize } = require('../src/phone');
++
++test('모바일 010 은 11자리 표기', () => {
++  assert.strictEqual(normalize('01012345678'), '010-1234-5678');
++  assert.strictEqual(normalize('010-1234-5678'), '010-1234-5678');
++  assert.strictEqual(normalize(' 010 1234 5678 '), '010-1234-5678');
++  assert.strictEqual(normalize('(010).1234.5678'), '010-1234-5678');
++});
++
++test('011 016 017 018 019 는 10자리 또는 11자리', () => {
++  assert.strictEqual(normalize('0111234567'), '011-123-4567');
++  assert.strictEqual(normalize('01112345678'), '011-1234-5678');
++  assert.strictEqual(normalize('016-123-4567'), '016-123-4567');
++  assert.strictEqual(normalize('017-1234-5678'), '017-1234-5678');
++  assert.strictEqual(normalize('018-123-4567'), '018-123-4567');
++  assert.strictEqual(normalize('019-1234-5678'), '019-1234-5678');
++});
++
++test('서울 02 는 9자리 또는 10자리', () => {
++  assert.strictEqual(normalize('021234567'), '02-123-4567');
++  assert.strictEqual(normalize('02-1234-5678'), '02-1234-5678');
++});
++
++test('지역번호 031~064 는 10자리 또는 11자리', () => {
++  assert.strictEqual(normalize('0311234567'), '031-123-4567');
++  assert.strictEqual(normalize('031-1234-5678'), '031-1234-5678');
++  assert.strictEqual(normalize('064-123-4567'), '064-123-4567');
++  assert.strictEqual(normalize('0551234567'), '055-123-4567');
++});
++
++test('070 은 11자리', () => {
++  assert.strictEqual(normalize('070-1234-5678'), '070-1234-5678');
++});
++
++test('대표번호 15 16 18 은 8자리 XXXX-XXXX', () => {
++  assert.strictEqual(normalize('1588-1234'), '1588-1234');
++  assert.strictEqual(normalize('1644 1234'), '1644-1234');
++  assert.strictEqual(normalize('18001234'), '1800-1234');
++});
++
++test('+82 국제 표기 변환', () => {
++  assert.strictEqual(normalize('+82 10-1234-5678'), '010-1234-5678');
++  assert.strictEqual(normalize('+82 (0)10 1234 5678'), '010-1234-5678');
++  assert.strictEqual(normalize('+821012345678'), '010-1234-5678');
++  assert.strictEqual(normalize('+82 70-1234-5678'), '070-1234-5678');
++  assert.strictEqual(normalize('+82 2 1234 5678'), '02-1234-5678');
++  assert.strictEqual(normalize('+82 (0)2 123 4567'), '02-123-4567');
++});
++
++test('대표번호는 +82 로 쓸 수 없다', () => {
++  assert.throws(() => normalize('+82 1588-1234'), TypeError);
++  assert.throws(() => normalize('+82 1644 1234'), TypeError);
++});
++
++test('문자열이 아니면 TypeError', () => {
++  assert.throws(() => normalize(1012345678), TypeError);
++  assert.throws(() => normalize(null), TypeError);
++  assert.throws(() => normalize(undefined), TypeError);
++  assert.throws(() => normalize({}), TypeError);
++});
++
++test('무시 문자 밖의 글자가 있으면 TypeError', () => {
++  assert.throws(() => normalize('010-1234-56a8'), TypeError);
++  assert.throws(() => normalize('010-1234-5678!'), TypeError);
++  assert.throws(() => normalize('010_1234_5678'), TypeError);
++  assert.throws(() => normalize('010+1234-5678'), TypeError);
++  assert.throws(() => normalize('+82 10-12+34-5678'), TypeError);
++});
++
++test('표에 없는 앞자리는 TypeError', () => {
++  assert.throws(() => normalize('0351234567'), TypeError);
++  assert.throws(() => normalize('0121234567'), TypeError);
++  assert.throws(() => normalize('0801234567'), TypeError);
++});
++
++test('자릿수가 맞지 않으면 TypeError', () => {
++  assert.throws(() => normalize('010-1234-567'), TypeError);
++  assert.throws(() => normalize('010-1234-56789'), TypeError);
++  assert.throws(() => normalize('02-12345'), TypeError);
++  assert.throws(() => normalize('1588-123'), TypeError);
++  assert.throws(() => normalize('1234-5678'), TypeError);
++  assert.throws(() => normalize(''), TypeError);
++});
++
++test('+82 뒤 0 이 두 개면 TypeError', () => {
++  assert.throws(() => normalize('+82 0010-1234-5678'), TypeError);
++});
++
++test('+82 이후 아무것도 없으면 TypeError', () => {
++  assert.throws(() => normalize('+82'), TypeError);
++});

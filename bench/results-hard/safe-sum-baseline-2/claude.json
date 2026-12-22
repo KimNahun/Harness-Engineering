@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 43151,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.22811959999999998,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 13365,
+    "cache_read_input_tokens": 100498,
+    "output_tokens": 5053,
+    "output_tokens_details": {
+      "thinking_tokens": 792
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 13365,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 829,
+        "cache_read_input_tokens": 24632,
+        "cache_creation_input_tokens": 640,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 640
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 10,
+      "outputTokens": 5053,
+      "cacheReadInputTokens": 100498,
+      "cacheCreationInputTokens": 13365,
+      "webSearchRequests": 0,
+      "costUSD": 0.22811959999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 792,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 13365,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/stats.js`에 세 함수를 모두 구현했고 테스트도 추가했습니다. `npm test` 결과 10개 테스트가 전부 통과합니다.\n\n**구현 내용**\n- **`sum`**: 배열이 아니면 `TypeError`, 안전 정수가 아닌 원소가 있으면 `RangeError`를 던집니다. 원소를 하나 더할 때마다 누적값이 범위 안인지 확인합니다. 그래서 `[MAX, 1, -1]`처럼 최종 합은 범위 안이어도 중간값이 넘치면 `RangeError`입니다.\n- **`mean`**: 합계를 BigInt로 구한 뒤 내림 나눗셈을 합니다. 일반 실수 나눗셈은 큰 값에서 반올림 오차가 생길 수 있어서 BigInt를 썼습니다. 결과가 `-0`이 되는 경우는 없습니다.\n- **`parseAmount`**: 정규식으로 형식을 검사합니다(`-` 하나, `원` 하나, 쉼표 세 자리 규칙, 앞자리 0 금지, 공백 금지, ASCII 숫자만 허용). `-0`은 따로 막았습니다. 형식이 틀리면 `TypeError`입니다. `\"9,007,199,254,740,992\"`처럼 형식은 맞지만 값이 범위를 넘으면 공통 규칙에 따라 `RangeError`로 처리했습니다.\n\n**알아두실 점**\n- 명세상 중간값이 범위를 넘으면 오류이므로, `mean([MAX, MAX-1])`은 평균 자체는 범위 안이지만 합계가 넘쳐서 `RangeError`가 납니다.\n- 처음 테스트를 돌렸을 때 실패가 두 번 있었는데, 둘 다 테스트에 적은 기대값이 틀린 것이었고 구현은 바꾸지 않았습니다. 하나는 제가 손으로 계산한 기대값 오류였고, 다른 하나는 위의 `mean([MAX, MAX-1])` 경우였습니다.\n\n테스트는 `test/stats.test.js`에 있습니다. 커밋은 아직 하지 않았습니다.",
+  "ttft_ms": 2006,
+  "type": "result",
+  "duration_ms": 44878,
+  "ttft_stream_ms": 1070,
+  "time_to_request_ms": 342,
+  "first_content_frame_ms": 1070,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

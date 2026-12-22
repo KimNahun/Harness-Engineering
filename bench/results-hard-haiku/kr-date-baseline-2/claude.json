@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 25824,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.0077584,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 15962,
+    "cache_read_input_tokens": 128180,
+    "output_tokens": 6566,
+    "output_tokens_details": {
+      "thinking_tokens": 1671
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 15962,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 601,
+        "cache_read_input_tokens": 27446,
+        "cache_creation_input_tokens": 539,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 539
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 6566,
+      "cacheReadInputTokens": 128180,
+      "cacheCreationInputTokens": 15962,
+      "webSearchRequests": 0,
+      "costUSD": 0.0077584,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1671,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 15962,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/date.js`의 네 함수(`parse`, `addDays`, `diff`, `range`)를 TASK.md 규칙대로 구현했고, `test/date.test.js`를 추가했습니다. `npm test`는 11개 테스트 모두 통과합니다.\n\n- **검증 순서**: 형식이 틀리면 `TypeError`, 존재하지 않는 날짜나 연도 0000·10000 같은 범위 밖 값은 `RangeError`입니다. 형식 검사는 정규식 `^\\d{4}-\\d{2}-\\d{2}$`로 해서 앞뒤 공백과 줄바꿈도 거부합니다.\n- **날짜 계산**: `Date` 객체 대신 프롤렙틱 그레고리력 일 번호로 계산합니다. 그래서 1~99년 같은 옛 연도에서도 `Date`의 기본 동작 문제가 없습니다.\n- **`range`**: `..`로 나눴을 때 정확히 두 부분이 아니면 `TypeError`, A가 B보다 뒤면 `RangeError`, 366개를 넘으면 `RangeError`입니다. 366개(2024년 전체)는 허용합니다.\n\nTASK.md에 없는 부분은 제가 정했습니다. `parse`도 `addDays`와 같은 엄격한 검증을 거칩니다. 커밋은 요청이 없어서 하지 않았고, 변경 사항은 작업 트리에 그대로 있습니다.",
+  "ttft_ms": 912,
+  "type": "result",
+  "duration_ms": 26839,
+  "ttft_stream_ms": 820,
+  "time_to_request_ms": 268,
+  "first_content_frame_ms": 820,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

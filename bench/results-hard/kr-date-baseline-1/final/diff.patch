@@ -1,0 +1,232 @@
+diff --git a/src/date.js b/src/date.js
+index fb22211..3885fda 100644
+--- a/src/date.js
++++ b/src/date.js
+@@ -1,16 +1,95 @@
+ 'use strict';
+ 
++const FORMAT = /^(\d{4})-(\d{2})-(\d{2})$/;
++const MAX_RANGE = 366;
++
++function isLeap(y) {
++  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
++}
++
++function daysInMonth(y, m) {
++  if (m === 2) return isLeap(y) ? 29 : 28;
++  return [4, 6, 9, 11].includes(m) ? 30 : 31;
++}
++
++// 프롤렙틱 그레고리력 기준 일련번호 (1970-01-01 = 0). JS Date 를 쓰지 않는다.
++function toDayNumber(y, m, d) {
++  const yy = m <= 2 ? y - 1 : y;
++  const era = Math.floor(yy / 400);
++  const yoe = yy - era * 400;
++  const mp = (m + 9) % 12;
++  const doy = Math.floor((153 * mp + 2) / 5) + d - 1;
++  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
++  return era * 146097 + doe - 719468;
++}
++
++function fromDayNumber(z) {
++  z += 719468;
++  const era = Math.floor(z / 146097);
++  const doe = z - era * 146097;
++  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
++  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
++  const mp = Math.floor((5 * doy + 2) / 153);
++  const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
++  const m = mp < 10 ? mp + 3 : mp - 9;
++  const y = yoe + era * 400 + (m <= 2 ? 1 : 0);
++  return { y, m, d };
++}
++
++const MIN_DAY = toDayNumber(1, 1, 1);
++const MAX_DAY = toDayNumber(9999, 12, 31);
++
++function pad(n, w) {
++  return String(n).padStart(w, '0');
++}
++
++function format(z) {
++  if (!Number.isSafeInteger(z) || z < MIN_DAY || z > MAX_DAY) {
++    throw new RangeError('결과 날짜가 0001-01-01 ~ 9999-12-31 범위를 벗어남');
++  }
++  const { y, m, d } = fromDayNumber(z);
++  return `${pad(y, 4)}-${pad(m, 2)}-${pad(d, 2)}`;
++}
++
+ function parse(s) {
+-  throw new Error('not implemented');
++  if (typeof s !== 'string') throw new TypeError('날짜는 문자열이어야 함');
++  const match = FORMAT.exec(s);
++  if (!match) throw new TypeError(`형식이 YYYY-MM-DD 가 아님: ${JSON.stringify(s)}`);
++  const y = Number(match[1]);
++  const m = Number(match[2]);
++  const d = Number(match[3]);
++  if (y < 1 || y > 9999) throw new RangeError(`연도 범위 밖: ${s}`);
++  if (m < 1 || m > 12) throw new RangeError(`존재하지 않는 월: ${s}`);
++  if (d < 1 || d > daysInMonth(y, m)) throw new RangeError(`존재하지 않는 일: ${s}`);
++  return { y, m, d };
+ }
++
++function toDay(s) {
++  const { y, m, d } = parse(s);
++  return toDayNumber(y, m, d);
++}
++
+ function addDays(s, n) {
+-  throw new Error('not implemented');
++  const z = toDay(s);
++  if (!Number.isInteger(n)) throw new TypeError('n 은 정수여야 함');
++  return format(z + n);
+ }
++
+ function diff(a, b) {
+-  throw new Error('not implemented');
++  return toDay(b) - toDay(a);
+ }
++
+ function range(spec) {
+-  throw new Error('not implemented');
++  if (typeof spec !== 'string') throw new TypeError('spec 은 문자열이어야 함');
++  const parts = spec.split('..');
++  if (parts.length !== 2) throw new TypeError(`"A..B" 형식이 아님: ${JSON.stringify(spec)}`);
++  const start = toDay(parts[0]);
++  const end = toDay(parts[1]);
++  if (start > end) throw new RangeError(`시작이 끝보다 뒤: ${spec}`);
++  if (end - start + 1 > MAX_RANGE) throw new RangeError(`날짜가 ${MAX_RANGE}개를 넘음: ${spec}`);
++  const out = [];
++  for (let z = start; z <= end; z++) out.push(format(z));
++  return out;
+ }
+ 
+ module.exports = { parse, addDays, diff, range };
+diff --git a/test/.gitkeep b/test/.gitkeep
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/test/date.test.js b/test/date.test.js
+new file mode 100644
+index 0000000..ca22cdb
+--- /dev/null
++++ b/test/date.test.js
+@@ -0,0 +1,119 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { parse, addDays, diff, range } = require('../src/date.js');
++
++test('parse: 정상 입력', () => {
++  assert.deepEqual(parse('2026-12-22'), { y: 2026, m: 12, d: 22 });
++  assert.deepEqual(parse('0001-01-01'), { y: 1, m: 1, d: 1 });
++  assert.deepEqual(parse('9999-12-31'), { y: 9999, m: 12, d: 31 });
++});
++
++test('parse: 형식 오류는 TypeError', () => {
++  const bad = [
++    undefined, null, 20260101, new String('2026-01-01'), {},
++    '', '2026-1-01', '2026-01-1', '26-01-01', '02026-01-01',
++    ' 2026-01-01', '2026-01-01 ', '2026-01-01\n', '2026/01/01', '2026-01-01T00:00',
++    '+2026-01-01', '-001-01-01', '2026-0a-01', '２０２６-01-01', '٢٠٢٦-01-01',
++  ];
++  for (const s of bad) assert.throws(() => parse(s), TypeError, JSON.stringify(s));
++});
++
++test('parse: 존재하지 않는 날짜/범위 밖 연도는 RangeError', () => {
++  const bad = [
++    '0000-01-01', '2026-00-01', '2026-13-01', '2026-01-00', '2026-01-32',
++    '2026-02-29', '2026-02-30', '2026-04-31', '2026-06-31', '2026-09-31', '2026-11-31',
++    '1900-02-29', '2100-02-29',
++  ];
++  for (const s of bad) assert.throws(() => parse(s), RangeError, s);
++});
++
++test('parse: 윤년 규칙', () => {
++  assert.deepEqual(parse('2024-02-29'), { y: 2024, m: 2, d: 29 });
++  assert.deepEqual(parse('2000-02-29'), { y: 2000, m: 2, d: 29 });
++  assert.deepEqual(parse('0400-02-29'), { y: 400, m: 2, d: 29 });
++  assert.deepEqual(parse('0004-02-29'), { y: 4, m: 2, d: 29 });
++});
++
++test('addDays: 기본', () => {
++  assert.equal(addDays('2026-12-22', 0), '2026-12-22');
++  assert.equal(addDays('2026-12-22', 10), '2027-01-01');
++  assert.equal(addDays('2027-01-01', -10), '2026-12-22');
++  assert.equal(addDays('2024-02-28', 1), '2024-02-29');
++  assert.equal(addDays('2023-02-28', 1), '2023-03-01');
++  assert.equal(addDays('1900-02-28', 1), '1900-03-01');
++  assert.equal(addDays('2000-02-28', 1), '2000-02-29');
++  assert.equal(addDays('2026-01-01', 365), '2027-01-01');
++  assert.equal(addDays('2024-01-01', 366), '2025-01-01');
++  assert.equal(addDays('0001-01-01', 3652058), '9999-12-31');
++  assert.equal(addDays('9999-12-31', -3652058), '0001-01-01');
++  assert.equal(addDays('2026-01-01', -0), '2026-01-01');
++});
++
++test('addDays: 결과가 범위 밖이면 RangeError', () => {
++  assert.throws(() => addDays('0001-01-01', -1), RangeError);
++  assert.throws(() => addDays('9999-12-31', 1), RangeError);
++  assert.throws(() => addDays('2026-01-01', 1e20), RangeError);
++  assert.throws(() => addDays('2026-01-01', -Number.MAX_VALUE), RangeError);
++});
++
++test('addDays: n 이 정수가 아니면 TypeError', () => {
++  for (const n of [1.5, NaN, Infinity, -Infinity, '1', null, undefined, 1n, {}]) {
++    assert.throws(() => addDays('2026-01-01', n), TypeError, String(n));
++  }
++});
++
++test('addDays: 잘못된 날짜 입력', () => {
++  assert.throws(() => addDays('2026-1-1', 1), TypeError);
++  assert.throws(() => addDays('2026-02-30', 1), RangeError);
++});
++
++test('diff', () => {
++  assert.equal(diff('2026-01-01', '2026-01-01'), 0);
++  assert.equal(diff('2026-01-01', '2027-01-01'), 365);
++  assert.equal(diff('2027-01-01', '2026-01-01'), -365);
++  assert.equal(diff('2024-01-01', '2025-01-01'), 366);
++  assert.equal(diff('1900-01-01', '1901-01-01'), 365);
++  assert.equal(diff('2000-01-01', '2001-01-01'), 366);
++  assert.equal(diff('0001-01-01', '9999-12-31'), 3652058);
++  assert.throws(() => diff('2026-01-01', 'x'), TypeError);
++  assert.throws(() => diff('2026-02-29', '2026-03-01'), RangeError);
++});
++
++test('Date.UTC 와 교차 검증 (1970~2100 매일)', () => {
++  const base = Date.UTC(1970, 0, 1);
++  let s = '1970-01-01';
++  for (let i = 0; i < 47847; i++) {
++    const t = new Date(base + i * 86400000).toISOString().slice(0, 10);
++    assert.equal(s, t);
++    assert.equal(diff('1970-01-01', s), i);
++    s = addDays(s, 1);
++  }
++});
++
++test('range: 기본', () => {
++  assert.deepEqual(range('2026-12-30..2027-01-02'),
++    ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
++  assert.deepEqual(range('2024-02-28..2024-03-01'), ['2024-02-28', '2024-02-29', '2024-03-01']);
++  assert.deepEqual(range('2026-05-05..2026-05-05'), ['2026-05-05']);
++  assert.deepEqual(range('9999-12-31..9999-12-31'), ['9999-12-31']);
++});
++
++test('range: 366개 경계', () => {
++  assert.equal(range('2024-01-01..2024-12-31').length, 366);
++  assert.equal(range('2026-01-01..2027-01-01').length, 366);
++  assert.throws(() => range('2026-01-01..2027-01-02'), RangeError);
++  assert.throws(() => range('0001-01-01..9999-12-31'), RangeError);
++});
++
++test('range: 오류', () => {
++  for (const spec of [
++    undefined, 1, '2026-01-01', '2026-01-01.2026-01-02', '2026-01-01..2026-01-02..2026-01-03',
++    '2026-01-01...2026-01-02', '2026-01-01 .. 2026-01-02', '..', '2026-01-01..',
++  ]) {
++    assert.throws(() => range(spec), TypeError, String(spec));
++  }
++  assert.throws(() => range('2026-01-02..2026-01-01'), RangeError);
++  assert.throws(() => range('2026-02-30..2026-03-01'), RangeError);
++});

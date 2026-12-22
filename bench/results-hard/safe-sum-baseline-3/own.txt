@@ -1,0 +1,18 @@
+✔ sum: 기본 (0.812625ms)
+✔ sum: TypeError (0.24175ms)
+✔ sum: 안전 정수 아닌 원소는 RangeError (0.136209ms)
+✔ sum: 중간값/결과 오버플로는 RangeError (0.10675ms)
+✔ mean: 내림 (0.09675ms)
+✔ mean: 큰 값에서 부동소수 오차 없음 (0.058167ms)
+✔ mean: 오류 (0.108666ms)
+✔ parseAmount: 정상 (0.365209ms)
+✔ parseAmount: 형식 오류는 TypeError (0.230708ms)
+✔ parseAmount: 범위 초과는 RangeError (0.137416ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.481167

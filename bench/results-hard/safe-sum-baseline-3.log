@@ -1,0 +1,1 @@
+{"task":"safe-sum","arm":"baseline","rep":3,"model":"opus","exit":0,"seconds":43,"hidden_pass":12,"hidden_total":12,"own_tests_green":true,"own_test_count":10,"cost_usd":0.2213568,"turns":5,"is_error":false}

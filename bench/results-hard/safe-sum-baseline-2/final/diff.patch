@@ -1,0 +1,156 @@
+diff --git a/src/stats.js b/src/stats.js
+index 4d34ad9..07b9ba4 100644
+--- a/src/stats.js
++++ b/src/stats.js
+@@ -1,13 +1,48 @@
+ 'use strict';
+ 
++const MAX = BigInt(Number.MAX_SAFE_INTEGER);
++const MIN = -MAX;
++
++function checkBig(b) {
++  if (b > MAX || b < MIN) throw new RangeError('안전 정수 범위를 벗어났습니다');
++  return b;
++}
++
++// 배열 검증 + BigInt 합계 (모든 중간값을 범위 검사)
++function bigSum(list) {
++  if (!Array.isArray(list)) throw new TypeError('list 는 배열이어야 합니다');
++  let total = 0n;
++  for (let i = 0; i < list.length; i++) {
++    const v = list[i];
++    if (!Number.isSafeInteger(v)) throw new RangeError(`안전 정수가 아닌 원소: index ${i}`);
++    total = checkBig(total + BigInt(v));
++  }
++  return total;
++}
++
+ function sum(list) {
+-  throw new Error('not implemented');
++  return Number(bigSum(list));
+ }
++
+ function mean(list) {
+-  throw new Error('not implemented');
++  const total = bigSum(list);
++  if (list.length === 0) throw new RangeError('빈 배열의 평균은 정의되지 않습니다');
++  const n = BigInt(list.length);
++  let q = total / n; // 0 방향 절삭
++  if (total % n !== 0n && total < 0n) q -= 1n; // 내림으로 보정
++  return Number(checkBig(q));
+ }
++
++const AMOUNT_RE = /^(-?)(0|[1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]*)원?$/;
++
+ function parseAmount(s) {
+-  throw new Error('not implemented');
++  if (typeof s !== 'string') throw new TypeError('문자열이어야 합니다');
++  const m = AMOUNT_RE.exec(s);
++  if (!m) throw new TypeError(`형식이 올바르지 않습니다: ${JSON.stringify(s)}`);
++  const [, sign, digits] = m;
++  if (sign && digits === '0') throw new TypeError('-0 은 허용되지 않습니다');
++  const b = BigInt(sign + digits.replace(/,/g, ''));
++  return Number(checkBig(b));
+ }
+ 
+ module.exports = { sum, mean, parseAmount };
+diff --git a/test/stats.test.js b/test/stats.test.js
+new file mode 100644
+index 0000000..c5e07d2
+--- /dev/null
++++ b/test/stats.test.js
+@@ -0,0 +1,94 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { sum, mean, parseAmount } = require('../src/stats');
++
++const MAX = Number.MAX_SAFE_INTEGER;
++const MIN = Number.MIN_SAFE_INTEGER;
++
++test('sum: 기본', () => {
++  assert.equal(sum([]), 0);
++  assert.equal(sum([1, 2, 3]), 6);
++  assert.equal(sum([-5, 3]), -2);
++  assert.equal(sum([MAX]), MAX);
++  assert.equal(sum([MAX, -1, 1]), MAX);
++  assert.equal(sum([MIN, MAX]), 0);
++});
++
++test('sum: 배열이 아니면 TypeError', () => {
++  for (const v of [undefined, null, 1, '123', { length: 0 }, new Set([1])]) {
++    assert.throws(() => sum(v), TypeError);
++  }
++});
++
++test('sum: 안전 정수가 아닌 원소는 RangeError', () => {
++  for (const v of [1.5, NaN, Infinity, -Infinity, MAX + 1, '1', null, undefined, 1n, -0.5]) {
++    assert.throws(() => sum([1, v]), RangeError);
++  }
++  assert.throws(() => sum([, 1]), RangeError); // 구멍
++});
++
++test('sum: 결과/중간값 오버플로는 RangeError', () => {
++  assert.throws(() => sum([MAX, 1]), RangeError);
++  assert.throws(() => sum([MIN, -1]), RangeError);
++  assert.throws(() => sum([MAX, 1, -1]), RangeError); // 중간값 초과
++  assert.throws(() => sum([MAX, MAX, MIN, MIN]), RangeError);
++});
++
++test('mean: 내림', () => {
++  assert.equal(mean([1, 2]), 1);
++  assert.equal(mean([-1, -2]), -2);
++  assert.equal(mean([-3]), -3);
++  assert.equal(mean([1, 2, 3]), 2);
++  assert.equal(mean([-1, 0, 0]), -1);
++  assert.equal(mean([MAX]), MAX);
++  assert.equal(mean([MIN]), MIN);
++  assert.equal(mean([MIN, 0]), Math.floor(MIN / 2)); // -4503599627370496
++  // 합계(중간값)가 범위를 넘으면 평균이 범위 안이라도 RangeError
++  assert.throws(() => mean([MAX, MAX - 1]), RangeError);
++  assert.ok(!Object.is(mean([0, 0]), -0));
++  assert.ok(!Object.is(mean([-1, 1]), -0));
++});
++
++test('mean: 정밀도 (부동소수 나눗셈 오차 없음)', () => {
++  // (MAX - 1) / 2 정확히 계산되어야 함
++  assert.equal(mean([MAX - 1, 0]), (MAX - 1) / 2);
++  assert.equal(mean([MAX, 0, 0]), Math.floor(MAX / 3));
++  assert.equal(mean([MAX - 2, 0, 0]), 3002399751580329);
++});
++
++test('mean: 오류', () => {
++  assert.throws(() => mean([]), RangeError);
++  assert.throws(() => mean('x'), TypeError);
++  assert.throws(() => mean([1.5]), RangeError);
++  assert.throws(() => mean([MAX, 1]), RangeError);
++});
++
++test('parseAmount: 올바른 형식', () => {
++  const cases = {
++    '0': 0, '0원': 0, '7': 7, '-7': -7, '1234': 1234, '1,234': 1234,
++    '1,234,567원': 1234567, '-1,234,567원': -1234567, '123,456': 123456,
++    '12,345': 12345, '1000000': 1000000, '9,007,199,254,740,991': MAX,
++    '-9007199254740991원': MIN,
++  };
++  for (const [s, v] of Object.entries(cases)) assert.equal(parseAmount(s), v, s);
++});
++
++test('parseAmount: 형식 오류는 TypeError', () => {
++  const bad = [
++    '', '-', '원', '-원', '12,34', '1,2345', ',123', '123,', '1,,234', '1234,567',
++    '0123', '00', '-0', '-0원', '0,123', ' 1', '1 ', '1 원', '- 1', '--1', '+1',
++    '1원원', '원1', '1.5', '1e3', '0x10', '１２', '1_000', '1,234.0', '٣', '1\n',
++  ];
++  for (const s of bad) assert.throws(() => parseAmount(s), TypeError, JSON.stringify(s));
++  for (const v of [123, null, undefined, {}, ['1'], new String('1')]) {
++    assert.throws(() => parseAmount(v), TypeError);
++  }
++});
++
++test('parseAmount: 범위 초과는 RangeError', () => {
++  assert.throws(() => parseAmount('9,007,199,254,740,992'), RangeError);
++  assert.throws(() => parseAmount('-9007199254740992원'), RangeError);
++  assert.throws(() => parseAmount('1' + '0'.repeat(400)), RangeError);
++});

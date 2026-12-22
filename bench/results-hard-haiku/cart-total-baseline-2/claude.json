@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 24657,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.00730816,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 16244,
+    "cache_read_input_tokens": 75656,
+    "output_tokens": 6604,
+    "output_tokens_details": {
+      "thinking_tokens": 1463
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 16244,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 757,
+        "cache_read_input_tokens": 21853,
+        "cache_creation_input_tokens": 6414,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 6414
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 6604,
+      "cacheReadInputTokens": 75656,
+      "cacheCreationInputTokens": 16244,
+      "webSearchRequests": 0,
+      "costUSD": 0.00730816,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1463,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16244,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/cart.js`의 `total(items, options)`을 TASK.md대로 구현했고, `test/cart.test.js`에 테스트 17개를 추가했습니다. `npm test`에서 17개 모두 통과했습니다.\n\n- **검증:** 배열 아님, `sku` 형식, `price`/`qty` 범위, 같은 `sku`의 가격 불일치, 쿠폰 `type`과 값 범위를 TASK.md의 에러 종류대로 던집니다.\n- **쿠폰:** percent는 가장 큰 `rate` 한 장만 적용하고 10원 미만을 버립니다. fixed는 모두 합산합니다. 쿠폰 할인 합계는 `subtotal`을 넘지 않게 자릅니다.\n- **회원·배송비:** gold 회원은 쿠폰 할인 후 금액의 3%를 1원 미만 버림으로 할인합니다. 배송비 판정은 할인 후 금액 기준이고, freeship 쿠폰이나 빈 `items`면 0원입니다.\n\nTASK.md에 명시되지 않아 제가 정한 부분은 다음과 같습니다.\n- `options`가 `null`이면 생략과 같게 취급합니다.\n- `coupons`가 배열이 아니면 `TypeError`를 던집니다.\n- 알 수 없는 `type`은 `TypeError`입니다.\n- 객체가 아닌 `item`이나 `coupon`은 `TypeError`입니다.\n\n커밋은 하지 않았습니다. 필요하시면 커밋하겠습니다.",
+  "ttft_ms": 1265,
+  "type": "result",
+  "duration_ms": 25543,
+  "ttft_stream_ms": 794,
+  "time_to_request_ms": 154,
+  "first_content_frame_ms": 794,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

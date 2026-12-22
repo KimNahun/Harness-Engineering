@@ -83,7 +83,7 @@ The same 8 tasks given to the same model twice — plain Claude Code vs. `/harne
 | time (mean) | 46 s | 297 s |
 | cost (mean, API-equivalent) | $0.24 | $1.26 |
 
-- Limit: 9 of 10 tasks were solved perfectly either way; Opus follows most stated rules on its own, and the gap shows where a general rule applies somewhere less obvious.
+- Limit: 9 of 10 tasks were solved perfectly either way. Looking for tasks that separate the two, four more rule-heavy tasks (phone numbers, order totals, dates, safe sums) were first run without the harness only, and both Opus and Haiku scored 100%. Current models follow clearly specified rules on small modules by themselves; the gap shows only where a general rule applies somewhere less obvious (semver).
 - Price: ~6× time and ~5× cost; small edits use `size: quick` to skip the test and review stages.
 
 ## Install

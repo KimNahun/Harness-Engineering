@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+'use strict';
+
+// SessionStart (startup·resume·compact)
+// 진행 중인 /harness 작업이 있으면 어디까지 했는지를 새 세션 맥락에 넣는다.
+// 대화 기록이 요약되거나 새 세션을 열어도 단계·회차·남은 일을 잃지 않게 한다.
+// 근거는 .harness/ 의 파일들이다. 대화 기억이 아니라 파일이 기준이다.
+
+const fs = require('fs');
+const path = require('path');
+const { projectRoot } = require('./lib/config');
+
+const dir = path.join(projectRoot(), '.harness');
+const has = (f) => fs.existsSync(path.join(dir, f));
+const read = (f) => {
+  try {
+    return fs.readFileSync(path.join(dir, f), 'utf8').trim();
+  } catch {
+    return '';
+  }
+};
+
+if (!has('spec.json') && !has('spec.md')) process.exit(0);
+if (has('done')) process.exit(0);
+
+let title = '';
+try {
+  title = JSON.parse(read('spec.json')).title;
+} catch {}
+const evals = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^eval-\d+\.md$/.test(f)).sort() : [];
+const last = evals.length ? read(evals[evals.length - 1]).split('\n')[0] : '';
+let verify = '';
+try {
+  const r = JSON.parse(read('verify.json')).results;
+  verify = `${r.filter((x) => x.pass).length}/${r.length} 기준 통과 (실패: ${r.filter((x) => !x.pass).map((x) => x.id).join(', ') || '없음'})`;
+} catch {}
+
+const lines = [
+  `진행 중인 /harness 작업이 있습니다: ${title || '(spec.md 참고)'}`,
+  `- 단계: ${read('stage') || '단계 파일 없음 (계획 끝, 생성 전이거나 평가 중)'}`,
+  has('red.json') ? '- TDD: RED 기록 있음 (테스트 잠김)' : '',
+  evals.length ? `- 평가 ${evals.length}회, 마지막: ${last}` : '- 평가 전',
+  verify ? `- 기준 확인: ${verify}` : '',
+  '이어서 하려면 .harness/spec.md 와 마지막 eval 의 "고칠 것" 부터 읽으세요. 끝난 작업이면 .harness/done 을 만드세요.',
+].filter(Boolean);
+process.stdout.write(lines.join('\n') + '\n');

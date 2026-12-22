@@ -90,7 +90,22 @@ function readInput() {
   }
 }
 
-module.exports = { FILE, projectRoot, validate, load, relative, under, readInput };
+// 훅에서 쓰는 load. 설정이 깨졌을 때 block이면 exit 2(Claude에게 오류를 보여 주고 막음),
+// warn이면 사용자에게 알리고 통과(Stop 훅이 무한히 막지 않게).
+function loadForHook(onError = 'block') {
+  try {
+    return load();
+  } catch (e) {
+    if (onError === 'warn') {
+      process.stdout.write(JSON.stringify({ systemMessage: e.message }));
+      process.exit(0);
+    }
+    process.stderr.write(e.message + '\n');
+    process.exit(2);
+  }
+}
+
+module.exports = { FILE, projectRoot, validate, load, loadForHook, relative, under, readInput };
 
 // node .claude/hooks/lib/config.js [파일...] : 설정 검증 (CI·설치 스크립트에서 씀)
 if (require.main === module) {

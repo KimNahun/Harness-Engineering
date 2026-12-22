@@ -18,10 +18,11 @@
 - 평가자 보정: 채점 예시 2개, 사람이 뒤집은 판정 기록 `.claude/calibration.md`
 - 플러그인·마켓플레이스 설치 (`.claude-plugin/`), `/harness-init`
 - `scripts/demo-tdd.sh` 시연과 출력 일치 테스트
-- 문서: `docs/controls.md` (장치 분류), `docs/demo-tdd.md`
+- 문서: `docs/controls.md` (장치 분류, 막는 것과 못 막는 것), `docs/demo-tdd.md`
 
 ### 바뀜
-- `guard-write`: 단계(`test` / `generate`)별 쓰기 범위, 생성 단계에서 명세·RED·검증 기록 잠금
+- `guard-write`: 단계(`test` / `generate`)별 쓰기 범위. 기록 파일(stage·red·verify)은 쓰기 도구로 못 씀, 작업 중에는 `harness.json`·명세 잠금
+- `stop-gate`: 새 파일은 이름과 내용을 함께 지문에 넣음, TDD 면 테스트도 지문 범위
 - 명령·에이전트가 도구를 `$H` 경로로 부름 (복사 설치와 플러그인 설치에서 같은 명령)
 - 예시: TypeScript·Python·Java 에 `tdd`, TypeScript·Flutter 에 `e2e`
 

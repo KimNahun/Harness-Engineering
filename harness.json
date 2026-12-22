@@ -1,0 +1,36 @@
+{
+  "name": "Harness-Engineering",
+  "stack": "Node.js 20+ 표준 라이브러리만 쓰는 훅 + Markdown 에이전트·명령. 외부 의존성 없음",
+  "paths": {
+    "source": [".claude/hooks/", "install.sh"],
+    "tests": ["test/"]
+  },
+  "commands": {
+    "build": "node .claude/hooks/lib/config.js examples/*.json harness.json",
+    "lint": "bash -n install.sh",
+    "test": "node --test"
+  },
+  "checks": [
+    { "ext": [".js"], "run": "node --check \"$FILE\"" },
+    { "ext": [".json"], "run": "node -e \"JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))\" \"$FILE\"" },
+    { "ext": [".sh"], "run": "bash -n \"$FILE\"" }
+  ],
+  "secrets": [".env*", "*.pem", "*.key", "*.p12"],
+  "rules": [
+    "훅은 막을 때 exit 2, 통과는 exit 0. exit 1 은 Claude Code 에서 막지 않는 오류다",
+    "훅 입력은 tool_input.* 에서 읽는다",
+    "외부 패키지를 들이지 않는다 (설치 없이 복사만으로 돌아야 한다)",
+    "명령에 경로를 끼워 넣지 않고 환경 변수로 넘긴다"
+  ],
+  "rubric": {
+    "pass": 7.5,
+    "floor": 5,
+    "maxRounds": 3,
+    "criteria": [
+      { "name": "정확성", "weight": 35, "critical": true, "check": "막아야 할 것을 막고 막지 말아야 할 것을 통과시키는가 (테스트로)" },
+      { "name": "오탐·무한 루프 없음", "weight": 25, "critical": true, "check": "설정이 깨지거나 명령이 실패해도 작업이 영원히 멈추지 않는가" },
+      { "name": "단순성", "weight": 20, "check": "표준 라이브러리만, 짧은 코드, 한계는 ponytail 주석으로 표시" },
+      { "name": "테스트", "weight": 20, "check": "Claude Code 호출 방식(stdin JSON) 그대로 실행하는 테스트가 있는가" }
+    ]
+  }
+}

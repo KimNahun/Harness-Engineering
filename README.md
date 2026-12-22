@@ -197,8 +197,23 @@ git clone https://github.com/KimNahun/Harness-Engineering.git
 - **반복되는 실수는 규칙으로 축적**
   - evaluator가 재발할 실수를 규칙 후보로 제안
   - 승인 시 `harness.json`의 `rules`에 추가
+- **우회 경로까지 막기**
+  - 테스트 잠금을 도구 차단만으로 두면 셸로 고치는 길이 남음 → 종료 시점 해시 비교 추가
+  - 위험 명령이 막히면 다른 명령으로 같은 일을 하려 함 → 차단 메시지에 "우회하지 말고 사람에게" 명시
+- **작은 일엔 가볍게**
+  - 문구 수정에 테스트·채점까지 돌리면 비용만 늘어남 → 계획 단계에서 quick / full 판단
 
-자세한 이유: [docs/design.md](docs/design.md) / 4월부터의 변화: [docs/history.md](docs/history.md)
+- 설계 이유: [docs/design.md](docs/design.md)
+- 장치 분류 (유도·감지 × 계산형·추론형): [docs/controls.md](docs/controls.md)
+- 4월부터의 변화: [docs/history.md](docs/history.md)
+
+## 참고한 자료
+
+- Anthropic, [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps): planner·generator·evaluator 분리, 평가자 보정, 실행 중인 앱 검증
+- Anthropic, [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents): 기능 목록 JSON, 파일 기반 진행 인계
+- OpenAI, [Harness engineering](https://openai.com/index/harness-engineering/): 짧은 지침 + 기계적 강제, 고치는 방법을 담은 오류 메시지
+- Birgitta Böckeler, [Harness engineering for coding agent users](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html): 유도·감지, 계산형·추론형 분류
+- [obra/superpowers](https://github.com/obra/superpowers), [nizos/tdd-guard](https://github.com/nizos/tdd-guard): TDD 강제 방식
 
 ## 사용한 프로젝트
 

@@ -1,0 +1,42 @@
+# Changelog
+
+형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/)
+
+## [1.0.0] - 2026-12-22
+
+### 추가
+- TDD 모드 (`harness.json` `tdd: true`)
+  - `test-writer` 에이전트: 구현 전에 수용 기준마다 실패 테스트 작성
+  - `lib/tdd.js red`: 테스트가 실제로 실패할 때만 RED 기록 (테스트 파일 해시 포함)
+  - 생성 단계에서 테스트 잠금 (`guard-write`), 셸로 고친 것은 종료 게이트가 해시로 감지 (`stop-gate`)
+  - 테스트 변경 없는 소스 변경 차단
+- `spec.json`: 수용 기준마다 확인 명령 (`lib/spec.js verify` → `.harness/verify.json`)
+- 작업 크기 `quick` / `full`: 작은 수정은 테스트·평가 단계 생략
+- `danger-check` 훅: 강제 푸시, `reset --hard`, `rm -rf /`, `DROP TABLE`, `curl | sh` 차단 + `blockCommands`
+- `session-start` 훅: 진행 중인 작업의 단계·회차·기준 통과 현황을 새 세션에 다시 넣음
+- `commands.e2e`: 평가자가 실행 중인 앱을 조작해 확인 (Playwright, integration_test 등)
+- 평가자 보정: 채점 예시 2개, 사람이 뒤집은 판정 기록 `.claude/calibration.md`
+- 플러그인·마켓플레이스 설치 (`.claude-plugin/`), `/harness-init`
+- `scripts/demo-tdd.sh` 시연과 출력 일치 테스트
+- 문서: `docs/controls.md` (장치 분류), `docs/demo-tdd.md`
+
+### 바뀜
+- `guard-write`: 단계(`test` / `generate`)별 쓰기 범위, 생성 단계에서 명세·RED·검증 기록 잠금
+- 명령·에이전트가 도구를 `$H` 경로로 부름 (복사 설치와 플러그인 설치에서 같은 명령)
+- 예시: TypeScript·Python·Java 에 `tdd`, TypeScript·Flutter 에 `e2e`
+
+## [0.2.0] - 2026-12-22
+
+### 바뀜
+- 스택 무관 구조로 다시 만듦: 공통 에이전트·훅 한 벌 + `harness.json` 한 파일
+- 훅 입력을 `tool_input.*` 에서 읽고 차단은 exit 2 로 (4월 판은 아무것도 막지 못했음)
+
+### 추가
+- 훅 4개 (`guard-write`, `check-file`, `secrets-check`, `stop-gate`)와 실제 호출 방식 테스트, CI
+- 스택별 예시 6개, `install.sh`
+
+## [0.1.0] - 2026-04-23
+
+- iOS 전용 Planner → Generator → Evaluator 템플릿 첫 공개
+
+[1.0.0]: https://github.com/KimNahun/Harness-Engineering/releases/tag/v1.0.0

@@ -48,9 +48,11 @@ docs/               설정, 설계 이유, 장치 분류, 시연 출력, 연혁
 ```mermaid
 flowchart TD
   A["/harness 요청"] --> B["1. explorer<br/>관련 코드 찾기"]
-  B --> C["2. planner<br/>spec.md 작성"]
-  C --> D["3. generator<br/>구현"]
-  D --> E["4. evaluator<br/>빌드, 테스트 후 채점"]
+  B --> C["2. planner<br/>spec.md + spec.json<br/>(기준마다 확인 명령, 작업 크기)"]
+  C -->|quick: 문구·설정| D
+  C -->|full + tdd| T["3. test-writer<br/>실패 테스트 → RED 기록"]
+  T --> D["4. generator<br/>구현 (테스트 잠김)"]
+  D --> E["5. evaluator<br/>확인 명령·e2e 실행 후 채점"]
   E -->|불합격: 고칠 점 3개| D
   E -->|합격| F["커밋"]
 ```
@@ -61,17 +63,22 @@ flowchart TD
    - 장바구니 관련 코드 위치 정리
    - 읽기 전용
 2. **계획** (planner, opus)
-   - 만들 것, 만들지 않을 것, 완료 확인 방법을 `.harness/spec.md`에 기록
-3. **구현** (generator, sonnet)
-   - spec대로 코드 수정
-   - 소스 폴더는 이 단계에서만 쓰기 가능
-4. **채점** (evaluator, opus)
-   - 빌드, 테스트를 직접 다시 실행
-   - `harness.json` 기준표로 항목별 점수
+   - 만들 것, 만들지 않을 것을 `.harness/spec.md`에 기록
+   - 완료 기준마다 확인 명령을 `spec.json`에 기록 (예: `C1 수량 0이면 삭제` → `npm test -- -t C1`)
+   - 작업 크기 판단: 문구·설정 수정이면 `quick` → 테스트·채점 단계 생략
+3. **테스트** (test-writer, sonnet, `tdd: true`일 때)
+   - 기준마다 실패하는 테스트 작성, 소스 폴더는 닫힘
+   - 테스트가 실제로 실패해야만 RED 기록 (이미 통과하는 테스트는 거부)
+4. **구현** (generator, sonnet)
+   - spec대로 코드 수정, 소스 폴더는 이 단계에서만 열림
+   - 명세와 테스트는 잠김: 테스트를 고쳐 통과시키는 길을 막음
+5. **채점** (evaluator, opus)
+   - 빌드, 테스트, 기준별 확인 명령, e2e를 직접 다시 실행
+   - 확인 명령이 기준을 정말 확인하는지도 읽어서 판단
    - 파일 수정 불가, generator의 설명도 읽지 않음 (만든 쪽 설명을 읽으면 점수가 후해짐)
-5. **판정**
+6. **판정**
    - 합격: 커밋
-   - 불합격: 고칠 점 3개만 generator에 전달 후 3단계부터 반복
+   - 불합격: 고칠 점 3개만 generator에 전달 후 4단계부터 반복
    - 반복 상한(기본 3회) 초과: 중단 후 사람에게 넘김
 
 ### 훅이 끼어드는 지점

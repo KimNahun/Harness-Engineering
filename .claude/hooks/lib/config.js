@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { globToRegExp } = require('./glob');
 
 const FILE = 'harness.json';
 
@@ -75,8 +76,10 @@ function relative(root, file) {
   return rel.startsWith('..') || path.isAbsolute(rel) ? null : rel;
 }
 
+// rel 이 dirs 중 하나의 아래에 있는가. "src/**/__tests__/" 처럼 glob 도 된다.
 function under(rel, dirs = []) {
   return dirs.some((d) => {
+    if (d.includes('*')) return globToRegExp(d.replace(/\/*$/, '/**')).test(rel);
     const dir = d.replace(/\/+$/, '');
     return dir === '' || dir === '.' || rel === dir || rel.startsWith(dir + '/');
   });

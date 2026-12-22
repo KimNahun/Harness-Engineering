@@ -45,3 +45,9 @@ test('경로 판정: 프로젝트 밖은 null, 폴더 경계를 지킨다', () =
   assert.ok(!under('srcx/a.ts', ['src/']));
   assert.ok(under('anything.md', ['.']));
 });
+
+test('경로에 glob 을 쓰면 어느 깊이의 폴더든 맞춘다', () => {
+  assert.ok(under('src/__tests__/a.test.ts', ['src/**/__tests__/']));
+  assert.ok(under('src/features/cart/__tests__/a.test.ts', ['src/**/__tests__/']));
+  assert.ok(!under('src/features/cart/a.ts', ['src/**/__tests__/']));
+});

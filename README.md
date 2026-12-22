@@ -131,6 +131,21 @@ RED 이후 테스트가 바뀌었습니다: test/slug.test.js
 
 ## 설치
 
+**플러그인으로 (권장)**
+
+```bash
+claude plugin marketplace add KimNahun/Harness-Engineering
+claude plugin install harness-engineering@kimnahun
+```
+
+- 프로젝트 폴더에서 `claude` 실행 → `/harness-engineering:harness-init`
+  - 루트 파일(`pubspec.yaml`, `package.json` 등)로 스택을 판단해 `harness.json` 생성
+  - 경로·명령은 실제 프로젝트 값으로 맞추고, 근거 파일을 보고
+- 이후 `/harness-engineering:harness <요청>`, 채점만 필요하면 `/harness-engineering:review`
+- 상시 비용 약 189 토큰 (`claude plugin details` 기준, 에이전트 본문은 호출할 때만 읽음)
+
+**복사로**
+
 ```bash
 git clone https://github.com/KimNahun/Harness-Engineering.git
 ./Harness-Engineering/install.sh ~/work/my-app flutter
@@ -138,8 +153,7 @@ git clone https://github.com/KimNahun/Harness-Engineering.git
 
 - 두 번째 값: 예시 이름 (`swift-ios`, `flutter`, `typescript-react`, `java-spring`, `python-fastapi`, `writing`)
 - 설치 후 `harness.json`의 명령어를 프로젝트에 맞게 수정
-- 프로젝트 폴더에서 `claude` 실행 후 `/harness <요청>`
-- 이미 바뀐 코드 채점만 필요하면 `/review`
+- 명령 이름에 접두어 없음: `/harness <요청>`, `/review`
 
 ## harness.json 예시 (Flutter)
 

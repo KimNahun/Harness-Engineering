@@ -25,13 +25,16 @@ harness.json        프로젝트마다 고치는 유일한 파일
 .claude/
   CLAUDE.md         전체 진행 규칙
   settings.json     어떤 훅을 언제 실행할지 연결
-  agents/           에이전트 4개 (explorer, planner, generator, evaluator)
-  commands/         /harness, /review 명령
-  hooks/            자동 실행되는 검사 스크립트 4개
+  agents/           에이전트 5개 (explorer, planner, test-writer, generator, evaluator)
+  commands/         /harness, /review, /harness-init
+  hooks/            자동 실행되는 훅 6개
+    lib/            config.js (설정 검증), spec.js (기준 확인), tdd.js (RED 기록)
+.claude-plugin/     플러그인·마켓플레이스 설치용 (같은 파일을 가리킴)
 examples/           스택별 harness.json 예시 6개
-install.sh          다른 프로젝트에 설치
-test/               훅 테스트
-docs/               설정 설명, 설계 이유, 연혁
+scripts/            demo-tdd.sh (훅 동작 시연)
+install.sh          복사 설치
+test/               훅·도구 테스트 90개
+docs/               설정, 설계 이유, 장치 분류, 시연 출력, 연혁
 ```
 
 | 구분 | 위치 | 역할 |

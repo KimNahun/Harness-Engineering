@@ -1,13 +1,14 @@
 {
   "name": "Harness-Engineering",
   "stack": "Node.js 20+ 표준 라이브러리만 쓰는 훅 + Markdown 에이전트·명령. 외부 의존성 없음",
+  "tdd": true,
   "paths": {
-    "source": [".claude/hooks/", "install.sh"],
+    "source": [".claude/hooks/", ".claude-plugin/", "scripts/", "install.sh"],
     "tests": ["test/"]
   },
   "commands": {
     "build": "node .claude/hooks/lib/config.js examples/*.json harness.json",
-    "lint": "bash -n install.sh",
+    "lint": "bash -n install.sh && bash -n scripts/demo-tdd.sh",
     "test": "node --test"
   },
   "checks": [
@@ -20,7 +21,8 @@
     "훅은 막을 때 exit 2, 통과는 exit 0. exit 1 은 Claude Code 에서 막지 않는 오류다",
     "훅 입력은 tool_input.* 에서 읽는다",
     "외부 패키지를 들이지 않는다 (설치 없이 복사만으로 돌아야 한다)",
-    "명령에 경로를 끼워 넣지 않고 환경 변수로 넘긴다"
+    "명령에 경로를 끼워 넣지 않고 환경 변수로 넘긴다",
+    "막을 때 메시지는 무엇이 막혔는지 + 다음에 할 일로 끝낸다"
   ],
   "rubric": {
     "pass": 7.5,

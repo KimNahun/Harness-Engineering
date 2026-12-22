@@ -36,6 +36,8 @@
 | `results/` | 메인 opus, 하네스 하위 에이전트는 정의대로 | 실제로 쓰는 그대로의 차이 |
 | `results-<모델>/` | 메인·하위 에이전트 전부 한 모델 (`BENCH_ONE_MODEL=<모델 id>`) | 모델 차이를 뺀 하네스 구조만의 차이 |
 
+지금 [RESULTS.md](RESULTS.md) 에는 `results/` (메인 opus) 결과만 있다.
+
 `BENCH_ONE_MODEL` 은 `CLAUDE_CODE_SUBAGENT_MODEL` 과 opus·sonnet·haiku 별칭을 모두 그 모델로 돌린다. 각 실행의 `claude.json` `modelUsage` 에 그 모델 하나만 있는지로 확인할 수 있다.
 
 ## 공정성을 위해

@@ -71,6 +71,18 @@ Every block message ends with what to do next, so the agent can fix it from the 
 
 The same 8 tasks given to the same model twice — plain Claude Code vs. `/harness` — and graded by tests the agent never sees. Method and raw outputs: [bench/](bench/README.md), results: [bench/RESULTS.md](bench/RESULTS.md).
 
+| Opus main, 8 tasks × 3 runs | no harness | harness |
+|---|---|---|
+| runs passing every hidden test | 21/24 | **24/24** |
+| mean hidden-test pass rate | 99.1% | 100% |
+| tests written by the agent (mean) | 14.3 | 18.0 |
+| time (mean) | 46 s | 297 s |
+| cost (mean, API-equivalent) | $0.24 | $1.26 |
+
+- The gap is one task (semver ranges): without the harness all 3 runs accepted invalid ranges like `>=1.2`.
+- The price is ~6× time and ~5× cost; small edits use `size: quick` to skip the test and review stages.
+- The benchmark also found a harness bug (headless runs stopped at open questions), fixed in 1.1.0. A full real run, including an evaluator rejecting code that passed all 23 criteria: [docs/example-run.md](docs/example-run.md).
+
 ## Install
 
 **As a plugin**

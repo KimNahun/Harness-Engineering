@@ -6,7 +6,8 @@
 
 ### 추가
 - `bench/`: 하네스 있음/없음 비교. 과제 8개(Node 5, Python 3), 에이전트가 볼 수 없는 숨긴 테스트로 채점, 참고 구현으로 채점 테스트 검증(CI)
-  - 두 설정: 메인 opus(하위 에이전트는 정의대로) / 모든 에이전트 한 모델 고정(`BENCH_ONE_MODEL`)
+  - 메인 opus 48회: 숨긴 테스트 만점 하네스 없음 21/24 · 있음 24/24, 평균 46초 · 297초
+  - 모든 에이전트를 한 모델로 고정하는 옵션 `BENCH_ONE_MODEL`
   - 결과 `bench/RESULTS.md`, 실행별 원본(Claude 출력·diff·하네스 작업 파일) 보관
 - 실제 실행 기록 문서 `docs/example-run.md` (`bench/example.js` 가 실행 결과에서 만듦)
 - 영문 README, 플러그인 아이콘

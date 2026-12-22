@@ -1,0 +1,5 @@
+{
+  "name": "csv-parse",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

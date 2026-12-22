@@ -1,0 +1,5 @@
+{
+  "name": "cron-next",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

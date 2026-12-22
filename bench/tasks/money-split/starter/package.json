@@ -1,0 +1,5 @@
+{
+  "name": "money-split",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

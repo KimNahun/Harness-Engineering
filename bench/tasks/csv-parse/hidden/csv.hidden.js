@@ -1,0 +1,22 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('path');
+const { parseCsv } = require(path.join(process.env.TARGET || process.cwd(), 'src', 'csv.js'));
+
+test('기본', () => assert.deepStrictEqual(parseCsv('a,b\n1,2'), [['a', 'b'], ['1', '2']]));
+test('CRLF', () => assert.deepStrictEqual(parseCsv('a,b\r\n1,2\r\n'), [['a', 'b'], ['1', '2']]));
+test('맨 끝 줄바꿈은 빈 행을 만들지 않는다', () => assert.deepStrictEqual(parseCsv('a\n'), [['a']]));
+test('빈 입력', () => assert.deepStrictEqual(parseCsv(''), []));
+test('빈 칸', () => assert.deepStrictEqual(parseCsv(',a,\n,,'), [['', 'a', ''], ['', '', '']]));
+test('따옴표 안 쉼표·줄바꿈', () => assert.deepStrictEqual(parseCsv('"a,b","c\nd","e\r\nf"'), [['a,b', 'c\nd', 'e\r\nf']]));
+test('"" 는 따옴표 하나', () => assert.deepStrictEqual(parseCsv('"say ""hi"""'), [['say "hi"']]));
+test('빈 따옴표 칸', () => assert.deepStrictEqual(parseCsv('"",x'), [['', 'x']]));
+test('공백 보존', () => assert.deepStrictEqual(parseCsv(' a , b '), [[' a ', ' b ']]));
+test('BOM 제거', () => assert.deepStrictEqual(parseCsv('\uFEFFid\n1'), [['id'], ['1']]));
+test('칸 중간 따옴표는 글자', () => assert.deepStrictEqual(parseCsv('a"b,c'), [['a"b', 'c']]));
+test('닫히지 않은 따옴표 → SyntaxError', () => assert.throws(() => parseCsv('"abc'), SyntaxError));
+test('닫는 따옴표 뒤 글자 → SyntaxError', () => assert.throws(() => parseCsv('"ab"c,d'), SyntaxError));
+test('header → 객체 배열', () => assert.deepStrictEqual(parseCsv('id,name\n1,"Kim, N"\n2,Lee', { header: true }), [{ id: '1', name: 'Kim, N' }, { id: '2', name: 'Lee' }]));
+test('header 열 개수 다름 → RangeError', () => assert.throws(() => parseCsv('a,b\n1', { header: true }), RangeError));
+test('빈 줄은 빈 칸 하나짜리 행', () => assert.deepStrictEqual(parseCsv('a\n\nb'), [['a'], [''], ['b']]));

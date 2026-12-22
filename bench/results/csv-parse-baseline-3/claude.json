@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 39622,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.22337920000000003,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 13094,
+    "cache_read_input_tokens": 95136,
+    "output_tokens": 4978,
+    "output_tokens_details": {
+      "thinking_tokens": 594
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 13094,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 831,
+        "cache_read_input_tokens": 22415,
+        "cache_creation_input_tokens": 2586,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2586
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 10,
+      "outputTokens": 4978,
+      "cacheReadInputTokens": 95136,
+      "cacheCreationInputTokens": 13094,
+      "webSearchRequests": 0,
+      "costUSD": 0.22337920000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 594,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 13094,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "TASK.md에 적힌 요구사항을 `src/csv.js`에 `parseCsv`로 구현했고, `npm test`로 테스트 16개가 모두 통과합니다. 테스트는 `test/csv.test.js`에 있고, 외부 패키지는 쓰지 않았습니다. 커밋은 하지 않았습니다.\n\nTASK.md에 정해져 있지 않아서 제가 정한 동작은 아래와 같습니다.\n\n- **단독 `\\r`**: 행 구분은 `\\n`과 `\\r\\n`뿐이라고 했으므로, 따옴표 밖의 단독 `\\r`은 그냥 글자로 둡니다 (`a\\rb` → `a\\rb`). 다만 닫는 따옴표 바로 뒤에 단독 `\\r`이 오면 `SyntaxError`를 냅니다.\n- **줄바꿈 처리**: 맨 끝 줄바꿈은 하나만 무시합니다. 그래서 `a\\n\\n`은 `[['a'], ['']]`이 되고, 입력이 `\\n` 하나뿐이면 `[['']]`입니다.\n- **따옴표로 시작하는 칸**: 첫 글자가 `\"`일 때만 따옴표 칸으로 봅니다. `␣\"a\"`처럼 공백 뒤에 따옴표가 오면 글자 그대로 둡니다.\n- **header 옵션**:\n  - 행 사이의 빈 줄은 칸 1개짜리 행이므로 열 개수가 달라 `RangeError`가 납니다.\n  - 첫 행만 있거나 입력이 비어 있으면 `[]`를 돌려줍니다.\n  - 열 이름이 `__proto__`여도 객체의 프로토타입이 바뀌지 않고 일반 키로 들어갑니다.\n  - 같은 열 이름이 두 번 나오면 뒤의 값으로 덮어씁니다.\n- **BOM**: 맨 앞의 BOM만 지우고, 중간에 있는 BOM은 그대로 둡니다.\n- **입력 검사**: 입력이 문자열이 아니면 `TypeError`를 냅니다.\n\n그 밖에 빈 폴더 유지용이던 `test/.gitkeep`을 지웠습니다.",
+  "ttft_ms": 1299,
+  "type": "result",
+  "duration_ms": 40715,
+  "ttft_stream_ms": 910,
+  "time_to_request_ms": 224,
+  "first_content_frame_ms": 911,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

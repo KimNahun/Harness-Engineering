@@ -1,0 +1,24 @@
+✔ basic rows with \n and \r\n (1.5165ms)
+✔ empty input (0.068958ms)
+✔ single trailing newline does not add a row (0.073917ms)
+✔ empty lines in the middle become a row with one empty field (0.066667ms)
+✔ empty fields (0.06625ms)
+✔ whitespace is preserved (0.046333ms)
+✔ quoted fields with commas, newlines and escaped quotes (0.079125ms)
+✔ quote in the middle of an unquoted field is literal (0.05375ms)
+✔ lone \r is not a line break (0.0655ms)
+✔ leading BOM is removed (0.100208ms)
+✔ SyntaxError on unclosed quote (0.212125ms)
+✔ SyntaxError on garbage after closing quote (0.083708ms)
+✔ header option returns objects (0.133667ms)
+✔ header option does not touch prototypes (0.496333ms)
+✔ header option throws RangeError on column count mismatch (0.106291ms)
+✔ header false/absent returns arrays (0.046625ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.151291

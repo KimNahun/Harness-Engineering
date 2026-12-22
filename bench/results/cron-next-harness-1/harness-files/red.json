@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:06:02.837Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at nextRun (<tmp>/tmp.PirgFc5IbX/cron-next/src/cron.js:4:9)\n        at <tmp>/tmp.PirgFc5IbX/cron-next/test/cron.test.js:124:25\n        at getActual (node:assert:586:5)\n        at assert.throws (node:assert:734:24)\n        at TestContext.<anonymous> (<tmp>/tmp.PirgFc5IbX/cron-next/test/cron.test.js:124:12)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19)\n        at Test.run (node:internal/test_runner/test:1258:12),\n    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/cron.test.js:128:1\n✖ C10 여러 공백과 앞뒤 공백 허용 (0.052166ms)\n  Error: not implemented\n      at nextRun (<tmp>/tmp.PirgFc5IbX/cron-next/src/cron.js:4:9)\n      at at (<tmp>/tmp.PirgFc5IbX/cron-next/test/cron.test.js:7:22)\n      at TestContext.<anonymous> (<tmp>/tmp.PirgFc5IbX/cron-next/test/cron.test.js:129:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/cron.test.js": "d0acf113d7869bd3b6f3972cabe3bbd173ec8f17"
+  }
+}

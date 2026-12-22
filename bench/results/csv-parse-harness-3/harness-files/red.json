@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:13:58.186Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at parseCsv (<tmp>/tmp.YqemERdxGk/csv-parse/src/csv.js:4:9)\n        at <tmp>/tmp.YqemERdxGk/csv-parse/test/csv.test.js:130:23\n        at getActual (node:assert:586:5)\n        at strict.throws (node:assert:734:24)\n        at TestContext.<anonymous> (<tmp>/tmp.YqemERdxGk/csv-parse/test/csv.test.js:130:10)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19)\n        at Test.run (node:internal/test_runner/test:1258:12),\n    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/csv.test.js:135:1\n✖ C8: header 가 없거나 false 면 배열의 배열 (0.042916ms)\n  Error: not implemented\n      at parseCsv (<tmp>/tmp.YqemERdxGk/csv-parse/src/csv.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.YqemERdxGk/csv-parse/test/csv.test.js:136:26)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/csv.test.js": "09a68fff84dc88d06516e138a736c46f65a1985d"
+  }
+}

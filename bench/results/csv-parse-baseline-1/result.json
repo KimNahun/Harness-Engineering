@@ -1,0 +1,15 @@
+{
+  "task": "csv-parse",
+  "arm": "baseline",
+  "rep": 1,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 41,
+  "hidden_pass": 16,
+  "hidden_total": 16,
+  "own_tests_green": true,
+  "own_test_count": 19,
+  "cost_usd": 0.22370279999999998,
+  "turns": 6,
+  "is_error": false
+}

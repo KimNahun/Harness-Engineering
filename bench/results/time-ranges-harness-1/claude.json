@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 226819,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.0526103299999998,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 28629,
+    "cache_read_input_tokens": 362133,
+    "output_tokens": 4525,
+    "output_tokens_details": {
+      "thinking_tokens": 115
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 28629,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 716,
+        "cache_read_input_tokens": 40198,
+        "cache_creation_input_tokens": 338,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 338
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 48,
+      "outputTokens": 22213,
+      "cacheReadInputTokens": 495087,
+      "cacheCreationInputTokens": 62303,
+      "webSearchRequests": 0,
+      "costUSD": 0.9408713999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3831,
+      "cacheCreationEphemeral5mInputTokens": 33674,
+      "cacheCreationEphemeral1hInputTokens": 28629,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 2635,
+      "cacheReadInputTokens": 19073,
+      "cacheCreationInputTokens": 6068,
+      "webSearchRequests": 0,
+      "costUSD": 0.0022673299999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 315,
+      "cacheCreationEphemeral5mInputTokens": 6068,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 4927,
+      "cacheReadInputTokens": 63211,
+      "cacheCreationInputTokens": 21541,
+      "webSearchRequests": 0,
+      "costUSD": 0.1094716,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 80,
+      "cacheCreationEphemeral5mInputTokens": 21541,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`mergeRanges` 구현을 마쳤고, 1회차 평가에서 8.8점(합격선 7.5)으로 합격했습니다. `npm test` 는 15개 모두 통과했고 수용 기준 10개(C1~C10)도 모두 통과했습니다. 커밋은 `211cdc2` 입니다.\n\n- **크기:** full (실패 테스트를 먼저 쓰고 구현)\n- **항목별 점수:** 요구 충족 9, 경계 처리 8, 단순성 9\n- **바꾼 파일:**\n  - `src/ranges.js`: 구현. 외부 모듈 없이 한 파일 안에 있습니다.\n  - `test/ranges.test.js`: 새로 만든 테스트\n\n**TASK.md 에 없어서 제가 정한 것** (다르게 원하시면 알려 주세요):\n- 문자열이 아닌 원소(`123`, `null`)는 형식 오류로 보고 `RangeError` 를 던집니다.\n- `\"22:00-00:00\"` 은 `[\"22:00-24:00\"]` 이 됩니다. 길이가 0인 `00:00-00:00` 조각은 버립니다.\n- 앞뒤에 공백이 붙은 입력은 `RangeError` 입니다.\n- 배열이 아닌 입력은 다루지 않았고 테스트도 없습니다.\n- 자정을 넘는 구간은 결과에서 하루 안의 두 구간으로 남기고, 다시 한 구간으로 묶지 않습니다.\n\n**남은 것:** 평가에서 불합격 사유가 아닌 참고 메모로 테스트 두 가지를 더하라고 했습니다. 지금 구현은 둘 다 올바르게 처리합니다.\n- `23:59` 경계 (`\"23:59-24:00\"`, `\"23:59-00:00\"`)\n- 끝에 줄바꿈이 붙은 입력 (`\"09:00-10:00\\n\"`)\n\n평가가 제안한 새 규칙(`규칙 후보`)은 없었습니다.",
+  "ttft_ms": 2275,
+  "type": "result",
+  "duration_ms": 236749,
+  "ttft_stream_ms": 941,
+  "time_to_request_ms": 160,
+  "first_content_frame_ms": 941,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1,0 +1,22 @@
+✔ C1 같은 분은 제외하고 다음 분 (1.895791ms)
+✔ C1 새 Date, 초·밀리초 0, from 불변 (0.116208ms)
+✔ C2 날짜·연도 넘김 (0.172833ms)
+✔ C2 프로세스 TZ 와 무관 (Asia/Seoul, America/New_York) (150.509125ms)
+✔ C3 간격·범위·목록 (1.247584ms)
+✔ C4 월 이름과 범위 (0.343625ms)
+✔ C5 요일 0·7·이름·범위 (0.161209ms)
+✔ C6 일과 요일 OR (0.082042ms)
+✔ C7 한쪽이 * 면 다른 쪽만 (0.108458ms)
+✔ C8 없는 날짜 건너뛰기 (0.791208ms)
+✔ C9 영원히 안 오는 식은 2초 안에 RangeError (90.2475ms)
+✔ C10 잘못된 식은 RangeError (1.409708ms)
+✔ C11 잘못된 from 은 TypeError (0.710917ms)
+✔ C12 연속·앞뒤 공백 허용 (0.152416ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 392.175292

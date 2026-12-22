@@ -1,0 +1,169 @@
+diff --git a/app/__pycache__/__init__.cpython-314.pyc b/app/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..bdd2a88
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/app/__pycache__/wrap.cpython-314.pyc b/app/__pycache__/wrap.cpython-314.pyc
+new file mode 100644
+index 0000000..d856894
+Binary files /dev/null and b/app/__pycache__/wrap.cpython-314.pyc differ
+diff --git a/app/wrap.py b/app/wrap.py
+index f5a848e..d3860f3 100644
+--- a/app/wrap.py
++++ b/app/wrap.py
+@@ -1,2 +1,60 @@
++"""한글 등 전각 문자가 섞인 텍스트를 화면 폭 기준으로 줄 바꿈한다."""
++
++import re
++import unicodedata
++
++_BLANKS = re.compile(r"[ \t]+")
++
++
++def _char_width(ch):
++    return 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
++
++
++def _str_width(s):
++    return sum(_char_width(ch) for ch in s)
++
++
++def _wrap_paragraph(para, width):
++    words = [w for w in _BLANKS.split(para) if w]
++    if not words:
++        return [""]
++
++    lines = []
++    cur, cur_w = "", 0
++
++    for word in words:
++        word_w = _str_width(word)
++        if cur and cur_w + 1 + word_w <= width:
++            cur += " " + word
++            cur_w += 1 + word_w
++            continue
++        if cur:
++            lines.append(cur)
++            cur, cur_w = "", 0
++        if word_w <= width:
++            cur, cur_w = word, word_w
++            continue
++        # width 보다 긴 단어: 글자 단위로 자른다. 남은 칸이 모자라면 다음 줄로.
++        for ch in word:
++            ch_w = _char_width(ch)
++            if cur_w + ch_w > width:
++                lines.append(cur)
++                cur, cur_w = "", 0
++            cur += ch
++            cur_w += ch_w
++        # 마지막 조각은 cur 에 남겨 두어 다음 단어가 이어 붙을 수 있게 한다.
++
++    lines.append(cur)
++    return lines
++
++
+ def wrap(text, width):
+-    raise NotImplementedError
++    if isinstance(width, bool) or not isinstance(width, int) or width < 2:
++        raise ValueError("width must be an int >= 2")
++    if text == "":
++        return []
++
++    lines = []
++    for para in text.split("\n"):
++        lines.extend(_wrap_paragraph(para, width))
++    return lines
+diff --git a/tests/__pycache__/__init__.cpython-314.pyc b/tests/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..e77ce57
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/tests/__pycache__/test_wrap.cpython-314.pyc b/tests/__pycache__/test_wrap.cpython-314.pyc
+new file mode 100644
+index 0000000..a6f9585
+Binary files /dev/null and b/tests/__pycache__/test_wrap.cpython-314.pyc differ
+diff --git a/tests/test_wrap.py b/tests/test_wrap.py
+new file mode 100644
+index 0000000..e43be11
+--- /dev/null
++++ b/tests/test_wrap.py
+@@ -0,0 +1,81 @@
++import unittest
++
++from app.wrap import wrap
++
++
++def disp_width(s):
++    import unicodedata
++    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in s)
++
++
++class WrapTest(unittest.TestCase):
++    def test_example(self):
++        self.assertEqual(wrap("안녕하세요 world", 10), ["안녕하세요", "world"])
++
++    def test_empty(self):
++        self.assertEqual(wrap("", 10), [])
++
++    def test_basic_ascii(self):
++        self.assertEqual(wrap("aaa bbb ccc", 7), ["aaa bbb", "ccc"])
++
++    def test_exact_fit(self):
++        self.assertEqual(wrap("가나 다라", 9), ["가나 다라"])
++        self.assertEqual(wrap("가나 다라", 8), ["가나", "다라"])
++
++    def test_collapse_and_trim_whitespace(self):
++        self.assertEqual(wrap("  a \t\t b   c  ", 20), ["a b c"])
++
++    def test_tab_is_separator(self):
++        self.assertEqual(wrap("ab\tcd", 2), ["ab", "cd"])
++
++    def test_long_ascii_word(self):
++        self.assertEqual(wrap("abcdefg", 3), ["abc", "def", "g"])
++
++    def test_long_wide_word_pushes_to_next_line(self):
++        # 폭 5: 한글 2글자(4칸) 후 1칸 남음 → 다음 글자는 다음 줄
++        self.assertEqual(wrap("가나다라마", 5), ["가나", "다라", "마"])
++
++    def test_mixed_long_word(self):
++        self.assertEqual(wrap("a가나다", 4), ["a가", "나다"])
++
++    def test_remainder_joins_next_word(self):
++        self.assertEqual(wrap("abcdefg hi", 5), ["abcde", "fg hi"])
++
++    def test_remainder_no_room_for_next_word(self):
++        self.assertEqual(wrap("abcdefg hijk", 5), ["abcde", "fg", "hijk"])
++
++    def test_long_word_after_text(self):
++        self.assertEqual(wrap("ab cdefgh", 4), ["ab", "cdef", "gh"])
++
++    def test_newline_forced_break(self):
++        self.assertEqual(wrap("a\nb", 10), ["a", "b"])
++
++    def test_empty_paragraphs(self):
++        self.assertEqual(wrap("a\n\nb", 10), ["a", "", "b"])
++        self.assertEqual(wrap("a\n  \t \nb", 10), ["a", "", "b"])
++        self.assertEqual(wrap("\n", 10), ["", ""])
++        self.assertEqual(wrap("   ", 10), [""])
++
++    def test_fullwidth_chars(self):
++        # 전각 영문(F) 은 폭 2
++        self.assertEqual(wrap("ＡＢＣ", 4), ["ＡＢ", "Ｃ"])
++
++    def test_width_invariant(self):
++        text = "동해물과 백두산이 마르고 닳도록 hello world 하느님이보우하사우리나라만세 abcdefghijklmnop"
++        for w in range(2, 30):
++            for line in wrap(text, w):
++                self.assertLessEqual(disp_width(line), w)
++                self.assertEqual(line, line.strip())
++                self.assertNotIn("  ", line)
++
++    def test_invalid_width(self):
++        for bad in (1, 0, -3, True, False, 2.0, "10", None):
++            with self.assertRaises(ValueError, msg=repr(bad)):
++                wrap("abc", bad)
++
++    def test_width_two_ok(self):
++        self.assertEqual(wrap("가a", 2), ["가", "a"])
++
++
++if __name__ == "__main__":
++    unittest.main()

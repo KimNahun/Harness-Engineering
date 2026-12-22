@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:45:08.865Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "test at test/ranges.test.js:115:1\n✖ C14: 문자열이 아닌 원소는 TypeError (0.065125ms)\n  AssertionError [ERR_ASSERTION]: The error is expected to be an instance of \"TypeError\". Received \"Error\"\n  \n  Error message:\n  \n  not implemented\n      at TestContext.<anonymous> (<tmp>/tmp.jW10HAjUtN/time-ranges/test/ranges.test.js:117:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at mergeRanges (<tmp>/tmp.jW10HAjUtN/time-ranges/src/ranges.js:4:9)\n        at <tmp>/tmp.jW10HAjUtN/time-ranges/test/ranges.test.js:117:25\n        at getActual (node:assert:586:5)\n        at strict.throws (node:assert:734:24)\n        at TestContext.<anonymous> (<tmp>/tmp.jW10HAjUtN/time-ranges/test/ranges.test.js:117:12)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19)\n        at Test.run (node:internal/test_runner/test:1258:12),\n    operator: 'throws',\n    diff: 'simple'\n  }",
+  "tests": {
+    "test/ranges.test.js": "678e2a4ae0970e099b24debe9c437fde8d2bdc5b"
+  }
+}

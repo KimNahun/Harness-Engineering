@@ -1,0 +1,140 @@
+{
+  "title": "app/duration.py 에 기간 문자열 parse(text)->int 초, format(seconds)->str 구현 (표준 라이브러리만)",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "짧은 형식 h→m→s 를 각각 최대 한 번 받아 정수(int) 초를 돌려준다: 1h30m=5400, 90s=90, 2h=7200, 1h5s=3605, 45m=2700, 1h30m15s=5415, 1m5s=65",
+      "verify": "python3 -c 'from app.duration import parse\nfor s, n in [(\"1h30m\", 5400), (\"90s\", 90), (\"2h\", 7200), (\"1h5s\", 3605), (\"45m\", 2700), (\"1h30m15s\", 5415), (\"1m5s\", 65)]:\n    r = parse(s)\n    assert type(r) is int and r == n, (s, r)'"
+    },
+    {
+      "id": "C2",
+      "text": "짧은 형식에서 단위 사이 공백을 허용한다: '1h 30m'=5400, '1h 30m 15s'=5415, '1h  5s'=3605",
+      "verify": "python3 -c 'from app.duration import parse\nfor s, n in [(\"1h 30m\", 5400), (\"1h 30m 15s\", 5415), (\"1h  5s\", 3605)]:\n    r = parse(s)\n    assert type(r) is int and r == n, (s, r)'"
+    },
+    {
+      "id": "C3",
+      "text": "짧은 형식은 대소문자 무관: 1H30M=5400, 90S=90, 1h30M=5400",
+      "verify": "python3 -c 'from app.duration import parse\nfor s, n in [(\"1H30M\", 5400), (\"90S\", 90), (\"1h30M\", 5400)]:\n    r = parse(s)\n    assert type(r) is int and r == n, (s, r)'"
+    },
+    {
+      "id": "C4",
+      "text": "ISO 8601 PT 형식(대소문자 무관, H→M→S 순서): PT1H30M=5400, pt45s=45, PT2H=7200, PT1H5S=3605, Pt1h30m=5400, PT1H30M15S=5415",
+      "verify": "python3 -c 'from app.duration import parse\nfor s, n in [(\"PT1H30M\", 5400), (\"pt45s\", 45), (\"PT2H\", 7200), (\"PT1H5S\", 3605), (\"Pt1h30m\", 5400), (\"PT1H30M15S\", 5415)]:\n    r = parse(s)\n    assert type(r) is int and r == n, (s, r)'"
+    },
+    {
+      "id": "C5",
+      "text": "소수 숫자를 받고 부동소수 오차 없이 계산한다: 1.5h=5400, 0.1h=360, 1.1h=3960, 2.5m=150, PT1.5H=5400, 0.01m0.4s=1 (합계가 정수면 통과)",
+      "verify": "python3 -c 'from app.duration import parse\nfor s, n in [(\"1.5h\", 5400), (\"0.1h\", 360), (\"1.1h\", 3960), (\"2.5m\", 150), (\"PT1.5H\", 5400), (\"0.01m0.4s\", 1)]:\n    r = parse(s)\n    assert type(r) is int and r == n, (s, r)'"
+    },
+    {
+      "id": "C6",
+      "text": "계산 결과가 정수 초가 아니면 ValueError: '0.5s', 'PT0.5S', '0.1s', '1.5m0.5s', '0.001h'",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [\"0.5s\", \"PT0.5S\", \"0.1s\", \"1.5m0.5s\", \"0.001h\"]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C7",
+      "text": "앞뒤 공백을 무시한다: '  1h30m  '=5400, '\\t90s\\n'=90, ' PT1H '=3600",
+      "verify": "python3 -c 'from app.duration import parse\nfor s, n in [(\"  1h30m  \", 5400), (\"\\t90s\\n\", 90), (\" PT1H \", 3600)]:\n    r = parse(s)\n    assert type(r) is int and r == n, (s, r)'"
+    },
+    {
+      "id": "C8",
+      "text": "0 값은 0 을 돌려준다: 0s=0, PT0S=0, 0h0m0s=0",
+      "verify": "python3 -c 'from app.duration import parse\nfor s, n in [(\"0s\", 0), (\"PT0S\", 0), (\"0h0m0s\", 0)]:\n    r = parse(s)\n    assert type(r) is int and r == n, (s, r)'"
+    },
+    {
+      "id": "C9",
+      "text": "빈 문자열과 공백뿐인 문자열은 ValueError: '', '   ', '\\t\\n'",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [\"\", \"   \", \"\\t\\n\"]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C10",
+      "text": "숫자 없는 단위는 ValueError: 'h', 's', '1hm', 'PTH', 'm30s', '.h'",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [\"h\", \"s\", \"1hm\", \"PTH\", \"m30s\", \".h\"]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C11",
+      "text": "모르는 단위는 ValueError: '1d', '10x', '1w', 'PT1D', 'P1D', '1h30x'",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [\"1d\", \"10x\", \"1w\", \"PT1D\", \"P1D\", \"1h30x\"]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C12",
+      "text": "단위 반복은 ValueError: '1h2h', '1m1m', '1s1s', '1h 2h', 'PT1H2H'",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [\"1h2h\", \"1m1m\", \"1s1s\", \"1h 2h\", \"PT1H2H\"]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C13",
+      "text": "순서 어김은 ValueError: '30m1h', '5s1m', '1s1h', '30m 1h', 'PT30M1H', 'PT5S1M'",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [\"30m1h\", \"5s1m\", \"1s1h\", \"30m 1h\", \"PT30M1H\", \"PT5S1M\"]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C14",
+      "text": "음수는 ValueError: '-1h', '-90s', '1h-30m', 'PT-1H', '-PT1H'",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [\"-1h\", \"-90s\", \"1h-30m\", \"PT-1H\", \"-PT1H\"]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C15",
+      "text": "단위 없는 숫자는 ValueError: '90', '1.5', '1h30', 'PT90', 'PT1H30'",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [\"90\", \"1.5\", \"1h30\", \"PT90\", \"PT1H30\"]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C16",
+      "text": "PT 만 있으면 ValueError: 'PT', 'pt', ' PT '",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [\"PT\", \"pt\", \" PT \"]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C17",
+      "text": "문자열이 아니면 TypeError 가 아니라 ValueError: None, 90, 1.5, b'1h', ['1h'], True",
+      "verify": "python3 -c 'from app.duration import parse\nfor s in [None, 90, 1.5, b\"1h\", [\"1h\"], True]:\n    try: parse(s)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (s,))'"
+    },
+    {
+      "id": "C18",
+      "text": "format 은 0 인 단위를 빼고 가장 짧은 짧은 형식 str 을 돌려준다: 5400='1h30m', 45='45s', 3605='1h5s', 0='0s', 3600='1h', 60='1m', 7261='2h1m1s', 86400='24h'",
+      "verify": "python3 -c 'from app.duration import format\nfor n, s in [(5400, \"1h30m\"), (45, \"45s\"), (3605, \"1h5s\"), (0, \"0s\"), (3600, \"1h\"), (60, \"1m\"), (7261, \"2h1m1s\"), (86400, \"24h\")]:\n    r = format(n)\n    assert type(r) is str and r == s, (n, r)'"
+    },
+    {
+      "id": "C19",
+      "text": "format 은 큰 값도 시간 단위로만 올린다(일 단위 없음): 10**12='277777777h46m40s'",
+      "verify": "python3 -c 'from app.duration import format\nr = format(10**12)\nassert r == \"277777777h46m40s\", r'"
+    },
+    {
+      "id": "C20",
+      "text": "format 은 음수나 정수가 아닌 값(bool 포함)에 ValueError: -1, -3600, 1.5, 5400.0, True, False, '5400', None",
+      "verify": "python3 -c 'from app.duration import format\nfor v in [-1, -3600, 1.5, 5400.0, True, False, \"5400\", None]:\n    try: format(v)\n    except ValueError: continue\n    raise SystemExit(\"no ValueError: %r\" % (v,))'"
+    },
+    {
+      "id": "C21",
+      "text": "parse(format(n)) == n 이 0..199999 와 큰 값(10**12, 10**18+7, 2**63)에서 성립하고, format 결과는 ^([1-9]\\d*h)?([1-9]\\d*m)?([1-9]\\d*s)?$ (분·초 < 60) 이거나 '0s' 이다",
+      "verify": "python3 -c 'import re\nfrom app.duration import parse, format\npat = re.compile(r\"([1-9][0-9]*h)?([1-9]?[0-9]*m)?([1-9]?[0-9]*s)?\")\nfor n in list(range(200000)) + [10**12, 10**18 + 7, 2**63]:\n    s = format(n)\n    assert parse(s) == n, (n, s)\n    if n == 0:\n        assert s == \"0s\", s\n        continue\n    m = re.fullmatch(r\"(?:([1-9][0-9]*)h)?(?:([1-9][0-9]*)m)?(?:([1-9][0-9]*)s)?\", s)\n    assert m and s, (n, s)\n    assert int(m.group(2) or 0) < 60 and int(m.group(3) or 0) < 60, (n, s)'"
+    },
+    {
+      "id": "C22",
+      "text": "app/duration.py 는 표준 라이브러리 모듈만 import 한다",
+      "verify": "python3 -c 'import ast, sys\nt = ast.parse(open(\"app/duration.py\").read())\nmods = {a.name.split(\".\")[0] for n in ast.walk(t) if isinstance(n, ast.Import) for a in n.names}\nmods |= {n.module.split(\".\")[0] for n in ast.walk(t) if isinstance(n, ast.ImportFrom) and n.level == 0 and n.module}\nbad = mods - set(sys.stdlib_module_names)\nassert not bad, bad'"
+    },
+    {
+      "id": "C23",
+      "text": "tests/test_duration.py 가 unittest 로 있고 python3 -m unittest discover -s tests -t . 가 통과한다",
+      "verify": "test -f tests/test_duration.py && python3 -m unittest discover -s tests -t ."
+    }
+  ],
+  "outOfScope": [
+    "일(d)·주(w) 단위, ISO 의 P..D 날짜부",
+    "PT 형식 안의 공백 허용",
+    "parse/format 외 공개 함수, 다른 모듈 변경",
+    "외부 패키지, 로케일 처리"
+  ],
+  "risks": [
+    "float 계산 시 0.1h 가 360.00000000000006 이 되어 C5 실패 — decimal.Decimal 또는 fractions.Fraction 으로 계산",
+    "bool 은 int 의 하위형이라 isinstance(x, int) 만으로는 True 가 통과함 — C17·C20",
+    "\\d 는 유니코드 숫자도 받으므로 [0-9] 를 쓴다",
+    "C22 는 sys.stdlib_module_names (Python 3.10+) 에 의존"
+  ],
+  "questions": [
+    "숫자와 단위 사이 공백('1 h') — ValueError 추천 — TASK 는 '단위 사이' 공백만 허용",
+    "PT 형식 안 공백('PT1H 30M') — ValueError 추천 — 단위 사이 공백 허용은 짧은 형식 예시에만 있음",
+    "정수 판정은 단위별이 아니라 합계 기준 — 합계 추천 — TASK '계산 결과가 정수 초가 아니면'",
+    "'+1h', '1e3s', '.5h', '1.h' 같은 숫자 표기 — '.5h'/'1.h'/'+1h'/'1e3s' 모두 ValueError 추천(숫자는 [0-9]+(\\.[0-9]+)?) — 근거 없음, 가장 좁은 해석. 수용 기준에는 넣지 않음",
+    "format 의 '가장 짧은' 정의 — h=n//3600, m, s 중 0 인 단위 생략, 시간은 일로 올리지 않음 — TASK 예시 3605→'1h5s', 짧은 형식에 d 단위 없음"
+  ]
+}

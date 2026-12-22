@@ -1,0 +1,22 @@
+✔ every minute: strictly after from, seconds dropped (1.951541ms)
+✔ same minute is excluded (0.16225ms)
+✔ fixed time rolls over day, month, year (0.111042ms)
+✔ ranges, lists, steps (0.188167ms)
+✔ month and weekday names, case-insensitive (0.124792ms)
+✔ weekday 0 and 7 are both Sunday (0.078041ms)
+✔ day-of-month and weekday are ORed when both restricted (0.069042ms)
+✔ only the non-* side counts when one is * (0.113ms)
+✔ nonexistent dates are skipped (0.307917ms)
+✔ expressions that never fire throw RangeError (17.181209ms)
+✔ whitespace between fields is flexible (0.111083ms)
+✔ invalid expressions throw RangeError (0.488458ms)
+✔ invalid from throws TypeError (0.124666ms)
+✔ result has zero seconds and milliseconds and is a Date (0.082959ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.166791

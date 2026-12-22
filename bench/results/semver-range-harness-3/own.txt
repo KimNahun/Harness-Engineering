@@ -1,0 +1,24 @@
+✔ C1: 올바른 버전을 받아들인다 (1.214042ms)
+✔ C2: 틀린 버전은 compare 양쪽에서 TypeError (0.359667ms)
+✔ C2: 틀린 버전은 satisfies 버전 자리에서 TypeError (0.145792ms)
+✔ C3: MAJOR/MINOR/PATCH 숫자 비교 (0.073458ms)
+✔ C4: 프리릴리스 순서 (semver.org 체인) (0.485542ms)
+✔ C4: 숫자<문자, ASCII 순서, 숫자는 숫자로 (0.1125ms)
+✔ C4: 20자리 숫자 식별자도 정확히 비교 (0.081458ms)
+✔ C5: 빌드 메타데이터 무시 (0.231291ms)
+✔ C6: 단일 비교식 경계 (0.14275ms)
+✔ C7: 공백 AND, || OR (0.152625ms)
+✔ C8: ^ 범위 경계 (0.130375ms)
+✔ C9: ~ 범위 경계 (0.075125ms)
+✔ C10: x 범위 (0.173042ms)
+✔ C11: 프리릴리스 규칙 (0.164833ms)
+✔ C12: 틀린 범위는 TypeError (0.599792ms)
+✔ C13: 외부 의존 없음 (0.211209ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.714708

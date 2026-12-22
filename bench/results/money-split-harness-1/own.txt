@@ -1,0 +1,17 @@
+✔ C1 기본 배분 (1.519541ms)
+✔ C2 음수 total 은 내림하고 소수 큰 순으로 남은 금액 배분 (0.104917ms)
+✔ C3 비율 0 항목은 +0 (0.085416ms)
+✔ C4 잘못된 입력은 RangeError (0.271625ms)
+✔ C5 입력 배열을 바꾸지 않는다 (0.07775ms)
+✔ C6 MAX_SAFE_INTEGER 정확한 값 (0.06475ms)
+✔ C6 큰 금액 BigInt 검산 (0.263875ms)
+✔ C7 정수 아닌 비율은 십진 표기로 정확히 계산 (0.094084ms)
+✔ C8 외부 패키지가 없고 allocate 만 export (0.589667ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.897541

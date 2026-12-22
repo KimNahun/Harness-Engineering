@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 52135,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.265031,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 14502,
+    "cache_read_input_tokens": 124735,
+    "output_tokens": 6201,
+    "output_tokens_details": {
+      "thinking_tokens": 1433
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 14502,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 629,
+        "cache_read_input_tokens": 26057,
+        "cache_creation_input_tokens": 352,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 352
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 6201,
+      "cacheReadInputTokens": 124735,
+      "cacheCreationInputTokens": 14502,
+      "webSearchRequests": 0,
+      "costUSD": 0.265031,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1433,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 14502,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`allocate(total, ratios)` is now implemented in `src/allocate.js`, with tests in `test/allocate.test.js`. All 10 tests pass under `npm test`.\n\n**How it works**\n- All arithmetic is done in `BigInt`, so there are no rounding errors. With `Number` math, `total * ratio` would lose precision for totals near `Number.MAX_SAFE_INTEGER`.\n- A decimal ratio like `0.1` is used at its exact stored floating-point value. So `allocate(100, [0.1, 0.2, 0.7])` correctly returns `[10, 20, 70]`.\n- Each share is the floor of `total × ratio ÷ ratio sum`, rounding toward negative infinity. The rest is handed out 1 won at a time, largest discarded fraction first, with ties going to the earlier item. Items with ratio 0 always get 0. For example, `allocate(-5, [1, 1])` returns `[-2, -3]`.\n- It throws `RangeError` in every case the spec lists. It also throws when a ratio or `total` isn't a number at all (e.g. the string `'2'`).\n- The input array is not modified.\n\n**Decision for you:** I made a `total` beyond `Number.MAX_SAFE_INTEGER` (e.g. `1e20`) throw `RangeError`. The spec doesn't list this case, but the results couldn't be returned exactly as numbers, so the sum wouldn't match. If you'd rather allow it, I can remove that check.\n\n**Tests cover:** basic splits, both leftover rules (largest fraction first, earlier item on ties), negative totals, zero ratios, decimal ratios, ±`MAX_SAFE_INTEGER`, 2,000 random inputs checking the sum, the input array staying unchanged, and every `RangeError` case.\n\nI haven't committed anything.",
+  "ttft_ms": 1547,
+  "type": "result",
+  "duration_ms": 54066,
+  "ttft_stream_ms": 806,
+  "time_to_request_ms": 230,
+  "first_content_frame_ms": 807,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

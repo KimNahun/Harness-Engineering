@@ -1,0 +1,86 @@
+{
+  "title": "src/semver.js 에 compare(a, b) 와 satisfies(version, range) 를 외부 패키지 없이 구현",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "올바른 버전(MAJOR.MINOR.PATCH, 선택 -프리릴리스, 선택 +빌드, 앞의 v 하나)은 받아들이고, 형식이 틀린 버전(앞자리 0 숫자, 부분 누락, vv 접두, 빈 프리릴리스/빌드, 빈 식별자, 허용 밖 문자, 숫자만인 프리릴리스 식별자의 앞자리 0, 문자열 아님, MAX_SAFE_INTEGER 초과)은 compare 와 satisfies 모두 TypeError 를 던진다",
+      "verify": "grep -rq 'C1:' test/ && node --test --test-name-pattern='C1:'"
+    },
+    {
+      "id": "C2",
+      "text": "compare 는 MAJOR → MINOR → PATCH 순 숫자 비교로 -1/0/1 을 돌려준다 (문자열 비교가 아님: 1.10.0 > 1.9.0)",
+      "verify": "grep -rq 'C2:' test/ && node --test --test-name-pattern='C2:'"
+    },
+    {
+      "id": "C3",
+      "text": "프리릴리스가 있으면 없는 것보다 작고, 프리릴리스끼리는 식별자별로 숫자는 숫자로, 문자는 ASCII 로, 숫자 < 문자, 앞이 같으면 식별자 적은 쪽이 작다 (1.0.0-alpha < alpha.1 < alpha.beta < beta < beta.2 < beta.11 < rc.1 < 1.0.0)",
+      "verify": "grep -rq 'C3:' test/ && node --test --test-name-pattern='C3:'"
+    },
+    {
+      "id": "C4",
+      "text": "빌드 메타데이터는 비교에서 무시된다 (compare('1.2.3+a', '1.2.3+b') === 0, v 접두도 무시: compare('v1.2.3', '1.2.3') === 0)",
+      "verify": "grep -rq 'C4:' test/ && node --test --test-name-pattern='C4:'"
+    },
+    {
+      "id": "C5",
+      "text": "satisfies 는 비교식 1.2.3, =, >, >=, <, <= 를 지원하고 공백은 AND, || 는 OR 로 묶는다",
+      "verify": "grep -rq 'C5:' test/ && node --test --test-name-pattern='C5:'"
+    },
+    {
+      "id": "C6",
+      "text": "^ 범위: ^1.2.3 = >=1.2.3 <2.0.0, ^0.2.3 = >=0.2.3 <0.3.0, ^0.0.3 = >=0.0.3 <0.0.4 (각 경계 안팎 확인)",
+      "verify": "grep -rq 'C6:' test/ && node --test --test-name-pattern='C6:'"
+    },
+    {
+      "id": "C7",
+      "text": "~ 범위: ~1.2.3 = >=1.2.3 <1.3.0 (경계 안팎 확인)",
+      "verify": "grep -rq 'C7:' test/ && node --test --test-name-pattern='C7:'"
+    },
+    {
+      "id": "C8",
+      "text": "x 범위: * 와 빈 문자열은 모든 (프리릴리스 아닌) 버전, 1.x = >=1.0.0 <2.0.0, 1.2.x = >=1.2.0 <1.3.0",
+      "verify": "grep -rq 'C8:' test/ && node --test --test-name-pattern='C8:'"
+    },
+    {
+      "id": "C9",
+      "text": "프리릴리스 버전은 같은 AND 묶음 안에 MAJOR.MINOR.PATCH 가 같고 프리릴리스가 붙은 비교식이 있을 때만 만족한다 (1.2.3-beta.2 는 >=1.2.3-beta.1 은 만족, >=1.2.0 은 불만족, * 도 불만족; 다른 || 묶음의 비교식은 효력 없음)",
+      "verify": "grep -rq 'C9:' test/ && node --test --test-name-pattern='C9:'"
+    },
+    {
+      "id": "C10",
+      "text": "범위 형식이 틀리면 satisfies 가 TypeError 를 던진다 (예: '>>1.2.3', '>=', '>= 1.2.3', '1.2', '1.x.3', '^1.x', '01.2.3', 'abc', 하이픈 범위 '1.2.3 - 2.0.0', 문자열 아님)",
+      "verify": "grep -rq 'C10:' test/ && node --test --test-name-pattern='C10:'"
+    },
+    {
+      "id": "C11",
+      "text": "외부 패키지를 쓰지 않는다: src/semver.js 에 require/import 가 없고 package.json 에 dependencies 가 없다",
+      "verify": "! grep -Eq 'require\\(|import ' src/semver.js && node -e \"const p=require('./package.json');process.exit(Object.keys(p.dependencies||{}).length+Object.keys(p.devDependencies||{}).length?1:0)\""
+    },
+    {
+      "id": "C12",
+      "text": "전체 테스트와 빌드 검사가 통과한다",
+      "verify": "node --check src/semver.js && npm test"
+    }
+  ],
+  "outOfScope": [
+    "하이픈 범위(1.2.3 - 2.3.4), 부분 버전(1, 1.2), 연산자와 x 범위 결합(>=1.x, ^1.x, ~1.2.x)",
+    "includePrerelease/loose 같은 옵션",
+    "compare/satisfies 외 API(parse, valid, inc, maxSatisfying 등)",
+    "TypeScript 타입, README, 다른 파일 리팩터링"
+  ],
+  "risks": [
+    "프리릴리스 규칙을 OR 묶음 전체가 아니라 AND 묶음 단위로 적용해야 함",
+    "^/~/x 가 만든 상한(<2.0.0 등)은 프리릴리스가 없는 비교식이므로 프리릴리스 허용 근거가 되지 않음",
+    "node --test --test-name-pattern 은 일치 테스트가 없어도 exit 0 이므로 verify 앞에 grep 으로 존재를 확인함 — 테스트 이름에 'Cn:' 접두를 반드시 붙여야 함 (C1: 이 C10: 과 겹치지 않도록 콜론 포함)"
+  ],
+  "questions": [
+    "x 범위 대문자 X 와 * 위치(1.X, 1.2.*) — 추천: 허용 — 근거: TASK 는 *와 x 를 와일드카드로 씀, npm semver 동작과 일치",
+    "빈 || 묶음('1.2.3 || ') — 추천: 빈 문자열과 같이 * 로 취급 — 근거: TASK '빈 문자열 = 모든 버전'",
+    "범위 안 v 접두(>=v1.2.3) — 추천: 허용 — 근거: TASK 버전 형식이 v 하나를 허용",
+    "버전 문자열 앞뒤 공백 — 추천: TypeError — 근거: TASK '형식이 틀리면 TypeError', 공백은 형식에 없음. 범위는 앞뒤 공백을 무시(공백은 구분자)",
+    "MAX_SAFE_INTEGER 초과 숫자 부분 — 추천: TypeError — 근거: 근거 약함(npm semver 동작). 정밀도 손실로 잘못 비교하는 것보다 안전",
+    "숫자 프리릴리스 식별자의 큰 값 — 추천: 길이 비교 후 문자열 비교(앞자리 0 금지라 정확) — 근거: TASK '숫자끼리는 숫자로'",
+    "빌드 식별자의 앞자리 0(1.2.3+001) — 추천: 허용, 단 빈 식별자는 TypeError — 근거: TASK 앞자리 0 금지는 프리릴리스에만 명시"
+  ]
+}

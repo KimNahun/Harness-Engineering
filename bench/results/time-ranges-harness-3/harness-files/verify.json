@@ -1,0 +1,110 @@
+{
+  "at": "2026-12-22T05:50:11.193Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "빈 배열이면 빈 배열을 돌려준다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "겹치는 구간·포함된 구간·중복 구간은 하나로 합친다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "앞 구간 끝 = 뒤 구간 시작이면 합치고, 1분이라도 떨어져 있으면 합치지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "결과는 시작 시각 오름차순으로 정렬된다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "끝이 시작보다 이르면 00:00-끝 과 시작-24:00 두 구간으로 나눠 병합하며, 자정에서 맞닿은 두 조각은 하나로 잇지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "끝 시각 24:00 은 하루의 끝으로 허용되고 출력에서도 24:00 으로 쓰며, 끝이 00:00 인 자정 넘김은 길이 0 조각을 버린다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "형식이 HH:MM-HH:MM 이 아니면 RangeError (한 자리 시, ~ 구분자, 앞뒤·중간 공백, 빈 문자열, 한 자리 분, 콜론 없음, 구간 셋, 전각 숫자)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "시가 23 초과(끝의 24:00 제외)이거나 시작이 24:00 이면 RangeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C9",
+      "text": "분이 59 초과이거나 24: 뒤 분이 00 이 아니면 RangeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C10",
+      "text": "시작과 끝이 같으면 RangeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C11",
+      "text": "올바른 항목 사이에 잘못된 항목이 하나라도 있으면 전체 호출이 RangeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C12",
+      "text": "입력 배열을 바꾸지 않고 새 배열을 돌려준다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C13",
+      "text": "배열이 아닌 입력이나 문자열이 아닌 항목은 TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C14",
+      "text": "test/ 에 node:test 로 쓴 테스트가 있고 npm test 가 통과한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C9] 분 > 59 또는 24:xx 는 RangeError (0.143583ms)\n✔ [C10] 시작 = 끝은 RangeError (0.080833ms)\n✔ [C11] 잘못된 항목 하나면 전체 RangeError (0.061083ms)\n✔ [C12] 입력 불변, 새 배열 반환 (0.084792ms)\n✔ [C13] 비배열 입력은 TypeError (0.113792ms)\n✔ [C13] 비문자열 항목은 TypeError (0.073584ms)\n✔ [C15] 외부 패키지 없음 (0.3145ms)\nℹ tests 18\nℹ suites 0\nℹ pass 18\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 89.593708"
+    },
+    {
+      "id": "C15",
+      "text": "외부 패키지를 쓰지 않는다 (package.json 에 dependencies·devDependencies 없음, src 에 node: 내장·상대 경로 외 require 없음)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    }
+  ]
+}

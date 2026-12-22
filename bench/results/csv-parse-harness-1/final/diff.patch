@@ -1,0 +1,233 @@
+diff --git a/src/csv.js b/src/csv.js
+index ead3e32..4655420 100644
+--- a/src/csv.js
++++ b/src/csv.js
+@@ -1,7 +1,59 @@
+ 'use strict';
+ 
++// States: 0 cell start, 1 inside quotes, 2 right after closing quote, 3 plain cell
++function parseRows(text) {
++  const rows = [];
++  let row = [];
++  let cell = '';
++  let state = 0;
++  const n = text.length;
++  for (let i = 0; i < n; i++) {
++    const c = text[i];
++    if (state === 1) {
++      if (c !== '"') cell += c;
++      else if (text[i + 1] === '"') { cell += '"'; i++; }
++      else state = 2;
++      continue;
++    }
++    if (c === ',') {
++      row.push(cell);
++      cell = '';
++      state = 0;
++    } else if (c === '\n' || (c === '\r' && text[i + 1] === '\n')) {
++      if (c === '\r') i++;
++      row.push(cell);
++      rows.push(row);
++      row = [];
++      cell = '';
++      state = 0;
++    } else if (state === 2) {
++      throw new SyntaxError(`Unexpected character after closing quote at ${i}`);
++    } else if (c === '"' && state === 0) {
++      state = 1;
++    } else {
++      cell += c;
++      state = 3;
++    }
++  }
++  if (state === 1) throw new SyntaxError('Unclosed quote');
++  if (state !== 0 || row.length > 0) {
++    row.push(cell);
++    rows.push(row);
++  }
++  return rows;
++}
++
+ function parseCsv(text, options = {}) {
+-  throw new Error('not implemented');
++  if (typeof text !== 'string') throw new TypeError('text must be a string');
++  const rows = parseRows(text[0] === '\uFEFF' ? text.slice(1) : text);
++  if (options.header !== true) return rows;
++  const keys = rows.shift() || [];
++  return rows.map((r) => {
++    if (r.length !== keys.length) {
++      throw new RangeError(`Expected ${keys.length} columns, got ${r.length}`);
++    }
++    return Object.fromEntries(keys.map((k, i) => [k, r[i]]));
++  });
+ }
+ 
+ module.exports = { parseCsv };
+diff --git a/test/csv.test.js b/test/csv.test.js
+new file mode 100644
+index 0000000..3f860d7
+--- /dev/null
++++ b/test/csv.test.js
+@@ -0,0 +1,162 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const { parseCsv: p } = require('../src/csv');
++
++const H = { header: true };
++
++test('C1 comma splits cells, \\n splits rows', () => {
++  assert.deepEqual(p('a,b,c\nd,e,f'), [['a', 'b', 'c'], ['d', 'e', 'f']]);
++});
++
++test('C2 \\r\\n is a row separator, mixable with \\n', () => {
++  assert.deepEqual(p('a,b\r\nc,d\ne,f'), [['a', 'b'], ['c', 'd'], ['e', 'f']]);
++});
++
++test('C3 comma inside quoted cell is kept', () => {
++  assert.deepEqual(p('"a,b",c'), [['a,b', 'c']]);
++});
++
++test('C4 newlines inside quoted cell stay in value', () => {
++  assert.deepEqual(p('"a\nb",c\r\n"x\r\ny",z'), [['a\nb', 'c'], ['x\r\ny', 'z']]);
++});
++
++test('C5 doubled quote becomes one quote; "" cell is empty', () => {
++  assert.deepEqual(p('"a""b","""",c'), [['a"b', '"', 'c']]);
++  assert.deepEqual(p('""'), [['']]);
++  assert.deepEqual(p('x,""'), [['x', '']]);
++});
++
++test('C6 leading/trailing spaces and tabs preserved', () => {
++  assert.deepEqual(p(' a , b \n\tc'), [[' a ', ' b '], ['\tc']]);
++});
++
++test('C7 empty cells are empty strings', () => {
++  assert.deepEqual(p(',a,'), [['', 'a', '']]);
++  assert.deepEqual(p('a,\n,b'), [['a', ''], ['', 'b']]);
++  assert.deepEqual(p('a,,b'), [['a', '', 'b']]);
++  assert.deepEqual(p(','), [['', '']]);
++});
++
++test('C8 one trailing newline makes no empty row; other blank lines do', () => {
++  assert.deepEqual(p('a,b\n'), [['a', 'b']]);
++  assert.deepEqual(p('a,b\r\n'), [['a', 'b']]);
++  assert.deepEqual(p('a\n\n'), [['a'], ['']]);
++  assert.deepEqual(p('a\n\nb'), [['a'], [''], ['b']]);
++  assert.deepEqual(p('\n'), [['']]);
++  assert.deepEqual(p('"a\n"\n'), [['a\n']]);
++});
++
++test('C9 empty or BOM-only input gives []', () => {
++  assert.deepEqual(p(''), []);
++  assert.deepEqual(p('\uFEFF'), []);
++});
++
++test('C10 only leading BOM removed; BOM before quoted cell ok', () => {
++  assert.deepEqual(p('\uFEFFa,b'), [['a', 'b']]);
++  assert.deepEqual(p('a,\uFEFFb'), [['a', '\uFEFFb']]);
++  assert.deepEqual(p('\uFEFF"a"'), [['a']]);
++  assert.deepEqual(p('\uFEFF\uFEFFa'), [['\uFEFFa']]);
++});
++
++test('C11 unclosed quote throws SyntaxError', () => {
++  assert.throws(() => p('"abc'), SyntaxError);
++  assert.throws(() => p('a,"b\nc'), SyntaxError);
++  assert.throws(() => p('"a""'), SyntaxError);
++  assert.throws(() => p('"'), SyntaxError);
++});
++
++test('C12 bad char after closing quote throws SyntaxError', () => {
++  assert.throws(() => p('"a"b'), SyntaxError);
++  assert.throws(() => p('"a" ,b'), SyntaxError);
++  assert.throws(() => p('"a"\rb'), SyntaxError);
++  assert.throws(() => p('"a"\r'), SyntaxError);
++  assert.deepEqual(p('"a","b"\r\n"c"\n"d"'), [['a', 'b'], ['c'], ['d']]);
++});
++
++test('C13 quote in unquoted cell is literal', () => {
++  assert.deepEqual(p('a"b,c""d,e"'), [['a"b', 'c""d', 'e"']]);
++});
++
++test('C14 header:true gives objects keyed by first row', () => {
++  assert.deepEqual(p('x,y\n1,2\r\n3,4\n', H), [{ x: '1', y: '2' }, { x: '3', y: '4' }]);
++});
++
++test('C15 header mode column count mismatch throws RangeError', () => {
++  assert.throws(() => p('x,y\n1', H), RangeError);
++  assert.throws(() => p('x,y\n1,2,3', H), RangeError);
++  assert.throws(() => p('x,y\n1,2\n\n3,4', H), RangeError);
++});
++
++test('C16 header mode: header only or empty gives []', () => {
++  assert.deepEqual(p('x,y', H), []);
++  assert.deepEqual(p('x,y\n', H), []);
++  assert.deepEqual(p('', H), []);
++});
++
++test('C17 no options, {} or header:false gives rows', () => {
++  const e = [['x'], ['1']];
++  assert.deepEqual(p('x\n1'), e);
++  assert.deepEqual(p('x\n1', {}), e);
++  assert.deepEqual(p('x\n1', { header: false }), e);
++  assert.deepEqual(p('a\nb,c'), [['a'], ['b', 'c']]);
++});
++
++test('C18 non-string text throws TypeError', () => {
++  for (const v of [undefined, null, 1, ['a'], Buffer.from('a')]) {
++    assert.throws(() => p(v), TypeError);
++  }
++});
++
++test('C19 duplicate header keys: later wins; __proto__ is own property', () => {
++  assert.deepEqual(p('a,a\n1,2', H), [{ a: '2' }]);
++  const [o] = p('__proto__,b\nx,y', H);
++  assert.equal(Object.getPrototypeOf(o), Object.prototype);
++  assert.ok(Object.hasOwn(o, '__proto__'));
++  assert.equal(Object.getOwnPropertyDescriptor(o, '__proto__').value, 'x');
++  assert.equal(o.b, 'y');
++});
++
++test('C20 header mode handles BOM, \\r\\n, quoted keys/values', () => {
++  const r = p('\uFEFF"k,1","k""2"\r\n"v\n1",v2\r\n', H);
++  assert.deepEqual(r, [{ 'k,1': 'v\n1', 'k"2': 'v2' }]);
++});
++
++test('C21 large inputs parse within 2 seconds', () => {
++  let t = Date.now();
++  const rows = 200000;
++  const big = Array.from({ length: rows }, (_, i) => `${i},"a,b",c`).join('\n');
++  const r = p(big);
++  assert.equal(r.length, rows);
++  assert.deepEqual(r[rows - 1], [String(rows - 1), 'a,b', 'c']);
++  assert.ok(Date.now() - t < 2000, 'many rows too slow');
++
++  t = Date.now();
++  const cell = 'x'.repeat(1 << 20);
++  const r2 = p(`"${cell}"`);
++  assert.equal(r2[0][0].length, cell.length);
++  const quoted = 'y""'.repeat(350000);
++  const r3 = p(`"${quoted}"`);
++  assert.equal(r3[0][0].length, 700000);
++  assert.ok(Date.now() - t < 2000, 'big quoted cell too slow');
++});
++
++test('C22 test suite uses node:test and package.json test script runs it', () => {
++  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
++  assert.match(pkg.scripts.test, /node --test/);
++  assert.equal(typeof p, 'function');
++  assert.deepEqual(p('a'), [['a']]);
++});
++
++test('C23 no external packages', () => {
++  const root = path.join(__dirname, '..');
++  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
++  assert.equal(pkg.dependencies, undefined);
++  assert.equal(pkg.devDependencies, undefined);
++  const src = fs.readFileSync(path.join(root, 'src', 'csv.js'), 'utf8');
++  assert.ok(!/require\(/.test(src));
++  assert.equal(typeof p, 'function');
++  assert.deepEqual(p('a,b'), [['a', 'b']]);
++});

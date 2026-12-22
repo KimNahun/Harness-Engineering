@@ -1,0 +1,21 @@
+✔ C1 길이·정수·합 보존 (0.928791ms)
+✔ C2 내림 후 소수 부분 큰 순 분배 (0.670459ms)
+✔ C3 소수 부분이 같으면 앞쪽 먼저 (0.091959ms)
+✔ C4 음수 total (0.077417ms)
+✔ C5 비율 0 은 +0 (0.066667ms)
+✔ C6 RangeError: 빈 ratios (0.171166ms)
+✔ C6 RangeError: 음수 비율 (0.052375ms)
+✔ C6 RangeError: 비율 합 0 (0.058375ms)
+✔ C6 RangeError: 정수가 아닌 total (0.089708ms)
+✔ C6 RangeError: 유한한 숫자가 아닌 비율 (0.111209ms)
+✔ C7 입력 불변, 새 배열 반환, 얼린 배열 허용 (0.081167ms)
+✔ C8 MAX_SAFE_INTEGER 정확성 (0.435459ms)
+✔ C9 정수가 아닌 비율 (0.091083ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.180625

@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 256484,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.1954603100000003,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 30012,
+    "cache_read_input_tokens": 436373,
+    "output_tokens": 5019,
+    "output_tokens_details": {
+      "thinking_tokens": 167
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 30012,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 877,
+        "cache_read_input_tokens": 41518,
+        "cache_creation_input_tokens": 401,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 401
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 52,
+      "outputTokens": 24627,
+      "cacheReadInputTokens": 599932,
+      "cacheCreationInputTokens": 71332,
+      "webSearchRequests": 0,
+      "costUSD": 1.0594304,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3756,
+      "cacheCreationEphemeral5mInputTokens": 41320,
+      "cacheCreationEphemeral1hInputTokens": 30012,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 2225,
+      "cacheReadInputTokens": 17431,
+      "cacheCreationInputTokens": 4688,
+      "webSearchRequests": 0,
+      "costUSD": 0.0018734099999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 324,
+      "cacheCreationEphemeral5mInputTokens": 4688,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 6080,
+      "cacheReadInputTokens": 84845,
+      "cacheCreationInputTokens": 25936,
+      "webSearchRequests": 0,
+      "costUSD": 0.1341565,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 139,
+      "cacheCreationEphemeral5mInputTokens": 25936,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`mergeRanges` 구현을 끝내고 커밋했습니다(`7caaa08`). full 크기로 진행했고 1회차 평가에서 합격했습니다.\n\n- **점수:** 9.0 / 10 (합격선 7.5). 요구 충족 9, 경계 처리 9, 단순성 9.\n- **기준:** 15개 모두 통과했습니다. 테스트는 23개 전부 통과합니다.\n- **TDD:** 실패하는 테스트를 먼저 쓰고 RED를 기록했습니다. 그 뒤로 테스트 파일은 바뀌지 않았습니다.\n- **바꾼 파일:**\n  - `src/ranges.js`: 구현, 48줄, `require` 없음.\n  - `test/ranges.test.js`: 새로 만든 테스트 파일.\n\n**정한 가정** (TASK.md에 없는 부분이라 계획 단계의 추천안대로 정했습니다. 다르게 원하시면 알려 주세요):\n1. 자정을 넘는 구간을 나눈 뒤 `00:00` 쪽 조각과 `24:00` 쪽 조각은 합치지 않습니다. 예: `[\"00:00-02:00\",\"22:00-24:00\"]`.\n2. 결과의 끝 시각에 `\"24:00\"`이 나올 수 있습니다.\n3. `\"22:00-00:00\"`은 `[\"22:00-24:00\"]`이 됩니다. 나누면 생기는 길이 0 조각은 버립니다.\n4. 입력이 배열이 아니거나 원소가 문자열이 아니면 RangeError가 아니라 `TypeError`를 던집니다. TASK.md의 \"형식이 다름\"을 넓게 읽으면 RangeError로 볼 수도 있어서, 고르신다면 가장 먼저 볼 부분입니다.\n5. 앞뒤 공백은 잘라 주지 않고 `RangeError`로 처리합니다.\n\n**남긴 것:**\n- 희소 배열(`[,]`)도 `TypeError`가 나지만 오류 메시지가 엉뚱합니다. 명세 밖이라 고치지 않았습니다.\n- 평가에서 나온 규칙 후보가 없어서 `harness.json` `rules`에 더한 것은 없습니다.\n- 작업 기록(`spec`, `eval-1.md` 등)은 `.harness/`에 있습니다. 이 폴더는 git에서 무시되므로 커밋에는 들어가지 않았습니다.",
+  "ttft_ms": 2168,
+  "type": "result",
+  "duration_ms": 267425,
+  "ttft_stream_ms": 965,
+  "time_to_request_ms": 167,
+  "first_content_frame_ms": 965,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

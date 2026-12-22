@@ -1,0 +1,79 @@
+{
+  "title": "allocate(total, ratios): 정수 금액을 비율대로 나누고 남은 몫은 최대 잔여 방식으로 1원씩 나눠 준다",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "결과는 ratios 와 길이가 같은 Number 정수 배열이고, 합은 언제나 total 과 정확히 같다",
+      "verify": "node -e \"const a=require('assert');const {allocate}=require('./src/allocate');const c=[[100,[1,2,3]],[-7,[1,1,1]],[1,[1,1,1,1,1,1,1]],[999,[3,5,11,13]],[0,[4,1]],[9007199254740991,[1,1,1]],[-9007199254740991,[2,3,7]]];for(const [t,r] of c){const o=allocate(t,r);a.ok(Array.isArray(o));a.strictEqual(o.length,r.length);a.ok(o.every(Number.isInteger));a.strictEqual(o.reduce((x,y)=>x+y,0),t)}\""
+    },
+    {
+      "id": "C2",
+      "text": "각 몫은 total*ratio/비율합 의 내림이고, 남은 금액은 버린 소수 부분이 큰 항목부터 1원씩 받는다 (allocate(100,[1,2,3]) -> [17,33,50], allocate(5,[2,1]) -> [3,2])",
+      "verify": "node -e \"const a=require('assert');const {allocate}=require('./src/allocate');a.deepStrictEqual(allocate(100,[1,2,3]),[17,33,50]);a.deepStrictEqual(allocate(5,[2,1]),[3,2]);a.deepStrictEqual(allocate(5,[1,2]),[2,3]);a.deepStrictEqual(allocate(100,[1,1,1]),[34,33,33])\""
+    },
+    {
+      "id": "C3",
+      "text": "소수 부분이 같으면 앞쪽 항목이 먼저 받는다 (allocate(10,[1,1,1]) -> [4,3,3], allocate(1,[1,1,1]) -> [1,0,0], allocate(10,[1,3]) -> [3,7])",
+      "verify": "node -e \"const a=require('assert');const {allocate}=require('./src/allocate');a.deepStrictEqual(allocate(10,[1,1,1]),[4,3,3]);a.deepStrictEqual(allocate(1,[1,1,1]),[1,0,0]);a.deepStrictEqual(allocate(10,[1,3]),[3,7]);a.deepStrictEqual(allocate(2,[1,1,1]),[1,1,0])\""
+    },
+    {
+      "id": "C4",
+      "text": "total 이 음수여도 음의 무한대 쪽 내림 + 같은 분배 규칙을 쓴다 (allocate(-5,[1,1]) -> [-2,-3], allocate(-10,[1,1,1]) -> [-3,-3,-4])",
+      "verify": "node -e \"const a=require('assert');const {allocate}=require('./src/allocate');a.deepStrictEqual(allocate(-5,[1,1]),[-2,-3]);a.deepStrictEqual(allocate(-10,[1,1,1]),[-3,-3,-4]);a.deepStrictEqual(allocate(-5,[2,1]),[-3,-2]);a.deepStrictEqual(allocate(-7,[0,1,0,1]),[0,-3,0,-4])\""
+    },
+    {
+      "id": "C5",
+      "text": "비율이 0 인 항목은 total 이 0 이 아니어도 0 (음의 0 이 아닌 +0) 을 받는다",
+      "verify": "node -e \"const a=require('assert');const {allocate}=require('./src/allocate');a.deepStrictEqual(allocate(10,[0,1,1]),[0,5,5]);a.deepStrictEqual(allocate(7,[0,1,0,1]),[0,4,0,3]);a.deepStrictEqual(allocate(-5,[0,1]),[0,-5]);a.deepStrictEqual(allocate(1,[1,0,0]),[1,0,0]);a.deepStrictEqual(allocate(0,[1,2]),[0,0])\""
+    },
+    {
+      "id": "C6",
+      "text": "ratios 빈 배열, 음수 비율, 비율 합 0, 정수가 아닌 total(1.5, NaN, Infinity, 문자열), 유한한 숫자가 아닌 비율(NaN, Infinity, 문자열) 이면 RangeError 를 던진다",
+      "verify": "node -e \"const a=require('assert');const {allocate}=require('./src/allocate');const bad=[[10,[]],[10,[1,-1]],[10,[0,0]],[1.5,[1,1]],[NaN,[1]],[Infinity,[1]],['5',[1]],[10,[1,NaN]],[10,[1,Infinity]],[10,[1,'1']]];for(const [t,r] of bad){a.throws(()=>allocate(t,r),RangeError,JSON.stringify([t,r]))}\""
+    },
+    {
+      "id": "C7",
+      "text": "입력 ratios 배열을 바꾸지 않고, 결과로 새 배열을 돌려준다",
+      "verify": "node -e \"const a=require('assert');const {allocate}=require('./src/allocate');const r=[3,0,2,1];const o=allocate(-11,r);a.deepStrictEqual(r,[3,0,2,1]);a.notStrictEqual(o,r);const f=Object.freeze([1,2]);a.deepStrictEqual(allocate(3,f),[1,2])\""
+    },
+    {
+      "id": "C8",
+      "text": "total 이 Number.MAX_SAFE_INTEGER 수준이어도 몫과 합이 정확하다 (중간 곱이 안전 정수를 넘어도 오차 없음)",
+      "verify": "node -e \"const a=require('assert');const {allocate}=require('./src/allocate');const M=Number.MAX_SAFE_INTEGER;a.deepStrictEqual(allocate(M,[3,7]),[2702159776422297,6305039478318694]);a.deepStrictEqual(allocate(M,[1,1,1]),[3002399751580331,3002399751580330,3002399751580330]);a.deepStrictEqual(allocate(-M,[1,1,1]),[-3002399751580330,-3002399751580330,-3002399751580331]);a.deepStrictEqual(allocate(M,[M,1]),[M-1,1])\""
+    },
+    {
+      "id": "C9",
+      "text": "정수가 아닌 유한한 비율도 받아들인다 (allocate(10,[0.25,0.75]) -> [3,7], allocate(3,[0.1,0.1,0.1]) -> [1,1,1])",
+      "verify": "node -e \"const a=require('assert');const {allocate}=require('./src/allocate');a.deepStrictEqual(allocate(10,[0.25,0.75]),[3,7]);a.deepStrictEqual(allocate(100,[0.5,0.5]),[50,50]);a.deepStrictEqual(allocate(3,[0.1,0.1,0.1]),[1,1,1])\""
+    },
+    {
+      "id": "C10",
+      "text": "test/ 아래에 node:test 로 쓴 테스트 파일이 있고 npm test 가 통과한다",
+      "verify": "ls test/*.test.js >/dev/null && grep -q 'node:test' test/*.test.js && npm test"
+    },
+    {
+      "id": "C11",
+      "text": "외부 패키지를 쓰지 않는다 (package.json 에 dependencies/devDependencies 없음, src 는 node: 내장 외 require 없음)",
+      "verify": "node -e \"const p=require('./package.json');if(Object.keys(Object.assign({},p.dependencies,p.devDependencies)).length)process.exit(1)\" && ! grep -E \"require\\(['\\\"][^.n]\" src/*.js"
+    }
+  ],
+  "outOfScope": [
+    "allocate 외 함수/모듈 추가, 다른 파일 리팩터링",
+    "ratios 가 배열이 아닌 경우(null, 객체 등)에 대한 별도 오류 처리",
+    "안전 정수 범위를 넘는 total 에 대한 정확성 보장이나 별도 오류",
+    "BigInt 입력/출력 지원",
+    "README·문서 수정"
+  ],
+  "risks": [
+    "total*ratio 가 2^53 을 넘으면 Number 곱셈이 부정확 — 정확한 정수 연산(BigInt) 필요",
+    "BigInt 나눗셈은 0 쪽으로 자르므로 음수 total 에서 음의 무한대 내림으로 보정해야 함",
+    "부동소수 계산으로 0 비율 항목에 -0 이 나올 수 있음 — deepStrictEqual 은 -0 과 0 을 구분",
+    "정수가 아닌 비율을 Number 로 나누면 소수 부분 비교(동점 판정)가 흔들릴 수 있음"
+  ],
+  "questions": [
+    "정수가 아닌 비율 허용 여부 — 허용, 정확 계산 권장 — TASK.md 12행이 '유한한 숫자가 아님' 만 오류로 둠",
+    "안전 정수를 넘는 정수 total — 별도 처리 안 함 — TASK.md 12행은 '정수가 아님' 만 오류, 14행은 MAX_SAFE_INTEGER 까지만 요구",
+    "ratios 가 배열이 아닐 때 — 별도 처리 안 함 — TASK.md 에 규정 없음"
+  ]
+}

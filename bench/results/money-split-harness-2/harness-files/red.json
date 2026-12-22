@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:18:52.035Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/allocate.test.js:92:1\n✖ C9 무작위 대조 (고정 시드 3000건) (0.169ms)\n  Error: not implemented\n      at allocate (<tmp>/tmp.gAD1PyBuUJ/money-split/src/allocate.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.gAD1PyBuUJ/money-split/test/allocate.test.js:111:17)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/allocate.test.js:117:1\n✖ C10 정수 아닌 비율 (0.10375ms)\n  Error: not implemented\n      at allocate (<tmp>/tmp.gAD1PyBuUJ/money-split/src/allocate.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.gAD1PyBuUJ/money-split/test/allocate.test.js:118:26)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/allocate.test.js": "3c658c6570448e9936fe4aaa87e4b45b1c47fdb1"
+  }
+}

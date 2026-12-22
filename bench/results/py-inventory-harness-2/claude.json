@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 232649,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.07897847,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 27034,
+    "cache_read_input_tokens": 403216,
+    "output_tokens": 5426,
+    "output_tokens_details": {
+      "thinking_tokens": 85
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 27034,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1018,
+        "cache_read_input_tokens": 37762,
+        "cache_creation_input_tokens": 1179,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1179
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 46,
+      "outputTokens": 21401,
+      "cacheReadInputTokens": 513770,
+      "cacheCreationInputTokens": 63787,
+      "webSearchRequests": 0,
+      "costUSD": 0.9309950000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3584,
+      "cacheCreationEphemeral5mInputTokens": 36753,
+      "cacheCreationEphemeral1hInputTokens": 27034,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 1540,
+      "cacheReadInputTokens": 19097,
+      "cacheCreationInputTokens": 6356,
+      "webSearchRequests": 0,
+      "costUSD": 0.00175607,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 62,
+      "cacheCreationEphemeral5mInputTokens": 6356,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 6802,
+      "cacheReadInputTokens": 102564,
+      "cacheCreationInputTokens": 27166,
+      "webSearchRequests": 0,
+      "costUSD": 0.14622739999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 209,
+      "cacheCreationEphemeral5mInputTokens": 27166,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "TASK.md의 재고 예약 기능을 구현했고, 평가 1회차에서 합격해 커밋까지 끝냈습니다 (`5ed8a5e`).\n\n- **크기**: full (실패 테스트 먼저 → 구현 → 평가)\n- **회차**: 1회\n- **최종 점수**: 9.45 / 10 (합격선 7.5)\n  - 요구 충족 10점, 경계 처리 9점, 단순성 8점\n- **기준 통과**: 20개 중 20개. 테스트 19개도 모두 통과합니다. 평가 쪽에서 구현의 핵심 조건을 하나씩 일부러 틀리게 바꾼 버전 10개를 만들어 돌려 봤는데, 테스트가 10개 모두 실패로 잡아냈습니다.\n- **바꾼 파일**\n  - `app/inventory.py`: 구현\n  - `tests/test_inventory.py`: 새로 추가\n\n**정한 가정** (TASK.md에 없어서 제가 정한 것입니다. 다르게 원하시면 알려 주세요)\n1. sku 값 자체는 검사하지 않습니다.\n2. `add_stock`의 qty도 양의 정수인지 검사합니다.\n3. qty가 bool이 아닌 정수가 아니면 전부 `ValueError`입니다. `1.0`, `'1'`, `None`도 포함합니다.\n4. 예약에 실패하면(`InsufficientStock`이든 `ValueError`든) 그 request_id는 기록하지 않습니다. 그래서 같은 id로 다시 예약할 수 있고, 그 id에 `release`/`commit`을 부르면 `KeyError`입니다.\n5. 같은 id·sku·qty로 다시 예약하면 재고를 다시 확인하지 않고 `True`를 돌려줍니다.\n6. 이미 해제되거나 확정된 id로 다시 예약하면, sku·qty가 같아도 `ValueError`입니다.\n7. 처음 보는 sku를 예약하면 `KeyError`가 아니라 `InsufficientStock`입니다.\n8. `release`/`commit`을 다시 불러 아무 일도 하지 않을 때의 반환값은 정하지 않았습니다. 지금은 `None`입니다.\n\n**남긴 것**\n- 평가가 낸 규칙 후보는 없어서 `harness.json`은 그대로입니다.\n- 평가가 고칠 것은 아니라고 하면서 두 가지를 짚었습니다.\n  - 예약 기록을 `rec[0]`처럼 숫자 인덱스로 읽어서 코드가 조금 읽기 어렵습니다.\n  - `app/`과 `tests/`에 생긴 `__pycache__/` 폴더가 git에 올라가지 않은 채 남아 있습니다. `.gitignore`에 넣을지 정해 주시면 됩니다.",
+  "ttft_ms": 1063,
+  "type": "result",
+  "duration_ms": 239327,
+  "ttft_stream_ms": 790,
+  "time_to_request_ms": 139,
+  "first_content_frame_ms": 790,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1,0 +1,75 @@
+{
+  "at": "2026-12-22T05:07:50.647Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "from 보다 뒤(같은 분 제외)의 가장 이른 분을 초·밀리초 0 인 Date 로 돌려주고 from 은 바꾸지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "숫자·범위 a-b·목록·간격 */n·a-b/n·목록 안 섞기를 해석한다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "월 이름 JAN~DEC·요일 이름 SUN~SAT 를 대소문자 없이 받고, 요일 0 과 7 은 일요일이다 (이름은 범위 끝점에도 쓸 수 있다)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "일과 요일이 둘 다 * 가 아니면 OR 로, 하나만 * 면 다른 쪽만 본다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "없는 날짜는 건너뛴다 (31일 없는 달, 윤년이 아닌 해의 2월 29일, 2100년 포함)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "영원히 안 오는 식은 1초 안에 RangeError 를 던진다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "칸 개수가 5 가 아님·범위 밖 값·시작>끝·간격 0 또는 숫자 아님·모르는 이름·숫자 아닌 값은 RangeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "from 이 올바른 Date 가 아니면 TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C9",
+      "text": "test/ 에 node:test 테스트가 있고 npm test 가 통과한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C7 칸 개수가 5 가 아니면 RangeError (0.099584ms)\n✔ C7 범위 밖 값 (0.198709ms)\n✔ C7 시작>끝, 잘못된 간격 (0.120708ms)\n✔ C7 모르는 이름·다른 칸의 이름 (0.112625ms)\n✔ C7 숫자 아닌 값·빈 원소·아주 큰 수 (0.114292ms)\n✔ C8 from 이 올바른 Date 가 아니면 TypeError (0.0955ms)\n✔ C8 expr 가 문자열이 아니면 TypeError (0.065ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 134.532709"
+    },
+    {
+      "id": "C10",
+      "text": "외부 패키지를 쓰지 않는다 (package.json 의존성 없음, src 는 node 내장 외 require 없음)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    }
+  ]
+}

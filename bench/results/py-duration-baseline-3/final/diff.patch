@@ -1,0 +1,154 @@
+diff --git a/app/__pycache__/__init__.cpython-314.pyc b/app/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..d15170d
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/app/__pycache__/duration.cpython-314.pyc b/app/__pycache__/duration.cpython-314.pyc
+new file mode 100644
+index 0000000..9b78a6a
+Binary files /dev/null and b/app/__pycache__/duration.cpython-314.pyc differ
+diff --git a/app/duration.py b/app/duration.py
+index e88340a..b31fa8e 100644
+--- a/app/duration.py
++++ b/app/duration.py
+@@ -1,6 +1,53 @@
++"""기간 문자열 파싱/포맷 (표준 라이브러리만 사용)."""
++
++import re
++from fractions import Fraction
++
++_NUM = r"([0-9]+(?:\.[0-9]+)?)"
++
++# 짧은 형식: h → m → s 순서, 각각 최대 한 번, 단위 사이 공백 허용
++_SHORT_RE = re.compile(
++    rf"(?:{_NUM}h)?\s*(?:{_NUM}m)?\s*(?:{_NUM}s)?",
++    re.IGNORECASE | re.ASCII,
++)
++# ISO 8601: PT 뒤에 H → M → S
++_ISO_RE = re.compile(
++    rf"PT(?:{_NUM}H)?(?:{_NUM}M)?(?:{_NUM}S)?",
++    re.IGNORECASE | re.ASCII,
++)
++
++_FACTORS = (3600, 60, 1)
++
++
+ def parse(text):
+-    raise NotImplementedError
++    """기간 문자열을 정수 초로 변환한다."""
++    if not isinstance(text, str):
++        raise ValueError(f"문자열이 아님: {text!r}")
++    s = text.strip()
++    if not s:
++        raise ValueError("빈 문자열")
++
++    m = _ISO_RE.fullmatch(s) or _SHORT_RE.fullmatch(s)
++    if m is None or all(g is None for g in m.groups()):
++        raise ValueError(f"잘못된 기간 형식: {text!r}")
++
++    total = sum(
++        (Fraction(g) * f for g, f in zip(m.groups(), _FACTORS) if g is not None),
++        Fraction(0),
++    )
++    if total.denominator != 1:
++        raise ValueError(f"정수 초가 아님: {text!r}")
++    return int(total)
+ 
+ 
+ def format(seconds):
+-    raise NotImplementedError
++    """정수 초를 가장 짧은 짧은 형식 문자열로 변환한다."""
++    if type(seconds) is bool or not isinstance(seconds, int):
++        raise ValueError(f"정수가 아님: {seconds!r}")
++    if seconds < 0:
++        raise ValueError(f"음수: {seconds!r}")
++    if seconds == 0:
++        return "0s"
++    h, rem = divmod(seconds, 3600)
++    m, s = divmod(rem, 60)
++    return "".join(f"{v}{u}" for v, u in ((h, "h"), (m, "m"), (s, "s")) if v)
+diff --git a/tests/__pycache__/__init__.cpython-314.pyc b/tests/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..2dfaba6
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/tests/__pycache__/test_duration.cpython-314.pyc b/tests/__pycache__/test_duration.cpython-314.pyc
+new file mode 100644
+index 0000000..948e055
+Binary files /dev/null and b/tests/__pycache__/test_duration.cpython-314.pyc differ
+diff --git a/tests/test_duration.py b/tests/test_duration.py
+new file mode 100644
+index 0000000..586a1a3
+--- /dev/null
++++ b/tests/test_duration.py
+@@ -0,0 +1,72 @@
++import unittest
++
++from app.duration import format, parse
++
++
++class ParseTests(unittest.TestCase):
++    def test_short_valid(self):
++        cases = {
++            "1h30m": 5400, "90s": 90, "2h": 7200, "1h5s": 3605,
++            "1h 30m": 5400, "1H30M": 5400, "1h 30m 15s": 5415,
++            "  45m  ": 2700, "0s": 0, "1.5h": 5400, "0.5m": 30,
++            "1h\t2m": 3720, "100h": 360000,
++        }
++        for text, expected in cases.items():
++            with self.subTest(text=text):
++                self.assertEqual(parse(text), expected)
++
++    def test_iso_valid(self):
++        cases = {
++            "PT1H30M": 5400, "pt45s": 45, "PT2H": 7200, "PT1H5S": 3605,
++            "Pt1.5H": 5400, " PT10M ": 600,
++        }
++        for text, expected in cases.items():
++            with self.subTest(text=text):
++                self.assertEqual(parse(text), expected)
++
++    def test_invalid(self):
++        cases = [
++            "", "   ", "h", "PTh", "1d", "1x", "1h2h", "30m1h", "1s1m",
++            "-1h", "-5s", "90", "PT", "pt", "0.5s", "1.01m5s", "PT0.5S",
++            "1.h", ".5h", "1 h", "P1H", "PT1H 30M", "1h30m!", "١h",
++            "PT1H2H", "PT30M1H", "1h,30m", "+1h",
++        ]
++        for text in cases:
++            with self.subTest(text=text):
++                with self.assertRaises(ValueError):
++                    parse(text)
++
++    def test_non_string(self):
++        for value in (None, 90, 1.5, b"1h", ["1h"], True):
++            with self.subTest(value=value):
++                with self.assertRaises(ValueError):
++                    parse(value)
++
++
++class FormatTests(unittest.TestCase):
++    def test_valid(self):
++        cases = {
++            5400: "1h30m", 45: "45s", 3605: "1h5s", 0: "0s", 60: "1m",
++            3600: "1h", 3661: "1h1m1s", 59: "59s", 7260: "2h1m",
++            360000: "100h",
++        }
++        for seconds, expected in cases.items():
++            with self.subTest(seconds=seconds):
++                self.assertEqual(format(seconds), expected)
++
++    def test_invalid(self):
++        for value in (-1, -3600, 1.0, 1.5, "60", None, True, False):
++            with self.subTest(value=value):
++                with self.assertRaises(ValueError):
++                    format(value)
++
++
++class RoundTripTests(unittest.TestCase):
++    def test_roundtrip(self):
++        values = list(range(0, 4000)) + [86399, 86400, 10**9, 10**20 + 7]
++        for n in values:
++            self.assertEqual(parse(format(n)), n)
++
++
++if __name__ == "__main__":
++    unittest.main()

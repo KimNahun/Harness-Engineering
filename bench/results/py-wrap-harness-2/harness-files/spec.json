@@ -1,0 +1,102 @@
+{
+  "title": "app/wrap.py 의 wrap(text, width) 를 화면 폭(동아시아 W/F=2) 기준 줄 바꿈으로 구현",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "글자 폭: east_asian_width 가 W 또는 F 면 2, 나머지(Na/H/A/N, 결합문자 포함)는 1 로 센다. wrap('가나다',6)==['가나다'], wrap('가나다',5)==['가나','다'], wrap('ＡＢＣ',4)==['ＡＢ','Ｃ'], wrap('ｱｲｳ',3)==['ｱｲｳ'], wrap('ééé',3)==['ééé'], wrap('e\\u0301x',2)==['e\\u0301','x']",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c1_char_width"
+    },
+    {
+      "id": "C2",
+      "text": "스페이스에서 줄을 나누고 각 줄의 폭은 width 이하다. wrap('안녕하세요 world',10)==['안녕하세요','world'], wrap('aa bb cc',5)==['aa bb','cc'], wrap('aaa bb',6)==['aaa bb'](딱 맞음), 그리고 고정 입력 목록 전부에서 모든 줄의 폭 <= width",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c2_split_on_space_within_width"
+    },
+    {
+      "id": "C3",
+      "text": "탭도 구분자다: wrap('aa\\tbb',10)==['aa bb'], wrap('aa\\tbb',3)==['aa','bb']. 스페이스·탭 외 공백 문자(U+3000, U+00A0)는 단어의 일부로 취급: wrap('가\\u3000나',10)==['가\\u3000나'], wrap('a\\u00a0b',10)==['a\\u00a0b']",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c3_tab_is_separator"
+    },
+    {
+      "id": "C4",
+      "text": "줄 안의 연속 공백(스페이스·탭 섞임 포함)은 스페이스 하나로 줄인다: wrap('a   \\t  b',10)==['a b']",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c4_collapse_spaces"
+    },
+    {
+      "id": "C5",
+      "text": "줄 앞뒤 공백은 지운다: wrap('  a b  ',10)==['a b'], wrap('\\t a \\t',10)==['a'], wrap('aa   bb',3)==['aa','bb'], 어떤 결과 줄도 공백으로 시작·끝나지 않는다",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c5_strip_line_edges"
+    },
+    {
+      "id": "C6",
+      "text": "width 보다 긴 단어는 글자 단위로 잘라 여러 줄로 나눈다: wrap('abcdefg',3)==['abc','def','g'], wrap('가나다라',4)==['가나','다라'], wrap('ab abcdefg',4)==['ab','abcd','efg'](긴 단어는 새 줄에서 시작)",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c6_break_long_word"
+    },
+    {
+      "id": "C7",
+      "text": "긴 단어를 자를 때 폭 2 글자가 줄 끝에 1 칸만 남으면 다음 줄로 넘긴다: wrap('a가나',4)==['a가','나'], wrap('가나다',3)==['가','나','다'], wrap('가a나',2)==['가','a','나']",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c7_wide_char_moves_to_next_line"
+    },
+    {
+      "id": "C8",
+      "text": "긴 단어를 자른 나머지 뒤에 다음 단어가 들어갈 자리가 있으면 같은 줄에 잇는다: wrap('abcdefg hi',5)==['abcde','fg hi'], wrap('abcdefg xy',5)==['abcde','fg xy'](딱 맞음), wrap('abcdefg hijk',5)==['abcde','fg','hijk'](자리 없음)",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c8_continue_after_long_word_tail"
+    },
+    {
+      "id": "C9",
+      "text": "\\n 은 강제 줄바꿈이고 문단마다 따로 나눈다: wrap('ab\\ncd',10)==['ab','cd'], wrap('aa bb\\ncc',10)==['aa bb','cc'], wrap('aa bb cc\\ndd',5)==['aa bb','cc','dd']",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c9_newline_forces_break"
+    },
+    {
+      "id": "C10",
+      "text": "빈 문단(\\n 사이가 비었거나 공백뿐)은 빈 문자열 줄 하나: wrap('a\\n\\nb',10)==['a','','b'], wrap('a\\n \\t \\nb',10)==['a','','b'], wrap('a\\n\\n\\nb',10)==['a','','','b'], wrap('a\\n',10)==['a',''], wrap('\\n',10)==['',''], wrap('   ',10)==['']",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c10_empty_paragraph"
+    },
+    {
+      "id": "C11",
+      "text": "text 가 빈 문자열이면 []: wrap('',10)==[], wrap('',2)==[]",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c11_empty_text"
+    },
+    {
+      "id": "C12",
+      "text": "width 가 2 보다 작으면 ValueError: width 1, 0, -1, -100 각각 ValueError, wrap('',0) 도 ValueError(검사가 빈 text 처리보다 먼저). width 2 는 정상(wrap('ab cd',2)==['ab','cd'])",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c12_width_too_small"
+    },
+    {
+      "id": "C13",
+      "text": "width 가 정수가 아니면(bool 포함) ValueError: 2.0, 3.5, '5', None, True, False 각각 ValueError",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c13_width_not_int"
+    },
+    {
+      "id": "C14",
+      "text": "큰 width 에서도 정상: wrap('a b c',10**9)==['a b c'], wrap('가 '*1000, 10**6)==[' '.join(['가']*1000)]",
+      "verify": "python3 -m unittest tests.test_wrap.TestWrap.test_c14_large_width"
+    },
+    {
+      "id": "C15",
+      "text": "app/wrap.py 는 표준 라이브러리만 import 하고, 빌드와 전체 테스트가 통과한다",
+      "verify": "python3 -c \"import ast,sys;t=ast.parse(open('app/wrap.py',encoding='utf-8').read());m={(n.module or '').split('.')[0] for n in ast.walk(t) if isinstance(n,ast.ImportFrom)}|{a.name.split('.')[0] for n in ast.walk(t) if isinstance(n,ast.Import) for a in n.names};sys.exit(1 if m-set(sys.stdlib_module_names)-{''} else 0)\" && python3 -m compileall -q app && python3 -m unittest discover -s tests -t ."
+    }
+  ],
+  "outOfScope": [
+    "text 가 str 이 아닐 때의 검사·예외",
+    "\\r, \\r\\n 등 \\n 외 줄바꿈 문자 처리",
+    "결합문자·ZWJ·이모지 시퀀스의 실제 표시 폭 계산",
+    "하이픈 삽입, 단어 중간 하이픈 분리",
+    "textwrap 모듈 호환 옵션",
+    "CLI, 다른 모듈 수정"
+  ],
+  "risks": [
+    "C1·C6·C10 의 일부 기대값은 열린 질문의 추천안에 기대므로 추천안이 바뀌면 테스트도 바뀐다",
+    "unittest 테스트 메서드 이름이 spec 과 다르면 verify 가 AttributeError 로 실패한다"
+  ],
+  "questions": [
+    "Q1 결합문자 폭 — 규칙 그대로 1",
+    "Q2 스페이스·탭 외 공백 — 구분자 아님, 일반 글자",
+    "Q3 공백 처리 순서 — 문단을 [ \\t]+ 로 쪼개 빈 조각 버림(앞뒤 제거·축약 동시)",
+    "Q4 긴 단어 시작 위치 — 현재 줄이 비어 있지 않으면 새 줄에서 시작",
+    "Q5 연속 \\n·끝 \\n — split('\\n') 그대로, 빈 문단마다 '' 하나",
+    "Q6 공백뿐인 text — [''] (빈 문단 하나)",
+    "Q7 width 검사 순서 — text 검사보다 먼저"
+  ]
+}

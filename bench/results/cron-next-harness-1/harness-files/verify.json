@@ -1,0 +1,89 @@
+{
+  "at": "2026-12-22T05:07:01.615Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "from 보다 뒤(같은 분 제외)의 가장 이른 일치 분을 초·밀리초 0 인 Date 로 돌려주고, from 은 바꾸지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "시·일·월·연 넘김과 1970 이전(음수 타임스탬프) from 도 UTC 로 맞게 계산한다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "범위 a-b, 목록, 간격 */n 과 a-b/n(범위 시작부터 n 마다), 목록 안의 범위·간격 혼합을 모든 칸에서 지원한다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "월 이름 JAN~DEC 와 요일 이름 SUN~SAT 를 대소문자 무관하게 숫자 자리(목록·범위 포함)에 쓸 수 있다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "요일 0 과 7 은 모두 일요일이다 (범위 5-7 은 금·토·일)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "일과 요일이 둘 다 * 가 아니면 OR, 하나라도 * 면 다른 쪽만 본다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "없는 날짜는 건너뛰고(윤년 규칙 포함), 영원히 안 오는 식은 2초 안에 RangeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "칸 개수가 5 가 아님, 범위 밖 값, 시작 > 끝, 간격 0·숫자 아님, 모르는 이름(다른 칸의 이름 포함), 숫자가 아닌 토큰은 RangeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C9",
+      "text": "from 이 올바른 Date 가 아니면(undefined, null, 문자열, 숫자, 객체, Invalid Date) TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C10",
+      "text": "칸 사이 공백이 여러 개이거나 앞뒤 공백이 있어도 다섯 칸으로 읽는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C11",
+      "text": "test/ 에 node:test 로 쓴 테스트가 있고 npm test 가 통과한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C6 일·요일은 둘 다 제한이면 OR, 하나가 * 면 다른 쪽만 (0.10925ms)\n✔ C7 없는 날짜 건너뛰기와 윤년 (0.585625ms)\n✔ C7 영원히 안 오는 식은 2초 안에 RangeError (41.992292ms)\n✔ C8 잘못된 식은 RangeError (0.589875ms)\n✔ C8 범위 양끝값은 허용 (0.132167ms)\n✔ C9 올바르지 않은 from 은 TypeError (0.180541ms)\n✔ C10 여러 공백과 앞뒤 공백 허용 (0.0575ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 147.447625"
+    },
+    {
+      "id": "C12",
+      "text": "외부 패키지를 쓰지 않는다 (package.json 의존성 없음, src·test 는 상대 경로와 Node 내장 모듈만 require)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    }
+  ]
+}

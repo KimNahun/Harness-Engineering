@@ -1,0 +1,15 @@
+{
+  "task": "py-duration",
+  "arm": "harness",
+  "rep": 2,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 258,
+  "hidden_pass": 9,
+  "hidden_total": 9,
+  "own_tests_green": true,
+  "own_test_count": 23,
+  "cost_usd": 1.1585474599999999,
+  "turns": 16,
+  "is_error": false
+}

@@ -1,0 +1,186 @@
+diff --git a/src/ranges.js b/src/ranges.js
+index 4a3eede..193f790 100644
+--- a/src/ranges.js
++++ b/src/ranges.js
+@@ -1,7 +1,48 @@
+ 'use strict';
+ 
++const PATTERN = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/;
++
++function pad(n) {
++  return String(n).padStart(2, '0');
++}
++
++function format(min) {
++  return `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
++}
++
++function parse(str) {
++  if (typeof str !== 'string') throw new TypeError('range must be a string');
++  const m = PATTERN.exec(str);
++  if (!m) throw new RangeError(`invalid range format: ${JSON.stringify(str)}`);
++  const [h1, m1, h2, m2] = m.slice(1).map(Number);
++  const start = h1 * 60 + m1;
++  const end = h2 * 60 + m2;
++  if (m1 > 59 || m2 > 59 || start >= 1440 || end > 1440) {
++    throw new RangeError(`value out of range: ${str}`);
++  }
++  if (start === end) throw new RangeError(`start equals end: ${str}`);
++  return [start, end];
++}
++
+ function mergeRanges(ranges) {
+-  throw new Error('not implemented');
++  if (!Array.isArray(ranges)) throw new TypeError('ranges must be an array');
++  const parts = [];
++  for (const [start, end] of ranges.map(parse)) {
++    if (end < start) {
++      parts.push([start, 1440]);
++      if (end > 0) parts.push([0, end]);
++    } else {
++      parts.push([start, end]);
++    }
++  }
++  parts.sort((a, b) => a[0] - b[0]);
++  const merged = [];
++  for (const [start, end] of parts) {
++    const last = merged[merged.length - 1];
++    if (last && start <= last[1]) last[1] = Math.max(last[1], end);
++    else merged.push([start, end]);
++  }
++  return merged.map(([s, e]) => `${format(s)}-${format(e)}`);
+ }
+ 
+ module.exports = { mergeRanges };
+diff --git a/test/ranges.test.js b/test/ranges.test.js
+new file mode 100644
+index 0000000..2ddc214
+--- /dev/null
++++ b/test/ranges.test.js
+@@ -0,0 +1,126 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { mergeRanges } = require('../src/ranges.js');
++
++test('C1: 빈 배열이면 빈 배열', () => {
++  assert.deepStrictEqual(mergeRanges([]), []);
++});
++
++test('C2: 겹침 합침', () => {
++  assert.deepStrictEqual(mergeRanges(['09:00-12:00', '11:00-13:00']), ['09:00-13:00']);
++});
++
++test('C2: 포함 합침', () => {
++  assert.deepStrictEqual(mergeRanges(['09:00-17:00', '10:00-11:00']), ['09:00-17:00']);
++});
++
++test('C2: 중복은 하나로', () => {
++  assert.deepStrictEqual(mergeRanges(['09:00-10:00', '09:00-10:00']), ['09:00-10:00']);
++});
++
++test('C3: 맞닿으면 합침', () => {
++  assert.deepStrictEqual(mergeRanges(['09:00-10:00', '10:00-11:00']), ['09:00-11:00']);
++});
++
++test('C3: 1분 간격은 그대로', () => {
++  assert.deepStrictEqual(mergeRanges(['09:00-10:00', '10:01-11:00']), ['09:00-10:00', '10:01-11:00']);
++});
++
++test('C4: 시작 순 정렬', () => {
++  assert.deepStrictEqual(mergeRanges(['13:00-14:00', '09:00-10:00']), ['09:00-10:00', '13:00-14:00']);
++});
++
++test('C5: 자정 분할', () => {
++  assert.deepStrictEqual(mergeRanges(['22:00-02:00']), ['00:00-02:00', '22:00-24:00']);
++});
++
++test('C5: 분할 조각을 다른 구간과 합침 (00:00 쪽)', () => {
++  assert.deepStrictEqual(mergeRanges(['22:00-02:00', '01:00-03:00']), ['00:00-03:00', '22:00-24:00']);
++});
++
++test('C5: 분할 조각을 다른 구간과 합침 (24:00 쪽)', () => {
++  assert.deepStrictEqual(mergeRanges(['23:00-01:00', '21:00-23:00']), ['00:00-01:00', '21:00-24:00']);
++});
++
++test('C6: 끝 00:00 은 길이 0 조각을 버림', () => {
++  assert.deepStrictEqual(mergeRanges(['22:00-00:00']), ['22:00-24:00']);
++});
++
++test('C7: 끝 24:00 허용', () => {
++  assert.deepStrictEqual(mergeRanges(['20:00-24:00']), ['20:00-24:00']);
++});
++
++test('C7: 전일 구간이 포함 구간을 흡수', () => {
++  assert.deepStrictEqual(mergeRanges(['00:00-24:00', '10:00-11:00']), ['00:00-24:00']);
++});
++
++test('C8: 시작 24:00 은 RangeError', () => {
++  for (const s of ['24:00-01:00', '24:00-24:00']) {
++    assert.throws(() => mergeRanges([s]), RangeError, s);
++  }
++});
++
++test('C9: 형식 오류는 RangeError', () => {
++  const bad = ['9:00-10:00', '09:00~10:00', '09:0-10:00', '0900-1000', '', ' 09:00-10:00',
++    '09:00-10:00 ', '09:00-10:00-11:00', '-1:00-02:00'];
++  for (const s of bad) {
++    assert.throws(() => mergeRanges([s]), RangeError, JSON.stringify(s));
++  }
++});
++
++test('C10: 값 범위 오류는 RangeError', () => {
++  const bad = ['25:00-26:00', '09:00-25:00', '99:00-10:00', '09:60-10:00', '09:00-10:60',
++    '09:00-24:01', '23:00-24:30'];
++  for (const s of bad) {
++    assert.throws(() => mergeRanges([s]), RangeError, s);
++  }
++});
++
++test('C11: 시작=끝은 RangeError', () => {
++  for (const s of ['10:00-10:00', '00:00-00:00']) {
++    assert.throws(() => mergeRanges([s]), RangeError, s);
++  }
++});
++
++test('C12: 올바른 원소 사이의 잘못된 원소는 RangeError', () => {
++  assert.throws(() => mergeRanges(['09:00-10:00', '9:00-10:00']), RangeError);
++  assert.throws(() => mergeRanges(['09:00-10:00', '11:00-12:00', '10:00-10:00']), RangeError);
++});
++
++test('C13: 입력을 바꾸지 않음', () => {
++  const input = ['13:00-14:00', '22:00-02:00', '09:00-10:00'];
++  const copy = [...input];
++  const out = mergeRanges(input);
++  assert.deepStrictEqual(input, copy);
++  assert.notStrictEqual(out, input);
++  assert.deepStrictEqual(out, ['00:00-02:00', '09:00-10:00', '13:00-14:00', '22:00-24:00']);
++});
++
++test('C13: freeze 한 입력도 처리', () => {
++  const input = Object.freeze(['13:00-14:00', '09:00-10:00']);
++  const out = mergeRanges(input);
++  assert.deepStrictEqual(out, ['09:00-10:00', '13:00-14:00']);
++  assert.notStrictEqual(out, input);
++  const empty = Object.freeze([]);
++  assert.notStrictEqual(mergeRanges(empty), empty);
++});
++
++test('C14: 배열이 아닌 입력은 TypeError', () => {
++  for (const v of [undefined, null, '09:00-10:00', {}, { length: 1, 0: '09:00-10:00' }]) {
++    assert.throws(() => mergeRanges(v), TypeError);
++  }
++});
++
++test('C14: 문자열이 아닌 원소는 TypeError', () => {
++  for (const v of [900, null, undefined]) {
++    assert.throws(() => mergeRanges([v]), TypeError);
++    assert.throws(() => mergeRanges(['09:00-10:00', v]), TypeError);
++  }
++});
++
++test('C15: ranges.js 는 require 하지 않음', () => {
++  const fs = require('node:fs');
++  const src = fs.readFileSync(require.resolve('../src/ranges.js'), 'utf8');
++  assert.ok(!src.includes('require('));
++});

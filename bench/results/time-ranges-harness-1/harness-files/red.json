@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:43:57.849Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19)\n        at Test.run (node:internal/test_runner/test:1258:12),\n    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/ranges.test.js:67:1\n✖ [C8] 입력 배열을 바꾸지 않음 (0.046083ms)\n  Error: not implemented\n      at mergeRanges (<tmp>/tmp.idNjFM5QCL/time-ranges/src/ranges.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.idNjFM5QCL/time-ranges/test/ranges.test.js:70:3)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/ranges.test.js:73:1\n✖ [C8] 얼린 배열도 처리 (0.053292ms)\n  Error: not implemented\n      at mergeRanges (<tmp>/tmp.idNjFM5QCL/time-ranges/src/ranges.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.idNjFM5QCL/time-ranges/test/ranges.test.js:74:26)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/ranges.test.js": "1f7d12d7eef9fa03e07569c313ac03459a4f0772"
+  }
+}

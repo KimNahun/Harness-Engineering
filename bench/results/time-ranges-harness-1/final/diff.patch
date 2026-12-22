@@ -1,0 +1,137 @@
+diff --git a/src/ranges.js b/src/ranges.js
+index 4a3eede..8e97db8 100644
+--- a/src/ranges.js
++++ b/src/ranges.js
+@@ -1,7 +1,50 @@
+ 'use strict';
+ 
++const PATTERN = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/;
++const DAY = 24 * 60;
++
++function parse(s) {
++  const m = typeof s === 'string' ? PATTERN.exec(s) : null;
++  if (!m) throw new RangeError(`invalid range: ${JSON.stringify(s)}`);
++  const [h1, m1, h2, m2] = m.slice(1).map(Number);
++  if (h1 > 23 || m1 > 59 || h2 > 24 || m2 > 59 || (h2 === 24 && m2 !== 0)) {
++    throw new RangeError(`invalid range: ${JSON.stringify(s)}`);
++  }
++  const start = h1 * 60 + m1;
++  const end = h2 * 60 + m2;
++  if (start === end) throw new RangeError(`invalid range: ${JSON.stringify(s)}`);
++  return [start, end];
++}
++
++function format(min) {
++  const h = String(Math.floor(min / 60)).padStart(2, '0');
++  const m = String(min % 60).padStart(2, '0');
++  return `${h}:${m}`;
++}
++
+ function mergeRanges(ranges) {
+-  throw new Error('not implemented');
++  const pieces = [];
++  for (const s of ranges) {
++    const [start, end] = parse(s);
++    if (start < end) {
++      pieces.push([start, end]);
++    } else {
++      pieces.push([start, DAY]);
++      if (end > 0) pieces.push([0, end]);
++    }
++  }
++  pieces.sort((a, b) => a[0] - b[0]);
++
++  const merged = [];
++  for (const [start, end] of pieces) {
++    const last = merged[merged.length - 1];
++    if (last && start <= last[1]) {
++      if (end > last[1]) last[1] = end;
++    } else {
++      merged.push([start, end]);
++    }
++  }
++  return merged.map(([a, b]) => `${format(a)}-${format(b)}`);
+ }
+ 
+ module.exports = { mergeRanges };
+diff --git a/test/ranges.test.js b/test/ranges.test.js
+new file mode 100644
+index 0000000..e68f8ee
+--- /dev/null
++++ b/test/ranges.test.js
+@@ -0,0 +1,75 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert');
++const { mergeRanges: m } = require('../src/ranges.js');
++
++test('[C1] 겹치는 구간은 하나로', () => {
++  assert.deepStrictEqual(m(['09:00-12:00', '11:00-13:00']), ['09:00-13:00']);
++});
++test('[C1] 포함된 구간은 흡수', () => {
++  assert.deepStrictEqual(m(['09:00-17:00', '10:00-11:00']), ['09:00-17:00']);
++  assert.deepStrictEqual(m(['10:00-11:00', '09:00-17:00']), ['09:00-17:00']);
++});
++test('[C1] 중복 구간은 하나로', () => {
++  assert.deepStrictEqual(m(['09:00-10:00', '09:00-10:00']), ['09:00-10:00']);
++});
++
++test('[C2] 맞닿은 구간은 합침', () => {
++  assert.deepStrictEqual(m(['09:00-10:00', '10:00-11:00']), ['09:00-11:00']);
++});
++test('[C2] 1분 떨어지면 따로', () => {
++  assert.deepStrictEqual(m(['09:00-10:00', '10:01-11:00']), ['09:00-10:00', '10:01-11:00']);
++});
++
++test('[C3] 시작 시각 오름차순', () => {
++  assert.deepStrictEqual(
++    m(['13:00-14:00', '09:00-10:00', '11:00-12:00']),
++    ['09:00-10:00', '11:00-12:00', '13:00-14:00']
++  );
++});
++
++test('[C4] 자정 넘김은 둘로 나눔', () => {
++  assert.deepStrictEqual(m(['22:00-02:00']), ['00:00-02:00', '22:00-24:00']);
++});
++test('[C4] 나눈 조각도 다른 구간과 합침', () => {
++  assert.deepStrictEqual(m(['22:00-02:00', '01:00-03:00']), ['00:00-03:00', '22:00-24:00']);
++  assert.deepStrictEqual(m(['23:00-01:00', '20:00-23:00']), ['00:00-01:00', '20:00-24:00']);
++});
++test('[C4] 22:00-00:00 은 빈 조각 없이 22:00-24:00', () => {
++  assert.deepStrictEqual(m(['22:00-00:00']), ['22:00-24:00']);
++});
++
++test('[C5] 24:00 은 끝으로 허용', () => {
++  assert.deepStrictEqual(m(['20:00-24:00']), ['20:00-24:00']);
++  assert.deepStrictEqual(m(['00:00-24:00']), ['00:00-24:00']);
++  assert.deepStrictEqual(m(['00:00-24:00', '10:00-11:00']), ['00:00-24:00']);
++});
++test('[C5] 24:00 시작은 RangeError', () => {
++  assert.throws(() => m(['24:00-01:00']), RangeError);
++  assert.throws(() => m(['24:00-24:00']), RangeError);
++});
++
++test('[C6] 빈 배열은 빈 배열', () => {
++  assert.deepStrictEqual(m([]), []);
++});
++
++test('[C7] 잘못된 원소는 RangeError', () => {
++  const bad = ['9:00-10:00', '09:00~10:00', '09:00-10:0', '0900-1000', '09:00', '',
++    ' 09:00-10:00', '09:00-10:00 ', '25:00-26:00', '09:00-25:00', '24:30-01:00',
++    '09:60-10:00', '09:00-10:60', '09:00-24:01', '10:00-10:00', '00:00-00:00', 123, null];
++  for (const s of bad) {
++    assert.throws(() => m([s]), RangeError, String(JSON.stringify(s)));
++    assert.throws(() => m(['09:00-10:00', s]), RangeError, 'after valid: ' + JSON.stringify(s));
++    assert.throws(() => m([s, '09:00-10:00']), RangeError, 'before valid: ' + JSON.stringify(s));
++  }
++});
++
++test('[C8] 입력 배열을 바꾸지 않음', () => {
++  const input = ['13:00-14:00', '22:00-02:00', '09:00-10:00', '09:30-11:00'];
++  const copy = input.slice();
++  m(input);
++  assert.deepStrictEqual(input, copy);
++});
++test('[C8] 얼린 배열도 처리', () => {
++  assert.deepStrictEqual(m(Object.freeze(['10:00-11:00', '09:00-10:00'])), ['09:00-11:00']);
++});

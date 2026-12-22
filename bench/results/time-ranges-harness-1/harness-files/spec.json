@@ -1,0 +1,73 @@
+{
+  "title": "src/ranges.js 의 mergeRanges(ranges) 구현 — HH:MM-HH:MM 구간 합치기(자정 넘김·24:00·RangeError)",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "겹치는 구간·포함된 구간·중복 구간은 하나로 합친다",
+      "verify": "grep -q '\\[C1\\]' test/*.js && node --test --test-name-pattern='\\[C1\\]' && node -e 'const{mergeRanges:m}=require(\"./src/ranges.js\");const a=require(\"assert\");a.deepStrictEqual(m([\"09:00-12:00\",\"11:00-13:00\"]),[\"09:00-13:00\"]);a.deepStrictEqual(m([\"09:00-17:00\",\"10:00-11:00\"]),[\"09:00-17:00\"]);a.deepStrictEqual(m([\"09:00-10:00\",\"09:00-10:00\"]),[\"09:00-10:00\"])'"
+    },
+    {
+      "id": "C2",
+      "text": "맞닿은 구간(앞 끝 = 뒤 시작)은 합치고, 1분이라도 떨어진 구간은 따로 둔다",
+      "verify": "grep -q '\\[C2\\]' test/*.js && node --test --test-name-pattern='\\[C2\\]' && node -e 'const{mergeRanges:m}=require(\"./src/ranges.js\");const a=require(\"assert\");a.deepStrictEqual(m([\"09:00-10:00\",\"10:00-11:00\"]),[\"09:00-11:00\"]);a.deepStrictEqual(m([\"09:00-10:00\",\"10:01-11:00\"]),[\"09:00-10:00\",\"10:01-11:00\"])'"
+    },
+    {
+      "id": "C3",
+      "text": "결과는 시작 시각 순으로 정렬된다",
+      "verify": "grep -q '\\[C3\\]' test/*.js && node --test --test-name-pattern='\\[C3\\]' && node -e 'const{mergeRanges:m}=require(\"./src/ranges.js\");const a=require(\"assert\");a.deepStrictEqual(m([\"13:00-14:00\",\"09:00-10:00\",\"11:00-12:00\"]),[\"09:00-10:00\",\"11:00-12:00\",\"13:00-14:00\"])'"
+    },
+    {
+      "id": "C4",
+      "text": "끝이 시작보다 이르면 자정을 넘는 구간으로 보고 00:00-끝 과 시작-24:00 두 구간으로 나눈 뒤 합친다 (22:00-00:00 은 빈 아침 조각을 버려 22:00-24:00 하나)",
+      "verify": "grep -q '\\[C4\\]' test/*.js && node --test --test-name-pattern='\\[C4\\]' && node -e 'const{mergeRanges:m}=require(\"./src/ranges.js\");const a=require(\"assert\");a.deepStrictEqual(m([\"22:00-02:00\"]),[\"00:00-02:00\",\"22:00-24:00\"]);a.deepStrictEqual(m([\"22:00-02:00\",\"01:00-03:00\"]),[\"00:00-03:00\",\"22:00-24:00\"]);a.deepStrictEqual(m([\"23:00-01:00\",\"20:00-23:00\"]),[\"00:00-01:00\",\"20:00-24:00\"]);a.deepStrictEqual(m([\"22:00-00:00\"]),[\"22:00-24:00\"])'"
+    },
+    {
+      "id": "C5",
+      "text": "24:00 은 끝 시각으로만 허용된다 (20:00-24:00, 00:00-24:00 은 정상, 24:00 으로 시작하면 RangeError)",
+      "verify": "grep -q '\\[C5\\]' test/*.js && node --test --test-name-pattern='\\[C5\\]' && node -e 'const{mergeRanges:m}=require(\"./src/ranges.js\");const a=require(\"assert\");a.deepStrictEqual(m([\"20:00-24:00\"]),[\"20:00-24:00\"]);a.deepStrictEqual(m([\"00:00-24:00\",\"10:00-11:00\"]),[\"00:00-24:00\"]);a.throws(()=>m([\"24:00-01:00\"]),RangeError);a.throws(()=>m([\"24:00-24:00\"]),RangeError)'"
+    },
+    {
+      "id": "C6",
+      "text": "빈 배열을 넣으면 빈 배열을 돌려준다",
+      "verify": "grep -q '\\[C6\\]' test/*.js && node --test --test-name-pattern='\\[C6\\]' && node -e 'const{mergeRanges:m}=require(\"./src/ranges.js\");const a=require(\"assert\");a.deepStrictEqual(m([]),[])'"
+    },
+    {
+      "id": "C7",
+      "text": "형식이 다름·시 23 초과(끝 24:00 제외)·분 59 초과·24: 뒤 분이 00 아님·시작=끝·문자열 아닌 원소는 RangeError (유효한 원소 사이에 하나만 섞여도)",
+      "verify": "grep -q '\\[C7\\]' test/*.js && node --test --test-name-pattern='\\[C7\\]' && node -e 'const{mergeRanges:m}=require(\"./src/ranges.js\");const a=require(\"assert\");for(const s of [\"9:00-10:00\",\"09:00~10:00\",\"09:00-10:0\",\"0900-1000\",\"09:00\",\"\",\" 09:00-10:00\",\"09:00-10:00 \",\"25:00-26:00\",\"09:00-25:00\",\"24:30-01:00\",\"09:60-10:00\",\"09:00-10:60\",\"09:00-24:01\",\"10:00-10:00\",\"00:00-00:00\",123,null]){a.throws(()=>m([s]),RangeError,String(s));a.throws(()=>m([\"09:00-10:00\",s]),RangeError,String(s))}'"
+    },
+    {
+      "id": "C8",
+      "text": "입력 배열을 바꾸지 않는다 (얼린 배열도 받는다)",
+      "verify": "grep -q '\\[C8\\]' test/*.js && node --test --test-name-pattern='\\[C8\\]' && node -e 'const{mergeRanges:m}=require(\"./src/ranges.js\");const a=require(\"assert\");const i=[\"13:00-14:00\",\"22:00-02:00\",\"09:00-10:00\",\"09:30-11:00\"];const c=JSON.stringify(i);m(i);a.strictEqual(JSON.stringify(i),c);a.deepStrictEqual(m(Object.freeze([\"10:00-11:00\",\"09:00-10:00\"])),[\"09:00-11:00\"])'"
+    },
+    {
+      "id": "C9",
+      "text": "외부 패키지를 쓰지 않는다 (package.json 의존성 없음, src/ranges.js 에 require 없음)",
+      "verify": "node -e 'const p=require(\"./package.json\");const n=Object.keys(p.dependencies||{}).length+Object.keys(p.devDependencies||{}).length;process.exit(n?1:0)' && ! grep -n 'require(' src/ranges.js"
+    },
+    {
+      "id": "C10",
+      "text": "npm test 전체가 통과하고 테스트는 test/ 에 node:test 로 쓰였다",
+      "verify": "grep -q 'node:test' test/*.js && npm test"
+    }
+  ],
+  "outOfScope": [
+    "배열이 아닌 입력(null, 문자열 등)의 처리 방식 고정",
+    "자정을 넘어 이어지는 결과를 한 구간(예: 22:00-02:00)으로 다시 묶어 내기",
+    "초 단위·12시간제·공백 허용 등 형식 확장",
+    "src/ranges.js 밖 리팩터링, 새 모듈 분리"
+  ],
+  "risks": [
+    "node --test --test-name-pattern 은 맞는 테스트가 0개여도 exit 0 이므로 grep 으로 [Cn] 태그 존재를 먼저 확인한다",
+    "자정 분할 시 끝이 00:00 이면 빈 조각(00:00-00:00)이 생겨 결과에 섞일 수 있다",
+    "정규식이 느슨하면 앞뒤 공백이나 한 자리 시가 통과한다"
+  ],
+  "questions": [
+    "문자열 아닌 원소 → RangeError (형식 위반으로 취급)",
+    "22:00-00:00 → [\"22:00-24:00\"] (빈 아침 조각 버림)",
+    "앞뒤 공백 → RangeError",
+    "배열 아닌 입력 → 범위 밖, 테스트하지 않음"
+  ]
+}

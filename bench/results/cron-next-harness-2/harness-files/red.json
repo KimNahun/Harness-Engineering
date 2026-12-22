@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:07:39.396Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/cron.test.js:146:1\n✖ C8 expr 가 문자열이 아니면 TypeError (0.069333ms)\n  AssertionError [ERR_ASSERTION]: undefined\n      at TestContext.<anonymous> (<tmp>/tmp.EO0g1qHE55/cron-next/test/cron.test.js:148:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at nextRun (<tmp>/tmp.EO0g1qHE55/cron-next/src/cron.js:4:9)\n        at <tmp>/tmp.EO0g1qHE55/cron-next/test/cron.test.js:148:25\n        at getActual (node:assert:586:5)\n        at assert.throws (node:assert:734:24)\n        at TestContext.<anonymous> (<tmp>/tmp.EO0g1qHE55/cron-next/test/cron.test.js:148:12)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19)\n        at Test.run (node:internal/test_runner/test:1258:12),\n    operator: 'throws',\n    diff: 'simple'\n  }",
+  "tests": {
+    "test/cron.test.js": "234d3fe8a9d54e899c820557516abe12669f89e2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "title": "app/inventory.py 에 재고 예약 Inventory 와 InsufficientStock 구현 (TASK.md)",
+  "size": "full",
+  "criteria": [
+    { "id": "C1", "text": "add_stock 은 sku 별로 누적되고 on_hand/available 은 그 수량을 돌려주며, 모르는 sku 는 둘 다 0 이다", "verify": "grep -q 'def test_C1_' tests/test_inventory.py && python3 -m unittest discover -s tests -t . -k test_C1_" },
+    { "id": "C2", "text": "reserve 성공 시 True 를 돌려주고 available 만 qty 만큼 줄며 on_hand 는 그대로다. available 과 qty 가 같으면 성공한다", "verify": "grep -q 'def test_C2_' tests/test_inventory.py && python3 -m unittest discover -s tests -t . -k test_C2_" },
+    { "id": "C3", "text": "available < qty 면 InsufficientStock(Exception 하위)을 던지고 상태가 바뀌지 않으며, 모르는 sku 예약도 InsufficientStock 이다. 실패한 request_id 는 기록되지 않아 재고 보충 후 같은 id 로 예약할 수 있다", "verify": "grep -q 'def test_C3_' tests/test_inventory.py && python3 -m unittest discover -s tests -t . -k test_C3_" },
+    { "id": "C4", "text": "같은 request_id 를 같은 sku·qty 로 다시 reserve 하면 True 이고 두 번 예약되지 않는다 (그 사이 available 이 qty 보다 작아져도 True)", "verify": "grep -q 'def test_C4_' tests/test_inventory.py && python3 -m unittest discover -s tests -t . -k test_C4_" },
+    { "id": "C5", "text": "활성 예약의 request_id 를 다른 sku 또는 다른 qty 로 reserve 하면 ValueError 이고 상태가 바뀌지 않는다 (재고 부족 상황이어도 ValueError 가 우선)", "verify": "grep -q 'def test_C5_' tests/test_inventory.py && python3 -m unittest discover -s tests -t . -k test_C5_" },
+    { "id": "C6", "text": "release 또는 commit 된 request_id 로 reserve 하면 같은 sku·qty 여도 ValueError 이고 상태가 바뀌지 않는다", "verify": "grep -q 'def test_C6_' tests/test_inventory.py && python3 -m unittest discover -s tests -t . -k test_C6_" },
+    { "id": "C7", "text": "release 는 available 을 되돌리고(on_hand 그대로), 모르는 id 는 KeyError, 두 번째 release 는 아무 변화 없음, 확정된 id 를 release 하면 ValueError", "verify": "grep -q 'def test_C7_' tests/test_inventory.py && python3 -m unittest discover -s tests -t . -k test_C7_" },
+    { "id": "C8", "text": "commit 은 on_hand 를 qty 만큼 줄이고 available 은 그대로다. 모르는 id 는 KeyError, 두 번째 commit 은 아무 변화 없음, 해제된 id 를 commit 하면 ValueError", "verify": "grep -q 'def test_C8_' tests/test_inventory.py && python3 -m unittest discover -s tests -t . -k test_C8_" },
+    { "id": "C9", "text": "add_stock 과 reserve 의 qty 가 0, 음수, 소수(2.5 와 2.0), bool(True/False), 문자열이면 ValueError 이고 상태가 바뀌지 않는다. 큰 정수(10**18)는 정상 처리된다", "verify": "grep -q 'def test_C9_' tests/test_inventory.py && python3 -m unittest discover -s tests -t . -k test_C9_" },
+    { "id": "C10", "text": "app/inventory.py 는 표준 라이브러리만 import 한다", "verify": "python3 -c \"import ast,sys; t=ast.parse(open('app/inventory.py').read()); m={(n.module or '').split('.')[0] for n in ast.walk(t) if isinstance(n,ast.ImportFrom) and n.level==0}|{a.name.split('.')[0] for n in ast.walk(t) if isinstance(n,ast.Import) for a in n.names}; sys.exit(1 if m-set(sys.stdlib_module_names) else 0)\"" },
+    { "id": "C11", "text": "빌드와 전체 테스트가 통과한다", "verify": "python3 -m compileall -q app && python3 -m unittest discover -s tests -t ." }
+  ]
+}

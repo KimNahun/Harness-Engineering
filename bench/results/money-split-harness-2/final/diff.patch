@@ -1,0 +1,184 @@
+diff --git a/src/allocate.js b/src/allocate.js
+index 7f92266..e91e729 100644
+--- a/src/allocate.js
++++ b/src/allocate.js
+@@ -1,7 +1,46 @@
+ 'use strict';
+ 
++// 유한한 비입력 비율을 정확한 (정수, 2의 지수) 쌍으로 바꾼다: x = n / 2^k
++function toScaled(x) {
++  let k = 0;
++  while (!Number.isInteger(x)) {
++    x *= 2;
++    k++;
++  }
++  return { n: BigInt(x), k };
++}
++
+ function allocate(total, ratios) {
+-  throw new Error('not implemented');
++  if (!Number.isInteger(total)) throw new RangeError('total must be an integer');
++  if (ratios.length === 0) throw new RangeError('ratios must not be empty');
++  for (const r of ratios) {
++    if (typeof r !== 'number' || !Number.isFinite(r) || r < 0) {
++      throw new RangeError('ratio must be a finite number >= 0');
++    }
++  }
++
++  const scaled = ratios.map(toScaled);
++  const K = Math.max(...scaled.map((s) => s.k));
++  const R = scaled.map((s) => s.n << BigInt(K - s.k));
++  const S = R.reduce((a, b) => a + b, 0n);
++  if (S === 0n) throw new RangeError('ratios must not all be zero');
++
++  const T = BigInt(total);
++  const q = [];
++  const rem = [];
++  for (const r of R) {
++    const p = T * r;
++    const m = ((p % S) + S) % S;
++    q.push((p - m) / S);
++    rem.push(m);
++  }
++
++  const left = Number(T - q.reduce((a, b) => a + b, 0n));
++  const order = R.map((_, i) => i).sort((a, b) =>
++    rem[a] === rem[b] ? a - b : rem[a] > rem[b] ? -1 : 1);
++  for (let k = 0; k < left; k++) q[order[k]] += 1n;
++
++  return q.map(Number);
+ }
+ 
+ module.exports = { allocate };
+diff --git a/test/allocate.test.js b/test/allocate.test.js
+new file mode 100644
+index 0000000..2f98f22
+--- /dev/null
++++ b/test/allocate.test.js
+@@ -0,0 +1,126 @@
++'use strict';
++const { test } = require('node:test');
++const assert = require('node:assert/strict');
++const { allocate } = require('../src/allocate.js');
++
++const MAX = Number.MAX_SAFE_INTEGER;
++
++// 자체 BigInt 기준 구현 (정수 비율 전용)
++function ref(total, ratios) {
++  const T = BigInt(total);
++  const R = ratios.map(BigInt);
++  const S = R.reduce((a, b) => a + b, 0n);
++  const mod = (a, m) => ((a % m) + m) % m;
++  const q = [];
++  const rem = [];
++  for (const r of R) {
++    const p = T * r;
++    const m = mod(p, S);
++    q.push((p - m) / S);
++    rem.push(m);
++  }
++  let left = T - q.reduce((a, b) => a + b, 0n);
++  const order = R.map((_, i) => i).sort((a, b) =>
++    rem[a] === rem[b] ? a - b : rem[a] > rem[b] ? -1 : 1);
++  for (let k = 0; left > 0n; k++, left--) q[order[k]] += 1n;
++  return q.map(Number);
++}
++
++const sum = (a) => a.reduce((x, y) => x + y, 0);
++
++test('C1 기본: 길이·정수·합', () => {
++  assert.deepStrictEqual(allocate(100, [1, 1, 1]), [34, 33, 33]);
++  assert.deepStrictEqual(allocate(7, [1]), [7]);
++  assert.deepStrictEqual(allocate(0, [1, 2]), [0, 0]);
++  assert.deepStrictEqual(allocate(10, [1, 2, 3]), [2, 3, 5]);
++});
++
++test('C2 소수 부분 큰 순', () => {
++  assert.deepStrictEqual(allocate(10, [3, 1, 3]), [4, 2, 4]);
++  assert.deepStrictEqual(allocate(100, [3, 3, 1]), [43, 43, 14]);
++});
++
++test('C3 동점은 앞쪽', () => {
++  assert.deepStrictEqual(allocate(5, [1, 1]), [3, 2]);
++  assert.deepStrictEqual(allocate(2, [1, 1, 1]), [1, 1, 0]);
++});
++
++test('C4 음수 total', () => {
++  assert.deepStrictEqual(allocate(-5, [1, 1]), [-2, -3]);
++  assert.deepStrictEqual(allocate(-10, [1, 2, 3]), [-2, -3, -5]);
++  assert.deepStrictEqual(allocate(-1, [1, 1]), [0, -1]);
++  assert.deepStrictEqual(allocate(-7, [1]), [-7]);
++});
++
++test('C5 비율 0 은 +0', () => {
++  assert.deepStrictEqual(allocate(5, [0, 1, 1]), [0, 3, 2]);
++  assert.deepStrictEqual(allocate(-5, [0, 1, 1]), [0, -2, -3]);
++  assert.deepStrictEqual(allocate(1, [0, 1]), [0, 1]);
++  assert.deepStrictEqual(allocate(-3, [1, 0]), [-3, 0]);
++});
++
++test('C6 RangeError', () => {
++  for (const r of [[], [1, -1], [0, 0], [0]]) {
++    assert.throws(() => allocate(10, r), RangeError, `ratios ${JSON.stringify(r)}`);
++  }
++  for (const t of [1.5, NaN, Infinity, '5', undefined]) {
++    assert.throws(() => allocate(t, [1, 1]), RangeError, `total ${String(t)}`);
++  }
++  for (const r of [NaN, Infinity, -Infinity, '1', null, undefined, 1n]) {
++    assert.throws(() => allocate(10, [1, r]), RangeError, `ratio ${String(r)}`);
++  }
++});
++
++test('C7 입력 불변, 새 배열, 얼린 배열', () => {
++  assert.deepStrictEqual(allocate(-10, Object.freeze([1, 2, 3, 0])), [-2, -3, -5, 0]);
++  const ratios = [3, 1, 3];
++  const out = allocate(10, ratios);
++  assert.deepStrictEqual(ratios, [3, 1, 3]);
++  assert.notEqual(out, ratios);
++});
++
++test('C8 큰 금액 정밀도', () => {
++  assert.deepStrictEqual(allocate(MAX, [1, 1, 1]),
++    [3002399751580331, 3002399751580330, 3002399751580330]);
++  assert.deepStrictEqual(allocate(-MAX, [1, 1]), [-4503599627370495, -4503599627370496]);
++  assert.deepStrictEqual(allocate(MAX - 1, [3, 1]), [6755399441055743, 2251799813685247]);
++  assert.deepStrictEqual(allocate(MAX, [MAX, 1]), [9007199254740990, 1]);
++  assert.deepStrictEqual(allocate(-MAX, [MAX, 1]), ref(-MAX, [MAX, 1]));
++  assert.deepStrictEqual(allocate(MAX, [MAX, MAX, 1]), ref(MAX, [MAX, MAX, 1]));
++});
++
++test('C9 무작위 대조 (고정 시드 3000건)', () => {
++  let s = 123456789;
++  const rnd = () => { // mulberry32
++    s = (s + 0x6D2B79F5) | 0;
++    let t = Math.imul(s ^ (s >>> 15), 1 | s);
++    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++  };
++  const big = () => Number((BigInt(Math.floor(rnd() * 2 ** 26)) << 27n |
++    BigInt(Math.floor(rnd() * 2 ** 27))) % BigInt(MAX + 1));
++  for (let n = 0; n < 3000; n++) {
++    const total = (rnd() < 0.5 ? -1 : 1) * big();
++    const len = 1 + Math.floor(rnd() * 6);
++    const ratios = [];
++    for (let i = 0; i < len; i++) {
++      const k = rnd();
++      ratios.push(k < 0.2 ? 0 : k < 0.6 ? 1 + Math.floor(rnd() * 1000) : big());
++    }
++    if (sum(ratios.map((r) => (r > 0 ? 1 : 0))) === 0) ratios[0] = 1;
++    const got = allocate(total, ratios);
++    assert.deepStrictEqual(got, ref(total, ratios), `total=${total} ratios=${ratios}`);
++    assert.equal(sum(got), total);
++  }
++});
++
++test('C10 정수 아닌 비율', () => {
++  assert.deepStrictEqual(allocate(10, [0.5, 0.25, 0.25]), [5, 3, 2]);
++  assert.deepStrictEqual(allocate(7, [1.5, 0.5]), [5, 2]);
++  for (const [t, r] of [[100, [0.1, 0.2, 0.7]], [MAX, [0.1, 0.3]], [-MAX, [2.5, 0.001, 7]]]) {
++    const got = allocate(t, r);
++    assert.equal(got.length, r.length);
++    assert.ok(got.every(Number.isSafeInteger));
++    assert.equal(sum(got), t);
++  }
++});

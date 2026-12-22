@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 307407,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.27943468,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 30982,
+    "cache_read_input_tokens": 374385,
+    "output_tokens": 5400,
+    "output_tokens_details": {
+      "thinking_tokens": 307
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 30982,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1100,
+        "cache_read_input_tokens": 42520,
+        "cache_creation_input_tokens": 369,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 369
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 42,
+      "outputTokens": 29313,
+      "cacheReadInputTokens": 485359,
+      "cacheCreationInputTokens": 72142,
+      "webSearchRequests": 0,
+      "costUSD": 1.1371558,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 9364,
+      "cacheCreationEphemeral5mInputTokens": 41160,
+      "cacheCreationEphemeral1hInputTokens": 30982,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 3795,
+      "cacheReadInputTokens": 18933,
+      "cacheCreationInputTokens": 8206,
+      "webSearchRequests": 0,
+      "costUSD": 0.00311318,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 641,
+      "cacheCreationEphemeral5mInputTokens": 8206,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 5981,
+      "cacheReadInputTokens": 72252,
+      "cacheCreationInputTokens": 28841,
+      "webSearchRequests": 0,
+      "costUSD": 0.1391657,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 330,
+      "cacheCreationEphemeral5mInputTokens": 28841,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`wrap(text, width)`를 `app/wrap.py`에 구현했고, 평가자가 1회차에서 합격으로 판정했습니다. 테스트 19개와 명세 검증 20개가 모두 통과했고, 커밋 `67ee816`으로 남겼습니다.\n\n- **크기:** full (테스트 먼저 쓰기 → 구현 → 평가)\n- **회차:** 1회, 최종 점수 9.0 / 10 (합격선 7.5)\n- **기준:** 20개 중 20개 통과. 요구 충족 9, 경계 처리 9, 단순성 9\n- **바꾼 파일:** `app/wrap.py` (구현), `tests/test_wrap.py` (새 테스트)\n\n**TASK.md에 없어서 제가 정한 동작** — 다르게 원하시면 알려 주세요. 앞의 두 개는 해석에 따라 답이 갈릴 수 있는 부분입니다.\n1. **긴 단어는 새 줄에서 자르기 시작합니다.** 앞 줄에 남은 칸은 쓰지 않습니다. 예: `wrap(\"a bcdefghijk\", 5)` → `[\"a\", \"bcdef\", \"ghijk\"]`\n2. **모든 `\\n`이 줄을 끊습니다.** 예: `\"a\\n\"` → `[\"a\", \"\"]`, `\"\\n\"` → `[\"\", \"\"]`. 끝의 `\\n`도 빈 줄 하나가 됩니다.\n3. **연속된 `\\n`은 빈 줄 하나씩 만듭니다.** 예: `\"a\\n\\n\\nb\"` → `[\"a\", \"\", \"\", \"b\"]`\n4. **공백만 있는 글은 `[\"\"]`입니다.** `[]`는 정확히 `\"\"`일 때만 돌려줍니다.\n5. **단어를 나누는 공백은 스페이스와 탭뿐입니다.** 전각 공백(U+3000)과 줄바꿈 없는 공백(NBSP)은 일반 글자로 다룹니다. 전각 공백은 폭 2입니다.\n6. **`text`가 문자열이 아니면 `TypeError`를 냅니다.**\n7. **`width`를 `text`보다 먼저 검사합니다.** 그래서 `wrap(\"\", 1)`도 `ValueError`입니다.\n\n**남은 것**\n- 평가자의 개선 메모가 하나 있습니다(필수 아님). `tests/test_wrap.py:122`의 검사가 `str.split()`으로 공백을 지우는데, 이러면 전각 공백이나 NBSP가 결과에서 빠져도 잡지 못합니다. 스페이스와 탭만 지우게 바꾸면 위 5번 동작과 맞습니다.\n- `app/__pycache__/`와 `tests/__pycache__/`가 git에서 추적되지 않은 채 남아 있습니다. `.gitignore`에 등록되어 있지 않아 커밋에서 뺐습니다. `.gitignore`에 넣어 드릴까요?\n- 평가자가 낸 규칙 후보는 없습니다.",
+  "ttft_ms": 2151,
+  "type": "result",
+  "duration_ms": 312567,
+  "ttft_stream_ms": 1112,
+  "time_to_request_ms": 144,
+  "first_content_frame_ms": 1112,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

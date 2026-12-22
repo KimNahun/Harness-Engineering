@@ -1,0 +1,185 @@
+diff --git a/src/allocate.js b/src/allocate.js
+index 7f92266..74dc2e3 100644
+--- a/src/allocate.js
++++ b/src/allocate.js
+@@ -1,7 +1,71 @@
+ 'use strict';
+ 
++// 유한한 double 을 정확한 분수 m / 2^e (m: BigInt, e >= 0) 로 바꾼다.
++// 정수가 아닌 double 은 2^53 미만이므로 2 를 곱해도 오버플로/오차가 없다.
++function toBinaryFraction(x) {
++  let e = 0;
++  while (!Number.isInteger(x)) {
++    x *= 2;
++    e += 1;
++  }
++  return { m: BigInt(x), e };
++}
++
++// 음의 무한대 쪽으로 내림한 BigInt 나눗셈 (b > 0)
++function floorDiv(a, b) {
++  const q = a / b;
++  return a % b < 0n ? q - 1n : q;
++}
++
+ function allocate(total, ratios) {
+-  throw new Error('not implemented');
++  if (typeof total !== 'number' || !Number.isInteger(total)) {
++    throw new RangeError('total must be an integer');
++  }
++  if (!Array.isArray(ratios) || ratios.length === 0) {
++    throw new RangeError('ratios must be a non-empty array');
++  }
++  for (const r of ratios) {
++    if (typeof r !== 'number' || !Number.isFinite(r)) {
++      throw new RangeError('ratios must be finite numbers');
++    }
++    if (r < 0) {
++      throw new RangeError('ratios must not be negative');
++    }
++  }
++
++  // 비율을 공통 분모 2^E 의 정수로 정확히 변환
++  const fracs = ratios.map(toBinaryFraction);
++  const maxE = fracs.reduce((acc, f) => Math.max(acc, f.e), 0);
++  const weights = fracs.map((f) => f.m << BigInt(maxE - f.e));
++  const sum = weights.reduce((a, b) => a + b, 0n);
++  if (sum === 0n) {
++    throw new RangeError('sum of ratios must be greater than 0');
++  }
++
++  const t = BigInt(total);
++  const shares = new Array(weights.length);
++  const remainders = new Array(weights.length);
++  let allocated = 0n;
++  for (let i = 0; i < weights.length; i++) {
++    const num = t * weights[i];
++    const q = floorDiv(num, sum);
++    shares[i] = q;
++    remainders[i] = num - q * sum; // 0 <= 나머지 < sum (버린 소수 부분 * sum)
++    allocated += q;
++  }
++
++  let leftover = t - allocated; // 0 <= leftover < 항목 수
++  const order = remainders
++    .map((rem, i) => i)
++    .sort((a, b) => {
++      if (remainders[a] !== remainders[b]) return remainders[a] > remainders[b] ? -1 : 1;
++      return a - b;
++    });
++  for (let k = 0; leftover > 0n; k++, leftover--) {
++    shares[order[k]] += 1n;
++  }
++
++  return shares.map((s) => Number(s));
+ }
+ 
+ module.exports = { allocate };
+diff --git a/test/.gitkeep b/test/.gitkeep
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/test/allocate.test.js b/test/allocate.test.js
+new file mode 100644
+index 0000000..ee4ad41
+--- /dev/null
++++ b/test/allocate.test.js
+@@ -0,0 +1,99 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { allocate } = require('../src/allocate');
++
++const sum = (xs) => xs.reduce((a, b) => a + b, 0);
++
++test('균등 분할', () => {
++  assert.deepEqual(allocate(100, [1, 1]), [50, 50]);
++  assert.deepEqual(allocate(10, [1, 1, 1]), [4, 3, 3]);
++});
++
++test('소수 부분이 큰 항목이 먼저 받는다', () => {
++  // 10*1/6=1.666, 10*2/6=3.333, 10*3/6=5 → [1,3,5] 나머지 1 → 첫 항목
++  assert.deepEqual(allocate(10, [1, 2, 3]), [2, 3, 5]);
++  // 7*[3,4]/7 = [3,4] 정확
++  assert.deepEqual(allocate(7, [3, 4]), [3, 4]);
++  // 100*[0.3,0.7]: 30, 70
++  assert.deepEqual(allocate(100, [0.3, 0.7]), [30, 70]);
++  // 5*[2,1,1]/4 = 2.5, 1.25, 1.25 → [2,1,1] 남음 1 → 첫 항목(0.5)
++  assert.deepEqual(allocate(5, [2, 1, 1]), [3, 1, 1]);
++  // 5*[1,1,2]/4 = 1.25,1.25,2.5 → 셋째가 받는다
++  assert.deepEqual(allocate(5, [1, 1, 2]), [1, 1, 3]);
++});
++
++test('소수 부분이 같으면 앞쪽 항목 우선', () => {
++  assert.deepEqual(allocate(5, [1, 1]), [3, 2]);
++  assert.deepEqual(allocate(2, [1, 1, 1]), [1, 1, 0]);
++});
++
++test('음수 total', () => {
++  assert.deepEqual(allocate(-5, [1, 1]), [-2, -3]);
++  assert.deepEqual(allocate(-10, [1, 1, 1]), [-3, -3, -4]);
++  assert.deepEqual(allocate(-1, [1, 1, 1]), [0, 0, -1]);
++});
++
++test('0 total', () => {
++  assert.deepEqual(allocate(0, [1, 2]), [0, 0]);
++});
++
++test('비율 0 인 항목은 0', () => {
++  assert.deepEqual(allocate(10, [0, 1, 1]), [0, 5, 5]);
++  assert.deepEqual(allocate(1, [1, 0, 1]), [1, 0, 0]);
++  assert.deepEqual(allocate(-1, [1, 0, 1]), [0, 0, -1]);
++  assert.deepEqual(allocate(7, [0, 3, 0]), [0, 7, 0]);
++});
++
++test('RangeError', () => {
++  assert.throws(() => allocate(10, []), RangeError);
++  assert.throws(() => allocate(10, [1, -1]), RangeError);
++  assert.throws(() => allocate(10, [0, 0]), RangeError);
++  assert.throws(() => allocate(1.5, [1]), RangeError);
++  assert.throws(() => allocate(NaN, [1]), RangeError);
++  assert.throws(() => allocate(Infinity, [1]), RangeError);
++  assert.throws(() => allocate('10', [1]), RangeError);
++  assert.throws(() => allocate(10, [1, NaN]), RangeError);
++  assert.throws(() => allocate(10, [1, Infinity]), RangeError);
++  assert.throws(() => allocate(10, ['1']), RangeError);
++});
++
++test('입력 배열을 바꾸지 않는다', () => {
++  const ratios = [3, 1, 2];
++  const copy = ratios.slice();
++  allocate(100, ratios);
++  assert.deepEqual(ratios, copy);
++});
++
++test('큰 금액에서도 합이 정확하다', () => {
++  const M = Number.MAX_SAFE_INTEGER;
++  for (const ratios of [[1, 1], [1, 2, 3], [0.1, 0.2, 0.7], [1e300, 1, 3e-300], [7, 11, 13, 17]]) {
++    for (const total of [M, -M, M - 1, 1]) {
++      const r = allocate(total, ratios);
++      assert.equal(r.map(BigInt).reduce((a, b) => a + b, 0n), BigInt(total));
++      r.forEach((x) => assert.ok(Number.isSafeInteger(x)));
++    }
++  }
++  assert.deepEqual(allocate(M, [1, 1]), [4503599627370496, 4503599627370495]);
++  assert.deepEqual(allocate(M, [1, 0]), [M, 0]);
++});
++
++test('임의 입력에서 합 보존 및 내림 규칙', () => {
++  let seed = 42;
++  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
++  for (let n = 0; n < 500; n++) {
++    const len = 1 + Math.floor(rnd() * 6);
++    const ratios = Array.from({ length: len }, () => (rnd() < 0.2 ? 0 : Math.floor(rnd() * 100)));
++    if (sum(ratios) === 0) ratios[0] = 1;
++    const total = Math.floor((rnd() - 0.5) * 2000);
++    const r = allocate(total, ratios);
++    assert.equal(sum(r), total);
++    const s = sum(ratios);
++    r.forEach((x, i) => {
++      const base = Math.floor((total * ratios[i]) / s);
++      assert.ok(x === base || x === base + 1);
++      if (ratios[i] === 0) assert.equal(x, 0);
++    });
++  }
++});

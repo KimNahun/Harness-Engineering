@@ -1,0 +1,176 @@
+diff --git a/src/ranges.js b/src/ranges.js
+index 4a3eede..4d7db61 100644
+--- a/src/ranges.js
++++ b/src/ranges.js
+@@ -1,7 +1,52 @@
+ 'use strict';
+ 
++const PATTERN = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/;
++const DAY = 1440;
++
++function parse(item) {
++  if (typeof item !== 'string') throw new TypeError(`range must be a string: ${String(item)}`);
++  const m = PATTERN.exec(item);
++  if (!m) throw new RangeError(`invalid range format: ${JSON.stringify(item)}`);
++  const [sh, sm, eh, em] = m.slice(1).map(Number);
++  if (sh > 23 || sm > 59 || eh > 24 || em > 59 || (eh === 24 && em !== 0)) {
++    throw new RangeError(`time out of range: ${item}`);
++  }
++  const start = sh * 60 + sm;
++  const end = eh * 60 + em;
++  if (start === end) throw new RangeError(`start equals end: ${item}`);
++  return [start, end];
++}
++
++function pad(n) {
++  return String(n).padStart(2, '0');
++}
++
++function format(min) {
++  return `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
++}
++
+ function mergeRanges(ranges) {
+-  throw new Error('not implemented');
++  if (!Array.isArray(ranges)) throw new TypeError('ranges must be an array');
++  const parsed = ranges.map(parse);
++
++  const pieces = [];
++  for (const [start, end] of parsed) {
++    if (end < start) {
++      if (end > 0) pieces.push([0, end]);
++      pieces.push([start, DAY]);
++    } else {
++      pieces.push([start, end]);
++    }
++  }
++  pieces.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
++
++  const merged = [];
++  for (const [start, end] of pieces) {
++    const last = merged[merged.length - 1];
++    if (last && start <= last[1]) last[1] = Math.max(last[1], end);
++    else merged.push([start, end]);
++  }
++  return merged.map(([s, e]) => `${format(s)}-${format(e)}`);
+ }
+ 
+ module.exports = { mergeRanges };
+diff --git a/test/ranges.test.js b/test/ranges.test.js
+new file mode 100644
+index 0000000..ddb8468
+--- /dev/null
++++ b/test/ranges.test.js
+@@ -0,0 +1,112 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const { mergeRanges: m } = require('../src/ranges');
++
++test('[C1] 빈 배열이면 빈 배열', () => {
++  assert.deepEqual(m([]), []);
++});
++
++test('[C2] 겹침·포함·중복은 하나로', () => {
++  assert.deepEqual(m(['09:00-12:00', '11:00-13:00']), ['09:00-13:00']);
++  assert.deepEqual(m(['09:00-17:00', '10:00-11:00']), ['09:00-17:00']);
++  assert.deepEqual(m(['09:00-10:00', '09:00-10:00']), ['09:00-10:00']);
++  assert.deepEqual(m(['09:00-10:00']), ['09:00-10:00']);
++});
++
++test('[C3] 맞닿으면 합치고 1분 틈이면 둘', () => {
++  assert.deepEqual(m(['09:00-10:00', '10:00-11:00']), ['09:00-11:00']);
++  assert.deepEqual(m(['09:00-10:00', '10:01-11:00']), ['09:00-10:00', '10:01-11:00']);
++});
++
++test('[C4] 시작 시각 오름차순', () => {
++  assert.deepEqual(
++    m(['13:00-14:00', '08:00-09:00', '10:30-11:00']),
++    ['08:00-09:00', '10:30-11:00', '13:00-14:00']
++  );
++});
++
++test('[C5] 자정 넘김 분할', () => {
++  assert.deepEqual(m(['22:00-02:00']), ['00:00-02:00', '22:00-24:00']);
++});
++
++test('[C5] 나뉜 조각도 병합, 자정 조각은 잇지 않음', () => {
++  assert.deepEqual(
++    m(['23:00-01:00', '00:30-03:00', '21:00-23:00']),
++    ['00:00-03:00', '21:00-24:00']
++  );
++});
++
++test('[C5] 00:00-24:00 은 그대로', () => {
++  assert.deepEqual(m(['00:00-24:00']), ['00:00-24:00']);
++});
++
++test('[C6] 끝 24:00 허용·출력', () => {
++  assert.deepEqual(m(['20:00-24:00']), ['20:00-24:00']);
++  assert.deepEqual(m(['23:59-24:00', '00:00-00:01']), ['00:00-00:01', '23:59-24:00']);
++  assert.deepEqual(m(['00:00-24:00', '10:00-11:00']), ['00:00-24:00']);
++});
++
++test('[C6] 끝 00:00 은 길이 0 조각 버림', () => {
++  assert.deepEqual(m(['22:00-00:00']), ['22:00-24:00']);
++  assert.deepEqual(m(['23:59-00:00']), ['23:59-24:00']);
++});
++
++test('[C7] 형식 오류는 RangeError', () => {
++  const bad = ['9:00-10:00', '09:00~10:00', ' 09:00-10:00', '09:00-10:00 ', '09:00 - 10:00',
++    '', '09:0-10:00', '0900-1000', '09:00-10:00-11:00', '\uFF1009:00-10:00'];
++  for (const s of bad) assert.throws(() => m([s]), RangeError, JSON.stringify(s));
++});
++
++test('[C8] 시 > 23 또는 시작 24:00 은 RangeError', () => {
++  for (const s of ['25:00-26:00', '09:00-25:00', '99:00-10:00', '24:00-01:00', '24:00-24:00'])
++    assert.throws(() => m([s]), RangeError, s);
++});
++
++test('[C9] 분 > 59 또는 24:xx 는 RangeError', () => {
++  for (const s of ['09:60-10:00', '09:00-10:60', '09:99-10:00', '09:00-24:01', '09:00-24:30', '09:00-24:60'])
++    assert.throws(() => m([s]), RangeError, s);
++});
++
++test('[C10] 시작 = 끝은 RangeError', () => {
++  for (const s of ['09:00-09:00', '00:00-00:00', '23:59-23:59'])
++    assert.throws(() => m([s]), RangeError, s);
++});
++
++test('[C11] 잘못된 항목 하나면 전체 RangeError', () => {
++  assert.throws(() => m(['09:00-10:00', '9:00-10:00', '11:00-12:00']), RangeError);
++  assert.throws(() => m(['09:00-10:00', '11:00-11:00']), RangeError);
++});
++
++test('[C12] 입력 불변, 새 배열 반환', () => {
++  const input = ['13:00-14:00', '22:00-02:00', '08:00-09:00', '08:30-10:00'];
++  const copy = [...input];
++  const r = m(input);
++  assert.deepEqual(input, copy);
++  assert.notEqual(r, input);
++  const e = [];
++  assert.notEqual(m(e), e);
++  assert.deepEqual(e, []);
++});
++
++test('[C13] 비배열 입력은 TypeError', () => {
++  for (const v of [undefined, null, '09:00-10:00', 42, {}])
++    assert.throws(() => m(v), TypeError, String(v));
++});
++
++test('[C13] 비문자열 항목은 TypeError', () => {
++  for (const v of [9, null, undefined, ['09:00-10:00'], {}])
++    assert.throws(() => m([v]), TypeError, String(v));
++});
++
++test('[C15] 외부 패키지 없음', () => {
++  const root = path.join(__dirname, '..');
++  const pkg = require(path.join(root, 'package.json'));
++  assert.equal(Object.keys(pkg.dependencies || {}).length, 0);
++  assert.equal(Object.keys(pkg.devDependencies || {}).length, 0);
++  const src = fs.readFileSync(path.join(root, 'src', 'ranges.js'), 'utf8');
++  for (const [, id] of src.matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g))
++    assert.ok(id.startsWith('node:') || id.startsWith('.'), id);
++});

@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:37:45.162Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.JGcpwrhXKC/py-wrap/tests/test_wrap.py\", line 37, in test_c2_property_width_and_no_loss\n    self.assertEqual(\"\".join(lines).replace(\" \", \"\"), t.replace(\" \", \"\").replace(\"\\t\", \"\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'abccddefghii' != 'a\\u3000bcc\\u3000\\u3000dd\\xa0e\\x0bfg\\rh\\x1cii'\n- abccddefghii\n+ a　bcc　　dd e\u000b+ fg\r+ h\u001c+ ii\n\n\n======================================================================\nFAIL: test_c3_only_space_and_tab_separate_words (tests.test_wrap.WrapTest.test_c3_only_space_and_tab_separate_words)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.JGcpwrhXKC/py-wrap/tests/test_wrap.py\", line 40, in test_c3_only_space_and_tab_separate_words\n    self.assertEqual(wrap(\"a\\u3000b\", 10), [\"a\\u3000b\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['a b'] != ['a\\u3000b']\n\nFirst differing element 0:\n'a b'\n'a\\u3000b'\n\n- ['a b']\n+ ['a\\u3000b']\n\n----------------------------------------------------------------------\nRan 18 tests in 0.002s\n\nFAILED (failures=2)",
+  "tests": {
+    "tests/test_wrap.py": "e6eaba3d59511e5f2412264207450b2b8b3eeae0"
+  }
+}

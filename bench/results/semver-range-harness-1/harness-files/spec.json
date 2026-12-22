@@ -1,0 +1,84 @@
+{
+  "title": "src/semver.js 에 compare(a, b) 와 satisfies(version, range) 를 외부 패키지 없이 구현",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "올바른 버전(v 접두 하나, 프리릴리스, 빌드)을 받아들이고 빌드는 비교에서 무시한다",
+      "verify": "node -e 'const a=require(\"assert\"),{compare:c}=require(\"./src/semver.js\");for(const[x,y]of[[\"v1.2.3\",\"1.2.3\"],[\"1.2.3+build.1\",\"1.2.3+exp.sha.5114f85\"],[\"1.2.3-alpha-1.0+b\",\"1.2.3-alpha-1.0\"],[\"0.0.0\",\"0.0.0\"],[\"1.2.3-0a.x-y\",\"1.2.3-0a.x-y\"],[\"1.2.3+001\",\"1.2.3\"]])a.strictEqual(c(x,y),0,x+\" vs \"+y);'"
+    },
+    {
+      "id": "C2",
+      "text": "형식이 틀린 버전(앞자리 0, 부분 버전, 빈 식별자, 허용 밖 문자, 공백, 문자열 아님)은 compare 양쪽 인자와 satisfies 의 version 에서 TypeError 를 던진다",
+      "verify": "node -e 'const a=require(\"assert\"),{compare:c,satisfies:s}=require(\"./src/semver.js\");const bad=[\"01.2.3\",\"1.02.3\",\"1.2.03\",\"1.2\",\"1.2.3.4\",\"\",\"vv1.2.3\",\"V1.2.3\",\"-1.2.3\",\"1.-2.3\",\" 1.2.3\",\"1.2.3 \",\"1.2.3-\",\"1.2.3-01\",\"1.2.3-a..b\",\"1.2.3-a_b\",\"1.2.3+\",\"1.2.3+a..b\",\"1.2.3+a_b\",\"a.b.c\",null,undefined,123];for(const v of bad){a.throws(()=>c(v,\"1.0.0\"),TypeError,String(v));a.throws(()=>c(\"1.0.0\",v),TypeError,String(v));a.throws(()=>s(v,\"*\"),TypeError,String(v));}'"
+    },
+    {
+      "id": "C3",
+      "text": "compare 는 MAJOR→MINOR→PATCH 순 숫자 비교로 -1/0/1 을 돌려주고, Number 안전 범위를 넘는 큰 숫자도 정확히 비교한다",
+      "verify": "node -e 'const a=require(\"assert\"),{compare:c}=require(\"./src/semver.js\");a.strictEqual(c(\"1.0.0\",\"2.0.0\"),-1);a.strictEqual(c(\"2.0.0\",\"1.0.0\"),1);a.strictEqual(c(\"1.2.3\",\"1.2.3\"),0);a.strictEqual(c(\"2.0.0\",\"1.9.9\"),1);a.strictEqual(c(\"1.10.0\",\"1.9.0\"),1);a.strictEqual(c(\"1.2.10\",\"1.2.9\"),1);a.strictEqual(c(\"1.2.9007199254740993\",\"1.2.9007199254740992\"),1);a.strictEqual(c(\"1.0.0-9007199254740993\",\"1.0.0-9007199254740992\"),1);'"
+    },
+    {
+      "id": "C4",
+      "text": "프리릴리스 순서: 없는 쪽이 크고, 식별자별로 숫자는 숫자로·문자는 ASCII 로·숫자<문자, 앞이 같으면 식별자가 적은 쪽이 작다",
+      "verify": "node -e 'const a=require(\"assert\"),{compare:c}=require(\"./src/semver.js\");const o=[\"1.0.0-1\",\"1.0.0-2\",\"1.0.0-10\",\"1.0.0-A\",\"1.0.0-alpha\",\"1.0.0-alpha.1\",\"1.0.0-alpha.beta\",\"1.0.0-beta\",\"1.0.0-beta.2\",\"1.0.0-beta.11\",\"1.0.0-rc.1\",\"1.0.0\"];for(let i=0;i<o.length;i++)for(let j=0;j<o.length;j++)a.strictEqual(c(o[i],o[j]),Math.sign(i-j),o[i]+\" vs \"+o[j]);a.strictEqual(c(\"1.0.0-alpha\",\"0.9.9\"),1);'"
+    },
+    {
+      "id": "C5",
+      "text": "satisfies 는 비교식(없음, =, >, >=, <, <=)을 지원하고 공백은 AND, || 는 OR 로 묶는다",
+      "verify": "node -e 'const a=require(\"assert\"),{satisfies:s}=require(\"./src/semver.js\");const t=[[\"1.2.3\",\"1.2.3\",true],[\"1.2.4\",\"1.2.3\",false],[\"1.2.3\",\"=1.2.3\",true],[\"1.2.3\",\"=v1.2.3\",true],[\"1.2.3+b\",\"1.2.3\",true],[\"1.2.4\",\">1.2.3\",true],[\"1.2.3\",\">1.2.3\",false],[\"1.2.3\",\">=1.2.3\",true],[\"1.2.2\",\">=1.2.3\",false],[\"1.2.2\",\"<1.2.3\",true],[\"1.2.3\",\"<1.2.3\",false],[\"1.2.3\",\"<=1.2.3\",true],[\"1.2.4\",\"<=1.2.3\",false],[\"1.5.0\",\">=1.2.3 <2.0.0\",true],[\"2.0.0\",\">=1.2.3 <2.0.0\",false],[\"1.5.0\",\"  >=1.2.3   <2.0.0  \",true],[\"3.0.0\",\"<2.0.0 || >=3.0.0\",true],[\"2.5.0\",\"<2.0.0 || >=3.0.0\",false],[\"1.0.0\",\"<2.0.0 || >=3.0.0\",true],[\"2.0.0\",\"1.2.3||2.0.0\",true]];for(const[v,r,e]of t)a.strictEqual(s(v,r),e,v+\" in \"+r);'"
+    },
+    {
+      "id": "C6",
+      "text": "^ 범위: ^1.2.3=>=1.2.3 <2.0.0, ^0.2.3=>=0.2.3 <0.3.0, ^0.0.3=>=0.0.3 <0.0.4 의 경계가 맞다",
+      "verify": "node -e 'const a=require(\"assert\"),{satisfies:s}=require(\"./src/semver.js\");const t=[[\"1.2.3\",\"^1.2.3\",true],[\"1.9.9\",\"^1.2.3\",true],[\"1.2.2\",\"^1.2.3\",false],[\"2.0.0\",\"^1.2.3\",false],[\"2.0.0-alpha\",\"^1.2.3\",false],[\"0.2.3\",\"^0.2.3\",true],[\"0.2.9\",\"^0.2.3\",true],[\"0.2.2\",\"^0.2.3\",false],[\"0.3.0\",\"^0.2.3\",false],[\"0.0.3\",\"^0.0.3\",true],[\"0.0.4\",\"^0.0.3\",false],[\"0.0.2\",\"^0.0.3\",false]];for(const[v,r,e]of t)a.strictEqual(s(v,r),e,v+\" in \"+r);'"
+    },
+    {
+      "id": "C7",
+      "text": "~ 범위: ~1.2.3=>=1.2.3 <1.3.0 의 경계가 맞다",
+      "verify": "node -e 'const a=require(\"assert\"),{satisfies:s}=require(\"./src/semver.js\");const t=[[\"1.2.3\",\"~1.2.3\",true],[\"1.2.9\",\"~1.2.3\",true],[\"1.2.2\",\"~1.2.3\",false],[\"1.3.0\",\"~1.2.3\",false],[\"0.2.5\",\"~0.2.3\",true],[\"0.3.0\",\"~0.2.3\",false]];for(const[v,r,e]of t)a.strictEqual(s(v,r),e,v+\" in \"+r);'"
+    },
+    {
+      "id": "C8",
+      "text": "x 범위: * / 빈 문자열 / 공백뿐 / 빈 || 묶음은 모든 (프리릴리스 아닌) 버전, 1.x(X,*)=>=1.0.0 <2.0.0, 1.2.x=>=1.2.0 <1.3.0",
+      "verify": "node -e 'const a=require(\"assert\"),{satisfies:s}=require(\"./src/semver.js\");const t=[[\"0.0.0\",\"*\",true],[\"99.99.99\",\"*\",true],[\"1.2.3\",\"\",true],[\"1.2.3\",\"   \",true],[\"1.0.0\",\"1.x\",true],[\"1.99.0\",\"1.x\",true],[\"0.9.9\",\"1.x\",false],[\"2.0.0\",\"1.x\",false],[\"1.0.0\",\"1.X\",true],[\"1.5.0\",\"1.*\",true],[\"1.5.0\",\"1.x.x\",true],[\"1.2.0\",\"1.2.x\",true],[\"1.2.99\",\"1.2.x\",true],[\"1.3.0\",\"1.2.x\",false],[\"1.1.9\",\"1.2.x\",false],[\"1.2.0\",\"1.2.*\",true],[\"1.0.0-alpha\",\"*\",false],[\"1.0.0-alpha\",\"\",false],[\"9.9.9\",\"1.0.0 ||\",true]];for(const[v,r,e]of t)a.strictEqual(s(v,r),e,v+\" in \"+r);'"
+    },
+    {
+      "id": "C9",
+      "text": "프리릴리스 규칙: 프리릴리스 버전은 같은 AND 묶음 안에 MAJOR.MINOR.PATCH 가 같고 프리릴리스가 붙은 비교식이 있을 때만 만족한다 (묶음별로 따로 판정, ^/~ 로 펼친 하한도 포함)",
+      "verify": "node -e 'const a=require(\"assert\"),{satisfies:s}=require(\"./src/semver.js\");const t=[[\"1.2.3-beta.2\",\">=1.2.3-beta.1\",true],[\"1.2.3-beta.2\",\">=1.2.0\",false],[\"1.2.3-beta.2\",\">=1.2.3-beta.3\",false],[\"1.2.3-beta.2\",\">1.2.3-alpha <1.3.0\",true],[\"1.2.4-beta\",\">=1.2.3-beta.1\",false],[\"1.2.3-beta.2\",\">=1.2.3-beta.1 || >=1.2.0\",true],[\"1.2.3-beta.2\",\">=1.0.0 || <1.2.4-0\",false],[\"1.2.3-beta.2\",\">=1.2.3-alpha <1.0.0 || >=1.2.0\",false],[\"1.2.3-beta.2\",\"^1.2.3-beta.1\",true],[\"1.9.0\",\"^1.2.3-beta.1\",true],[\"1.2.3-beta.2\",\"~1.2.3-alpha\",true],[\"1.2.3-beta.2\",\"1.2.3-beta.2\",true],[\"1.2.3-beta.2+b\",\"=1.2.3-beta.2\",true],[\"1.2.3\",\">=1.2.3-beta\",true],[\"1.2.3-beta.2\",\"1.2.x\",false]];for(const[v,r,e]of t)a.strictEqual(s(v,r),e,v+\" in \"+r);'"
+    },
+    {
+      "id": "C10",
+      "text": "형식이 틀린 범위(연산자만, 연산자 뒤 공백, 알 수 없는 연산자, 틀린 버전, 부분 버전, 하이픈 범위, x 위치 오류, 연산자+x, 문자열 아님)는 TypeError 를 던진다",
+      "verify": "node -e 'const a=require(\"assert\"),{satisfies:s}=require(\"./src/semver.js\");const bad=[\">=\",\">= 1.2.3\",\"> =1.2.3\",\"=>1.2.3\",\"<>1.2.3\",\"==1.2.3\",\">=01.2.3\",\"1.2\",\"abc\",\"1.2.3 - 2.0.0\",\"1.x.3\",\"x.1.2\",\"1.x-beta\",\">1.x\",\"^1.x\",\"~1.2\",\"^\",\"~\",\"1.2.3 && 2.0.0\",null,undefined,123];for(const r of bad)a.throws(()=>s(\"1.2.3\",r),TypeError,String(r));'"
+    },
+    {
+      "id": "C11",
+      "text": "test/ 에 node:test 로 쓴 테스트 파일이 있고 node --test 가 통과한다",
+      "verify": "ls test/*.test.js >/dev/null 2>&1 && grep -lq \"node:test\" test/*.test.js && node --test"
+    },
+    {
+      "id": "C12",
+      "text": "외부 패키지를 쓰지 않는다 (src/semver.js 에 require 없음, package.json 에 의존성 없음) 그리고 문법 검사를 통과한다",
+      "verify": "node --check src/semver.js && ! grep -qF \"require(\" src/semver.js && node -e 'const p=require(\"./package.json\");process.exit(p.dependencies||p.devDependencies?1:0)'"
+    }
+  ],
+  "outOfScope": [
+    "하이픈 범위(1.2.3 - 2.3.4)",
+    "부분 버전(1, 1.2) 과 ^/~ 뒤 x·부분 버전",
+    "연산자와 버전 사이 공백 허용(>= 1.2.3)",
+    "includePrerelease 같은 옵션, coerce/parse 등 추가 공개 API",
+    "package.json 수정"
+  ],
+  "risks": [
+    "큰 숫자를 Number 로 바꾸면 정밀도 손실 — BigInt 또는 길이+문자열 비교",
+    "프리릴리스 규칙을 범위 전체가 아니라 AND 묶음 단위로 판정해야 함",
+    "^/~ 하한에 붙은 프리릴리스가 프리릴리스 규칙의 근거 비교식이 되어야 함"
+  ],
+  "questions": [
+    "부분 버전(1.2) 범위 — TypeError",
+    "빈 || 묶음 — * 로 취급",
+    "^/~ 뒤 x 범위 — TypeError",
+    "큰 숫자 — 정확히 비교(오류 아님)"
+  ]
+}

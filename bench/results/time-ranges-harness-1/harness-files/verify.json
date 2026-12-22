@@ -1,0 +1,75 @@
+{
+  "at": "2026-12-22T05:44:36.763Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "겹치는 구간·포함된 구간·중복 구간은 하나로 합친다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C1] 겹치는 구간은 하나로 (1.4445ms)\n✔ [C1] 포함된 구간은 흡수 (0.078292ms)\n✔ [C1] 중복 구간은 하나로 (0.065041ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 88.973792"
+    },
+    {
+      "id": "C2",
+      "text": "맞닿은 구간(앞 끝 = 뒤 시작)은 합치고, 1분이라도 떨어진 구간은 따로 둔다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C2] 맞닿은 구간은 합침 (1.494583ms)\n✔ [C2] 1분 떨어지면 따로 (0.068792ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 85.399875"
+    },
+    {
+      "id": "C3",
+      "text": "결과는 시작 시각 순으로 정렬된다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C3] 시작 시각 오름차순 (1.491917ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 89.937958"
+    },
+    {
+      "id": "C4",
+      "text": "끝이 시작보다 이르면 자정을 넘는 구간으로 보고 00:00-끝 과 시작-24:00 두 구간으로 나눈 뒤 합친다 (22:00-00:00 은 빈 아침 조각을 버려 22:00-24:00 하나)",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C4] 자정 넘김은 둘로 나눔 (1.423292ms)\n✔ [C4] 나눈 조각도 다른 구간과 합침 (0.102625ms)\n✔ [C4] 22:00-00:00 은 빈 조각 없이 22:00-24:00 (0.066708ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 87.059625"
+    },
+    {
+      "id": "C5",
+      "text": "24:00 은 끝 시각으로만 허용된다 (20:00-24:00, 00:00-24:00 은 정상, 24:00 으로 시작하면 RangeError)",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C5] 24:00 은 끝으로 허용 (1.510584ms)\n✔ [C5] 24:00 시작은 RangeError (0.198167ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 85.384959"
+    },
+    {
+      "id": "C6",
+      "text": "빈 배열을 넣으면 빈 배열을 돌려준다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C6] 빈 배열은 빈 배열 (1.338ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 84.273916"
+    },
+    {
+      "id": "C7",
+      "text": "형식이 다름·시 23 초과(끝 24:00 제외)·분 59 초과·24: 뒤 분이 00 아님·시작=끝·문자열 아닌 원소는 RangeError (유효한 원소 사이에 하나만 섞여도)",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C7] 잘못된 원소는 RangeError (1.181542ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 84.869583"
+    },
+    {
+      "id": "C8",
+      "text": "입력 배열을 바꾸지 않는다 (얼린 배열도 받는다)",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C8] 입력 배열을 바꾸지 않음 (1.461125ms)\n✔ [C8] 얼린 배열도 처리 (0.098584ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 85.454375"
+    },
+    {
+      "id": "C9",
+      "text": "외부 패키지를 쓰지 않는다 (package.json 의존성 없음, src/ranges.js 에 require 없음)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C10",
+      "text": "npm test 전체가 통과하고 테스트는 test/ 에 node:test 로 쓰였다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ [C4] 22:00-00:00 은 빈 조각 없이 22:00-24:00 (0.067875ms)\n✔ [C5] 24:00 은 끝으로 허용 (0.093375ms)\n✔ [C5] 24:00 시작은 RangeError (0.207084ms)\n✔ [C6] 빈 배열은 빈 배열 (0.046292ms)\n✔ [C7] 잘못된 원소는 RangeError (0.781375ms)\n✔ [C8] 입력 배열을 바꾸지 않음 (0.051333ms)\n✔ [C8] 얼린 배열도 처리 (0.038333ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 89.777334"
+    }
+  ]
+}

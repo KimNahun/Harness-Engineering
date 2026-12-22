@@ -1,0 +1,175 @@
+diff --git a/src/ranges.js b/src/ranges.js
+index 4a3eede..d222856 100644
+--- a/src/ranges.js
++++ b/src/ranges.js
+@@ -1,7 +1,57 @@
+ 'use strict';
+ 
++const DAY = 24 * 60;
++const RANGE_RE = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/;
++
++function toMinutes(hh, mm, isEnd, raw) {
++  const h = Number(hh);
++  const m = Number(mm);
++  if (m > 59) throw new RangeError(`Invalid minute in range: ${raw}`);
++  if (h === 24) {
++    if (!isEnd) throw new RangeError(`Start time cannot be 24:00: ${raw}`);
++    if (m !== 0) throw new RangeError(`Only 24:00 is allowed with hour 24: ${raw}`);
++    return DAY;
++  }
++  if (h > 23) throw new RangeError(`Invalid hour in range: ${raw}`);
++  return h * 60 + m;
++}
++
++function format(minutes) {
++  const h = String(Math.floor(minutes / 60)).padStart(2, '0');
++  const m = String(minutes % 60).padStart(2, '0');
++  return `${h}:${m}`;
++}
++
++function parse(raw) {
++  if (typeof raw !== 'string') throw new RangeError(`Invalid range: ${String(raw)}`);
++  const match = RANGE_RE.exec(raw);
++  if (!match) throw new RangeError(`Invalid range format: ${raw}`);
++  const start = toMinutes(match[1], match[2], false, raw);
++  const end = toMinutes(match[3], match[4], true, raw);
++  if (start === end) throw new RangeError(`Start and end are equal: ${raw}`);
++  if (end > start) return [[start, end]];
++  // Crosses midnight: split into [start, 24:00] and [00:00, end].
++  const parts = [[start, DAY]];
++  if (end > 0) parts.push([0, end]);
++  return parts;
++}
++
+ function mergeRanges(ranges) {
+-  throw new Error('not implemented');
++  if (!Array.isArray(ranges)) throw new TypeError('ranges must be an array');
++
++  const intervals = ranges.flatMap(parse).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
++
++  const merged = [];
++  for (const [start, end] of intervals) {
++    const last = merged[merged.length - 1];
++    if (last && start <= last[1]) {
++      if (end > last[1]) last[1] = end;
++    } else {
++      merged.push([start, end]);
++    }
++  }
++
++  return merged.map(([s, e]) => `${format(s)}-${format(e)}`);
+ }
+ 
+ module.exports = { mergeRanges };
+diff --git a/test/.gitkeep b/test/.gitkeep
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/test/ranges.test.js b/test/ranges.test.js
+new file mode 100644
+index 0000000..f288f4b
+--- /dev/null
++++ b/test/ranges.test.js
+@@ -0,0 +1,103 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { mergeRanges } = require('../src/ranges');
++
++test('empty array returns empty array', () => {
++  assert.deepEqual(mergeRanges([]), []);
++});
++
++test('single range is returned unchanged', () => {
++  assert.deepEqual(mergeRanges(['09:00-12:00']), ['09:00-12:00']);
++});
++
++test('disjoint ranges are sorted by start', () => {
++  assert.deepEqual(mergeRanges(['13:00-15:00', '09:00-10:00']), ['09:00-10:00', '13:00-15:00']);
++});
++
++test('overlapping ranges are merged', () => {
++  assert.deepEqual(mergeRanges(['09:00-12:00', '11:00-14:00']), ['09:00-14:00']);
++});
++
++test('contained range is absorbed', () => {
++  assert.deepEqual(mergeRanges(['09:00-18:00', '10:00-11:00']), ['09:00-18:00']);
++});
++
++test('touching ranges are merged', () => {
++  assert.deepEqual(mergeRanges(['09:00-12:00', '12:00-13:00']), ['09:00-13:00']);
++});
++
++test('chain of merges across unsorted input', () => {
++  assert.deepEqual(
++    mergeRanges(['14:00-16:00', '09:00-10:30', '10:00-12:00', '12:00-14:00', '18:00-19:00']),
++    ['09:00-16:00', '18:00-19:00'],
++  );
++});
++
++test('ranges 1 minute apart are not merged', () => {
++  assert.deepEqual(mergeRanges(['09:00-12:00', '12:01-13:00']), ['09:00-12:00', '12:01-13:00']);
++});
++
++test('midnight-crossing range is split in two', () => {
++  assert.deepEqual(mergeRanges(['22:00-02:00']), ['00:00-02:00', '22:00-24:00']);
++});
++
++test('midnight-crossing range merges with ranges on both sides', () => {
++  assert.deepEqual(
++    mergeRanges(['22:00-02:00', '01:00-03:00', '20:00-22:00']),
++    ['00:00-03:00', '20:00-24:00'],
++  );
++});
++
++test('range ending at 00:00 is treated as ending at 24:00', () => {
++  assert.deepEqual(mergeRanges(['22:00-00:00']), ['22:00-24:00']);
++});
++
++test('24:00 is allowed as end', () => {
++  assert.deepEqual(mergeRanges(['20:00-24:00', '00:00-24:00']), ['00:00-24:00']);
++});
++
++test('whole day from pieces', () => {
++  assert.deepEqual(mergeRanges(['12:00-24:00', '00:00-12:00']), ['00:00-24:00']);
++});
++
++test('does not mutate input', () => {
++  const input = ['13:00-15:00', '22:00-02:00', '09:00-10:00'];
++  const copy = [...input];
++  mergeRanges(input);
++  assert.deepEqual(input, copy);
++});
++
++test('invalid inputs throw RangeError', () => {
++  const bad = [
++    '9:00-10:00',
++    '09:00~10:00',
++    '09:0-10:00',
++    '09:00-10:00 ',
++    ' 09:00-10:00',
++    '',
++    '25:00-26:00',
++    '09:00-25:00',
++    '09:60-10:00',
++    '09:00-10:60',
++    '24:00-02:00',
++    '24:00-24:00',
++    '20:00-24:01',
++    '20:00-24:30',
++    '10:00-10:00',
++    '00:00-00:00',
++  ];
++  for (const r of bad) {
++    assert.throws(() => mergeRanges([r]), RangeError, `expected RangeError for ${JSON.stringify(r)}`);
++  }
++});
++
++test('one invalid entry among valid ones throws', () => {
++  assert.throws(() => mergeRanges(['09:00-10:00', '9:00-10:00']), RangeError);
++});
++
++test('non-string entry throws RangeError', () => {
++  assert.throws(() => mergeRanges([null]), RangeError);
++  assert.throws(() => mergeRanges([900]), RangeError);
++});

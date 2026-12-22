@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 211973,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.9960204749999999,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 28189,
+    "cache_read_input_tokens": 452184,
+    "output_tokens": 5676,
+    "output_tokens_details": {
+      "thinking_tokens": 273
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 28189,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1025,
+        "cache_read_input_tokens": 39658,
+        "cache_creation_input_tokens": 438,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 438
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 50,
+      "outputTokens": 17720,
+      "cacheReadInputTokens": 569663,
+      "cacheCreationInputTokens": 57925,
+      "webSearchRequests": 0,
+      "costUSD": 0.8427245999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2434,
+      "cacheCreationEphemeral5mInputTokens": 29736,
+      "cacheCreationEphemeral1hInputTokens": 28189,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 2210,
+      "cacheReadInputTokens": 19125,
+      "cacheCreationInputTokens": 6665,
+      "webSearchRequests": 0,
+      "costUSD": 0.002129975,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 227,
+      "cacheCreationEphemeral5mInputTokens": 6665,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 7723,
+      "cacheReadInputTokens": 95574,
+      "cacheCreationInputTokens": 25737,
+      "webSearchRequests": 0,
+      "costUSD": 0.1511659,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 25737,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "TASK.md의 재고 예약 기능을 구현해 커밋했습니다(`aae3068`). 평가자가 9.2 / 10점(합격선 7.5)으로 1회차에 합격시켰습니다.\n\n- **크기:** full (테스트 먼저 쓰기 → 생성 → 평가 순서)\n- **회차:** 1회\n- **기준:** 11개 모두 통과했습니다. 빌드가 성공했고 테스트 27개가 모두 통과했습니다. 테스트를 쓴 뒤 고치지 않았고, 구현을 일부러 틀리게 바꾼 8가지 경우를 테스트가 모두 실패로 잡았습니다.\n- **점수:** 요구 충족 9, 경계 처리 9, 단순성 10\n- **바꾼 파일:**\n  - `app/inventory.py`: 비어 있던 메서드 6개를 채웠습니다.\n  - `tests/test_inventory.py`: 새로 만들었습니다.\n\n**TASK.md에 없어서 제가 정한 동작** (다르게 원하시면 알려 주세요):\n1. 재고가 모자라 실패한 예약 번호는 기록하지 않습니다. 재고를 채운 뒤 같은 번호로 다시 예약할 수 있습니다.\n2. 같은 번호·sku·수량으로 다시 예약하면, 그사이 재고가 줄었어도 `True`를 돌려줍니다.\n3. 같은 번호를 다른 sku나 수량으로 불렀는데 재고도 모자라면 `ValueError`를 먼저 냅니다.\n4. 해제되거나 확정된 번호로 다시 예약하면 sku와 수량이 같아도 `ValueError`입니다.\n5. 수량이 `2.0`이거나 `\"3\"` 같은 문자열이어도 `ValueError`입니다(`TypeError`가 아님).\n6. `release`와 `commit`은 아무 값도 돌려주지 않습니다(`None`).\n7. sku와 예약 번호는 형식을 검사하지 않습니다.\n\n**남긴 것:**\n- 평가에서 고칠 것과 규칙 후보는 둘 다 \"없음\"이었습니다. 다만 참고 의견이 하나 있습니다. 없는 예약 번호로 `release`나 `commit`을 불러 `KeyError`가 난 뒤에도 재고가 그대로인지는 테스트가 확인하지 않습니다. 지금 구현에는 이 때문에 생기는 문제가 없습니다.\n- 테스트를 돌리면서 생긴 `app/__pycache__/`와 `tests/__pycache__/`는 커밋하지 않았습니다. `.gitignore`에 들어 있지 않아서 git에서 추적하지 않는 파일로 보입니다. `.gitignore`에 추가하는 것을 권합니다.",
+  "ttft_ms": 2025,
+  "type": "result",
+  "duration_ms": 219323,
+  "ttft_stream_ms": 865,
+  "time_to_request_ms": 153,
+  "first_content_frame_ms": 866,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

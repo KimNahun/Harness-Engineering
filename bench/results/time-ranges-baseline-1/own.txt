@@ -1,0 +1,25 @@
+✔ empty array returns empty array (1.65675ms)
+✔ single range is returned unchanged (0.197208ms)
+✔ disjoint ranges are sorted by start (0.108625ms)
+✔ overlapping ranges are merged (0.078708ms)
+✔ contained range is absorbed (0.075459ms)
+✔ touching ranges are merged (0.061416ms)
+✔ chain of merges across unsorted input (0.074125ms)
+✔ ranges 1 minute apart are not merged (0.059ms)
+✔ midnight-crossing range is split in two (0.070625ms)
+✔ midnight-crossing range merges with ranges on both sides (0.096042ms)
+✔ range ending at 00:00 is treated as ending at 24:00 (0.183625ms)
+✔ 24:00 is allowed as end (0.055125ms)
+✔ whole day from pieces (0.072708ms)
+✔ does not mutate input (0.64925ms)
+✔ invalid inputs throw RangeError (0.334208ms)
+✔ one invalid entry among valid ones throws (0.059084ms)
+✔ non-string entry throws RangeError (0.072625ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.780542

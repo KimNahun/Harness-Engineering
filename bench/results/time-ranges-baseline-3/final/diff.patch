@@ -1,0 +1,177 @@
+diff --git a/src/ranges.js b/src/ranges.js
+index 4a3eede..6501fae 100644
+--- a/src/ranges.js
++++ b/src/ranges.js
+@@ -1,7 +1,59 @@
+ 'use strict';
+ 
++const DAY = 24 * 60;
++const RANGE_RE = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/;
++
++function toMinutes(hh, mm, isEnd, raw) {
++  const h = Number(hh);
++  const m = Number(mm);
++  if (m > 59) throw new RangeError(`Invalid minute in "${raw}"`);
++  if (h === 24) {
++    if (!isEnd) throw new RangeError(`Start time cannot be 24:00 in "${raw}"`);
++    if (m !== 0) throw new RangeError(`Only 24:00 is allowed with hour 24 in "${raw}"`);
++    return DAY;
++  }
++  if (h > 23) throw new RangeError(`Invalid hour in "${raw}"`);
++  return h * 60 + m;
++}
++
++function format(minutes) {
++  const h = String(Math.floor(minutes / 60)).padStart(2, '0');
++  const m = String(minutes % 60).padStart(2, '0');
++  return `${h}:${m}`;
++}
++
++function parse(raw) {
++  if (typeof raw !== 'string') throw new RangeError(`Invalid range: ${String(raw)}`);
++  const match = RANGE_RE.exec(raw);
++  if (!match) throw new RangeError(`Invalid range format: "${raw}"`);
++  const start = toMinutes(match[1], match[2], false, raw);
++  const end = toMinutes(match[3], match[4], true, raw);
++  // "00:00-24:00" 은 하루 전체이므로 같지 않다. "HH:MM-HH:MM" 동일 문자열만 같음으로 본다.
++  if (start === end) throw new RangeError(`Start and end are equal in "${raw}"`);
++  if (end > start) return [[start, end]];
++  // 자정을 넘는 구간: [start, 24:00) 와 [00:00, end)
++  const parts = [[start, DAY]];
++  if (end > 0) parts.push([0, end]);
++  return parts;
++}
++
+ function mergeRanges(ranges) {
+-  throw new Error('not implemented');
++  if (!Array.isArray(ranges)) throw new TypeError('ranges must be an array');
++
++  const intervals = [];
++  for (const raw of ranges) intervals.push(...parse(raw));
++  intervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
++
++  const merged = [];
++  for (const [start, end] of intervals) {
++    const last = merged[merged.length - 1];
++    if (last && start <= last[1]) {
++      if (end > last[1]) last[1] = end;
++    } else {
++      merged.push([start, end]);
++    }
++  }
++  return merged.map(([s, e]) => `${format(s)}-${format(e)}`);
+ }
+ 
+ module.exports = { mergeRanges };
+diff --git a/test/.gitkeep b/test/.gitkeep
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/test/ranges.test.js b/test/ranges.test.js
+new file mode 100644
+index 0000000..79b4efd
+--- /dev/null
++++ b/test/ranges.test.js
+@@ -0,0 +1,103 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { mergeRanges } = require('../src/ranges');
++
++test('빈 배열은 빈 배열', () => {
++  assert.deepEqual(mergeRanges([]), []);
++});
++
++test('단일 구간은 그대로', () => {
++  assert.deepEqual(mergeRanges(['09:00-10:00']), ['09:00-10:00']);
++});
++
++test('겹치는 구간을 합친다', () => {
++  assert.deepEqual(mergeRanges(['09:00-11:00', '10:00-12:00']), ['09:00-12:00']);
++});
++
++test('포함되는 구간을 합친다', () => {
++  assert.deepEqual(mergeRanges(['09:00-18:00', '10:00-11:00']), ['09:00-18:00']);
++});
++
++test('맞닿은 구간을 합친다', () => {
++  assert.deepEqual(mergeRanges(['09:00-10:00', '10:00-11:00']), ['09:00-11:00']);
++});
++
++test('떨어진 구간은 따로 두고 시작 순으로 정렬한다', () => {
++  assert.deepEqual(
++    mergeRanges(['13:00-14:00', '09:00-10:00', '10:30-11:00']),
++    ['09:00-10:00', '10:30-11:00', '13:00-14:00'],
++  );
++});
++
++test('1분 차이로 떨어진 구간은 합치지 않는다', () => {
++  assert.deepEqual(mergeRanges(['09:00-10:00', '10:01-11:00']), ['09:00-10:00', '10:01-11:00']);
++});
++
++test('자정을 넘는 구간은 두 구간으로 나눈다', () => {
++  assert.deepEqual(mergeRanges(['22:00-02:00']), ['00:00-02:00', '22:00-24:00']);
++});
++
++test('자정을 넘는 구간이 다른 구간과 합쳐진다', () => {
++  assert.deepEqual(
++    mergeRanges(['22:00-02:00', '01:00-03:00', '20:00-22:00']),
++    ['00:00-03:00', '20:00-24:00'],
++  );
++});
++
++test('끝이 00:00 인 자정 구간은 24:00 까지로 본다', () => {
++  assert.deepEqual(mergeRanges(['22:00-00:00']), ['22:00-24:00']);
++});
++
++test('끝 24:00 을 허용한다', () => {
++  assert.deepEqual(mergeRanges(['22:00-24:00', '00:00-24:00']), ['00:00-24:00']);
++});
++
++test('하루 전체를 덮으면 00:00-24:00', () => {
++  assert.deepEqual(mergeRanges(['12:00-12:30', '12:30-12:00']), ['00:00-24:00']);
++});
++
++test('중복 구간', () => {
++  assert.deepEqual(mergeRanges(['09:00-10:00', '09:00-10:00']), ['09:00-10:00']);
++});
++
++test('입력 배열을 바꾸지 않는다', () => {
++  const input = ['13:00-14:00', '22:00-02:00', '09:00-10:00'];
++  const copy = [...input];
++  mergeRanges(input);
++  assert.deepEqual(input, copy);
++});
++
++test('잘못된 입력은 RangeError', () => {
++  const bad = [
++    '9:00-10:00',
++    '09:00~10:00',
++    '09:00-10:00 ',
++    '0900-1000',
++    '',
++    '24:00-01:00',
++    '24:00-24:00',
++    '25:00-26:00',
++    '09:00-25:00',
++    '09:60-10:00',
++    '09:00-10:60',
++    '09:00-24:01',
++    '09:00-24:30',
++    '09:00-09:00',
++    '00:00-00:00',
++    null,
++    900,
++  ];
++  for (const r of bad) {
++    assert.throws(() => mergeRanges([r]), RangeError, `expected RangeError for ${JSON.stringify(r)}`);
++  }
++});
++
++test('잘못된 항목이 하나라도 있으면 RangeError', () => {
++  assert.throws(() => mergeRanges(['09:00-10:00', '9:00-10:00']), RangeError);
++});
++
++test('배열이 아니면 TypeError', () => {
++  assert.throws(() => mergeRanges('09:00-10:00'), TypeError);
++});

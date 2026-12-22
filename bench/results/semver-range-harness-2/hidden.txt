@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: 기본 비교
+ok 1 - 기본 비교
+  ---
+  duration_ms: 1.080583
+  type: 'test'
+  ...
+# Subtest: 숫자로 비교 (문자열 아님)
+ok 2 - 숫자로 비교 (문자열 아님)
+  ---
+  duration_ms: 0.066459
+  type: 'test'
+  ...
+# Subtest: v 접두와 빌드 무시
+ok 3 - v 접두와 빌드 무시
+  ---
+  duration_ms: 0.070167
+  type: 'test'
+  ...
+# Subtest: 프리릴리스 < 정식
+ok 4 - 프리릴리스 < 정식
+  ---
+  duration_ms: 0.075084
+  type: 'test'
+  ...
+# Subtest: 프리릴리스 순서 (SemVer 예시 사슬)
+ok 5 - 프리릴리스 순서 (SemVer 예시 사슬)
+  ---
+  duration_ms: 0.3335
+  type: 'test'
+  ...
+# Subtest: 잘못된 버전 → TypeError
+ok 6 - 잘못된 버전 → TypeError
+  ---
+  duration_ms: 0.258583
+  type: 'test'
+  ...
+# Subtest: 정확·비교식
+ok 7 - 정확·비교식
+  ---
+  duration_ms: 0.430833
+  type: 'test'
+  ...
+# Subtest: AND 와 OR
+ok 8 - AND 와 OR
+  ---
+  duration_ms: 0.184083
+  type: 'test'
+  ...
+# Subtest: ^ 범위
+ok 9 - ^ 범위
+  ---
+  duration_ms: 0.190041
+  type: 'test'
+  ...
+# Subtest: ~ 범위
+ok 10 - ~ 범위
+  ---
+  duration_ms: 0.106083
+  type: 'test'
+  ...
+# Subtest: x 범위
+ok 11 - x 범위
+  ---
+  duration_ms: 0.076958
+  type: 'test'
+  ...
+# Subtest: 프리릴리스는 같은 튜플의 프리릴리스 비교식이 있을 때만
+ok 12 - 프리릴리스는 같은 튜플의 프리릴리스 비교식이 있을 때만
+  ---
+  duration_ms: 0.086416
+  type: 'test'
+  ...
+# Subtest: OR 의 다른 묶음에 있는 프리릴리스 비교식은 소용없다
+ok 13 - OR 의 다른 묶음에 있는 프리릴리스 비교식은 소용없다
+  ---
+  duration_ms: 0.481583
+  type: 'test'
+  ...
+# Subtest: 잘못된 범위 → TypeError
+ok 14 - 잘못된 범위 → TypeError
+  ---
+  duration_ms: 0.11575
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.996416

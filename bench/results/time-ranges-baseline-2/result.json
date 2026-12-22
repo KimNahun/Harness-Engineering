@@ -1,0 +1,15 @@
+{
+  "task": "time-ranges",
+  "arm": "baseline",
+  "rep": 2,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 29,
+  "hidden_pass": 14,
+  "hidden_total": 14,
+  "own_tests_green": true,
+  "own_test_count": 16,
+  "cost_usd": 0.17526899999999998,
+  "turns": 4,
+  "is_error": false
+}

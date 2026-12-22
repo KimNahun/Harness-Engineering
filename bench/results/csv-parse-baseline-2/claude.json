@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 35526,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.2001598,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 12280,
+    "cache_read_input_tokens": 71939,
+    "output_tokens": 4375,
+    "output_tokens_details": {
+      "thinking_tokens": 371
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 12280,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 638,
+        "cache_read_input_tokens": 20330,
+        "cache_creation_input_tokens": 3857,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3857
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 4375,
+      "cacheReadInputTokens": 71939,
+      "cacheCreationInputTokens": 12280,
+      "webSearchRequests": 0,
+      "costUSD": 0.2001598,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 371,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 12280,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/csv.js`에 `parseCsv`를 구현하고 테스트를 `test/csv.test.js`에 작성했습니다. `npm test`를 돌리면 15개 테스트가 모두 통과합니다. 외부 패키지는 쓰지 않았습니다.\n\nTASK.md에 정해져 있지 않아서 제가 정한 동작이 있습니다:\n\n- **`\\r`만 단독으로 나오는 경우**: 행 구분자는 `\\n`과 `\\r\\n`뿐이라서, `\\r` 혼자는 일반 글자로 둡니다(`a\\rb` → `a\\rb`). 그래서 닫는 따옴표 바로 뒤에 `\\r`만 오면 `SyntaxError`가 납니다(`\"a\"\\rb`).\n- **중간의 빈 줄**: 맨 끝 줄바꿈 하나만 무시하고, 나머지 빈 줄은 `['']`인 행이 됩니다(`a\\n\\n` → `[['a'], ['']]`).\n- **`header: true`인데 맨 끝에 빈 줄이 있는 경우**: 빈 줄도 열이 하나인 행이라서, 첫 행의 열이 2개 이상이면 `RangeError`가 납니다.\n- **첫 행만 있는 경우**: 헤더 행만 있거나 입력이 비어 있으면 `[]`를 돌려줍니다.\n- **헤더 키가 `__proto__`인 경우**: 객체의 프로토타입을 바꾸지 않고 일반 속성으로 들어갑니다.\n- **중복된 헤더 키**: 정해진 처리가 없어서, 같은 키가 여러 번 나오면 뒤쪽 열의 값이 남습니다.\n- **문자열이 아닌 입력**: `TypeError`를 던집니다.",
+  "ttft_ms": 1621,
+  "type": "result",
+  "duration_ms": 36501,
+  "ttft_stream_ms": 1234,
+  "time_to_request_ms": 253,
+  "first_content_frame_ms": 1234,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

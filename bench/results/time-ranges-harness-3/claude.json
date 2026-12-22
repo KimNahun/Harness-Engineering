@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 265449,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.1679914150000001,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 25158,
+    "cache_read_input_tokens": 397242,
+    "output_tokens": 4618,
+    "output_tokens_details": {
+      "thinking_tokens": 65
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 25158,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 990,
+        "cache_read_input_tokens": 36775,
+        "cache_creation_input_tokens": 290,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 290
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 52,
+      "outputTokens": 25728,
+      "cacheReadInputTokens": 563161,
+      "cacheCreationInputTokens": 65659,
+      "webSearchRequests": 0,
+      "costUSD": 1.0311692,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4286,
+      "cacheCreationEphemeral5mInputTokens": 40501,
+      "cacheCreationEphemeral1hInputTokens": 25158,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 2383,
+      "cacheReadInputTokens": 19174,
+      "cacheCreationInputTokens": 7523,
+      "webSearchRequests": 0,
+      "costUSD": 0.002324215,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 373,
+      "cacheCreationEphemeral5mInputTokens": 7523,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 6174,
+      "cacheReadInputTokens": 82635,
+      "cacheCreationInputTokens": 25785,
+      "webSearchRequests": 0,
+      "costUSD": 0.134498,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 216,
+      "cacheCreationEphemeral5mInputTokens": 25785,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`mergeRanges` 를 구현했고 평가를 1회차에 통과했습니다 (8.6 / 10, 합격선 7.5). 커밋은 `5bbc95c` 하나입니다.\n\n- **크기:** full (테스트 → 생성 → 평가를 다 거침)\n- **결과:** `node --test` 18개 모두 통과, 수용 기준 15개 모두 통과, 빌드 통과\n- **항목별 점수:** 요구 충족 9, 경계 처리 8, 단순성 8\n- **바꾼 파일:** `src/ranges.js` (구현), `test/ranges.test.js` (새 테스트)\n\n**정한 가정** (TASK.md 에 없어 추천안으로 정함, 틀리면 알려 주세요):\n- 입력이 배열이 아니거나 항목이 문자열이 아니면 `RangeError` 가 아니라 `TypeError` 를 던집니다.\n- 결과에서 하루의 끝은 `\"24:00\"` 으로 씁니다.\n- 자정에서 맞닿는 구간은 합치지 않습니다. 예를 들어 `\"22:00-02:00\"` 은 `[\"00:00-02:00\", \"22:00-24:00\"]` 로 남습니다.\n- `\"22:00-00:00\"` 은 오류가 아니라 `[\"22:00-24:00\"]` 이 됩니다. `\"00:00-00:00\"` 은 시작과 끝이 같아서 오류입니다.\n- 잘못된 항목이 하나라도 있으면 일부 결과도 돌려주지 않고 오류를 던집니다.\n- 테스트는 오류의 종류만 확인하고 메시지 문구는 확인하지 않습니다.\n\n**남긴 것** (합격이라 고치지 않았고, 평가가 적어 둔 작은 흠입니다):\n1. 빈 칸이 있는 배열(`[, \"09:00-10:00\"]`)은 빈 칸을 건너뛴 뒤 엉뚱한 메시지의 `TypeError` 가 납니다. 오류 종류는 맞습니다 (`src/ranges.js:30`, `Array.from(ranges, parse)` 로 바꾸면 해결).\n2. 테스트 파일 끝의 한 테스트(`test/ranges.test.js:104-113`)는 외부 패키지가 없는지 확인하는데, 수용 기준 검사와 내용이 겹칩니다.\n3. 정렬 조건의 두 번째 기준(`src/ranges.js:41`)은 결과에 영향이 없습니다.\n\n평가가 낸 규칙 후보는 없어서 `harness.json` 은 바꾸지 않았습니다. 진행 기록은 `.harness/` 에 있습니다 (`spec.md`, `eval-1.md` 등).",
+  "ttft_ms": 2109,
+  "type": "result",
+  "duration_ms": 274837,
+  "ttft_stream_ms": 920,
+  "time_to_request_ms": 157,
+  "first_content_frame_ms": 920,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

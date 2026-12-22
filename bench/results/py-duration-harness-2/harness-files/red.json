@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:24:00.571Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "  File \"<tmp>/tmp.HKxYvemYTe/py-duration/app/duration.py\", line 2, in parse\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_strip_whitespace (tests.test_duration.TestParseShort.test_strip_whitespace) (text=' PT1H30M ')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.HKxYvemYTe/py-duration/tests/test_duration.py\", line 13, in check\n    self.assertEqual(parse(text), expected)\n                     ~~~~~^^^^^^\n  File \"<tmp>/tmp.HKxYvemYTe/py-duration/app/duration.py\", line 2, in parse\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_round_trip (tests.test_duration.TestRoundTrip.test_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.HKxYvemYTe/py-duration/tests/test_duration.py\", line 133, in test_round_trip\n    self.assertEqual(parse(fmt(n)), n)\n                           ~~~^^^\n  File \"<tmp>/tmp.HKxYvemYTe/py-duration/app/duration.py\", line 6, in format\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 23 tests in 0.011s\n\nFAILED (errors=101)",
+  "tests": {
+    "tests/__pycache__/__init__.cpython-314.pyc": "21bbd243bef4561a29f2d11a10a570d3b29ffdd1",
+    "tests/__pycache__/test_duration.cpython-314.pyc": "668990c70958e85026529fe2d1ee1ebba37ad81f",
+    "tests/test_duration.py": "be51c5d58f0f2077f0a231cdb739e73409e083e0"
+  }
+}

@@ -1,0 +1,31 @@
+✔ C1 comma splits cells, \n splits rows (1.480459ms)
+✔ C2 \r\n is a row separator, mixable with \n (0.077708ms)
+✔ C3 comma inside quoted cell is kept (0.063416ms)
+✔ C4 newlines inside quoted cell stay in value (0.055292ms)
+✔ C5 doubled quote becomes one quote; "" cell is empty (0.065916ms)
+✔ C6 leading/trailing spaces and tabs preserved (0.051958ms)
+✔ C7 empty cells are empty strings (0.062292ms)
+✔ C8 one trailing newline makes no empty row; other blank lines do (0.059375ms)
+✔ C9 empty or BOM-only input gives [] (0.061292ms)
+✔ C10 only leading BOM removed; BOM before quoted cell ok (0.114167ms)
+✔ C11 unclosed quote throws SyntaxError (0.227417ms)
+✔ C12 bad char after closing quote throws SyntaxError (0.504333ms)
+✔ C13 quote in unquoted cell is literal (0.03575ms)
+✔ C14 header:true gives objects keyed by first row (0.097041ms)
+✔ C15 header mode column count mismatch throws RangeError (0.087667ms)
+✔ C16 header mode: header only or empty gives [] (0.036292ms)
+✔ C17 no options, {} or header:false gives rows (0.040416ms)
+✔ C18 non-string text throws TypeError (0.107209ms)
+✔ C19 duplicate header keys: later wins; __proto__ is own property (0.10025ms)
+✔ C20 header mode handles BOM, \r\n, quoted keys/values (0.044042ms)
+✔ C21 large inputs parse within 2 seconds (121.635792ms)
+✔ C22 test suite uses node:test and package.json test script runs it (0.278334ms)
+✔ C23 no external packages (0.156417ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 219.868875

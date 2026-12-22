@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:33:40.238Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "  File \"<tmp>/tmp.swaeBPINKl/py-wrap/app/wrap.py\", line 2, in wrap\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c9_newline_forces_break (tests.test_wrap.TestWrap.test_c9_newline_forces_break) (args=('aa bb\\ncc', 10))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.swaeBPINKl/py-wrap/tests/test_wrap.py\", line 26, in check\n    self.assertEqual(wrap(*args), expected)\n                     ~~~~^^^^^^^\n  File \"<tmp>/tmp.swaeBPINKl/py-wrap/app/wrap.py\", line 2, in wrap\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c9_newline_forces_break (tests.test_wrap.TestWrap.test_c9_newline_forces_break) (args=('aa bb cc\\ndd', 5))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.swaeBPINKl/py-wrap/tests/test_wrap.py\", line 26, in check\n    self.assertEqual(wrap(*args), expected)\n                     ~~~~^^^^^^^\n  File \"<tmp>/tmp.swaeBPINKl/py-wrap/app/wrap.py\", line 2, in wrap\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 14 tests in 0.022s\n\nFAILED (errors=204)",
+  "tests": {
+    "tests/__pycache__/__init__.cpython-314.pyc": "0cb056f48206b4aa8105374ae2b6e46e3b2bfb1a",
+    "tests/__pycache__/test_wrap.cpython-314.pyc": "9a002e80595769bc7a6aa9fbb59dda765621aedc",
+    "tests/test_wrap.py": "97cdc380a97a63b7a7a757fcba179f367f6123b3"
+  }
+}

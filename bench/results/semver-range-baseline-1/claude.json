@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 89090,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.4085624,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 19790,
+    "cache_read_input_tokens": 100612,
+    "output_tokens": 11504,
+    "output_tokens_details": {
+      "thinking_tokens": 2368
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19790,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1188,
+        "cache_read_input_tokens": 26758,
+        "cache_creation_input_tokens": 4939,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4939
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 10,
+      "outputTokens": 11504,
+      "cacheReadInputTokens": 100612,
+      "cacheCreationInputTokens": 19790,
+      "webSearchRequests": 0,
+      "costUSD": 0.4085624,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2368,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19790,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/semver.js`에 `compare`와 `satisfies`를 구현하고 `test/semver.test.js`에 테스트를 추가했습니다. `npm test`를 돌리면 12개 테스트가 모두 통과합니다. 외부 패키지는 쓰지 않았고, 커밋은 하지 않았습니다.\n\n**구현 방식**\n- **버전 검사:** 정규식 하나로 형식을 검사합니다. 숫자의 앞자리 0, 프리릴리스 식별자(숫자만이면 앞자리 0 금지), 빌드, `v` 접두사 하나를 모두 이 정규식이 처리합니다. 문자열이 아닌 입력도 `TypeError`를 냅니다.\n- **숫자 비교:** 숫자를 문자열로 둔 채 \"자릿수 → 사전순\"으로 비교하므로, 아주 큰 버전 숫자도 정밀도를 잃지 않습니다.\n- **범위 처리:** `^`, `~`, x 범위를 모두 `>= / <` 같은 기본 비교식으로 바꾼 다음 AND/OR로 판정합니다. 프리릴리스 규칙은 같은 AND 묶음 안에 MAJOR.MINOR.PATCH가 같고 프리릴리스가 붙은 비교식이 있는지로 검사합니다.\n- **범위 오류:** 판정에 들어가기 전에 범위 전체를 먼저 파싱합니다. 그래서 `1.2.3 || garbage`처럼 앞쪽 묶음이 이미 만족되더라도 뒤쪽 형식이 틀리면 `TypeError`가 납니다.\n\n**명세에 없어서 제가 정한 동작**\n- **허용:**\n  - 연산자 뒤 공백: `>= 1.2.3`\n  - `X`와 `*`를 x처럼 사용: `1.X`, `1.*`\n  - 부분 버전: `1`은 `1.x`, `1.2`는 `1.2.x`로 처리\n  - x와 연산자 조합: `>1.x`는 `>=2.0.0`, `<=1.2.x`는 `<1.3.0`\n  - `^`, `~`와 부분 버전 조합: `^1.x`, `~1.2`\n- **동작:**\n  - `<*`와 `>*`는 어떤 버전도 만족하지 않습니다.\n  - `||` 양쪽 중 비어 있는 묶음은 `*`(모든 버전)으로 봅니다.\n  - `*`나 `1.x` 같은 범위는 프리릴리스 버전을 만족하지 않습니다. 프리릴리스 규칙을 그대로 적용한 결과입니다.\n- **`TypeError`로 처리:**\n  - `1.x.3`처럼 x 뒤에 숫자가 오는 형태\n  - `1.x-beta`처럼 완전하지 않은 버전에 붙은 프리릴리스\n  - npm에는 있지만 명세에 없는 하이픈 범위(`1.2.3 - 2.0.0`)와 `~>`\n- **버전 문자열 공백:** 버전 문자열은 앞뒤 공백을 허용하지 않습니다(`' 1.2.3'`은 오류). 범위 문자열은 앞뒤 공백을 무시합니다.",
+  "ttft_ms": 1745,
+  "type": "result",
+  "duration_ms": 90055,
+  "ttft_stream_ms": 950,
+  "time_to_request_ms": 240,
+  "first_content_frame_ms": 950,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

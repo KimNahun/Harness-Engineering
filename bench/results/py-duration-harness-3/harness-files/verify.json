@@ -1,0 +1,166 @@
+{
+  "at": "2026-12-22T05:27:50.554Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "짧은 형식 h→m→s 를 각각 최대 한 번 받아 정수(int) 초를 돌려준다: 1h30m=5400, 90s=90, 2h=7200, 1h5s=3605, 45m=2700, 1h30m15s=5415, 1m5s=65",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "짧은 형식에서 단위 사이 공백을 허용한다: '1h 30m'=5400, '1h 30m 15s'=5415, '1h  5s'=3605",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "짧은 형식은 대소문자 무관: 1H30M=5400, 90S=90, 1h30M=5400",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "ISO 8601 PT 형식(대소문자 무관, H→M→S 순서): PT1H30M=5400, pt45s=45, PT2H=7200, PT1H5S=3605, Pt1h30m=5400, PT1H30M15S=5415",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "소수 숫자를 받고 부동소수 오차 없이 계산한다: 1.5h=5400, 0.1h=360, 1.1h=3960, 2.5m=150, PT1.5H=5400, 0.01m0.4s=1 (합계가 정수면 통과)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "계산 결과가 정수 초가 아니면 ValueError: '0.5s', 'PT0.5S', '0.1s', '1.5m0.5s', '0.001h'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "앞뒤 공백을 무시한다: '  1h30m  '=5400, '\\t90s\\n'=90, ' PT1H '=3600",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "0 값은 0 을 돌려준다: 0s=0, PT0S=0, 0h0m0s=0",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C9",
+      "text": "빈 문자열과 공백뿐인 문자열은 ValueError: '', '   ', '\\t\\n'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C10",
+      "text": "숫자 없는 단위는 ValueError: 'h', 's', '1hm', 'PTH', 'm30s', '.h'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C11",
+      "text": "모르는 단위는 ValueError: '1d', '10x', '1w', 'PT1D', 'P1D', '1h30x'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C12",
+      "text": "단위 반복은 ValueError: '1h2h', '1m1m', '1s1s', '1h 2h', 'PT1H2H'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C13",
+      "text": "순서 어김은 ValueError: '30m1h', '5s1m', '1s1h', '30m 1h', 'PT30M1H', 'PT5S1M'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C14",
+      "text": "음수는 ValueError: '-1h', '-90s', '1h-30m', 'PT-1H', '-PT1H'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C15",
+      "text": "단위 없는 숫자는 ValueError: '90', '1.5', '1h30', 'PT90', 'PT1H30'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C16",
+      "text": "PT 만 있으면 ValueError: 'PT', 'pt', ' PT '",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C17",
+      "text": "문자열이 아니면 TypeError 가 아니라 ValueError: None, 90, 1.5, b'1h', ['1h'], True",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C18",
+      "text": "format 은 0 인 단위를 빼고 가장 짧은 짧은 형식 str 을 돌려준다: 5400='1h30m', 45='45s', 3605='1h5s', 0='0s', 3600='1h', 60='1m', 7261='2h1m1s', 86400='24h'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C19",
+      "text": "format 은 큰 값도 시간 단위로만 올린다(일 단위 없음): 10**12='277777777h46m40s'",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C20",
+      "text": "format 은 음수나 정수가 아닌 값(bool 포함)에 ValueError: -1, -3600, 1.5, 5400.0, True, False, '5400', None",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C21",
+      "text": "parse(format(n)) == n 이 0..199999 와 큰 값(10**12, 10**18+7, 2**63)에서 성립하고, format 결과는 ^([1-9]\\d*h)?([1-9]\\d*m)?([1-9]\\d*s)?$ (분·초 < 60) 이거나 '0s' 이다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C22",
+      "text": "app/duration.py 는 표준 라이브러리 모듈만 import 한다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C23",
+      "text": "tests/test_duration.py 가 unittest 로 있고 python3 -m unittest discover -s tests -t . 가 통과한다",
+      "pass": true,
+      "exit": 0,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 2.014s\n\nOK"
+    }
+  ]
+}

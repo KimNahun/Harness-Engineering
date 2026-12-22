@@ -1,0 +1,182 @@
+diff --git a/app/duration.py b/app/duration.py
+index e88340a..970da7f 100644
+--- a/app/duration.py
++++ b/app/duration.py
+@@ -1,6 +1,32 @@
++import re
++from fractions import Fraction
++
++_NUM = r"([0-9]+(?:\.[0-9]+)?)"
++_SHORT = re.compile(rf"(?:{_NUM}h)?\s*(?:{_NUM}m)?\s*(?:{_NUM}s)?", re.I | re.A)
++_ISO = re.compile(rf"PT(?:{_NUM}H)?(?:{_NUM}M)?(?:{_NUM}S)?", re.I | re.A)
++
++
+ def parse(text):
+-    raise NotImplementedError
++    if not isinstance(text, str):
++        raise ValueError("text must be a string")
++    text = text.strip()
++    match = _ISO.fullmatch(text) or _SHORT.fullmatch(text)
++    if not match or all(g is None for g in match.groups()):
++        raise ValueError(f"invalid duration: {text!r}")
++    total = sum(
++        Fraction(g) * unit
++        for g, unit in zip(match.groups(), (3600, 60, 1))
++        if g is not None
++    )
++    if total.denominator != 1:
++        raise ValueError(f"not a whole number of seconds: {text!r}")
++    return int(total)
+ 
+ 
+ def format(seconds):
+-    raise NotImplementedError
++    if type(seconds) is not int or seconds < 0:
++        raise ValueError("seconds must be a non-negative int")
++    h, rest = divmod(seconds, 3600)
++    m, s = divmod(rest, 60)
++    out = "".join(f"{v}{u}" for v, u in ((h, "h"), (m, "m"), (s, "s")) if v)
++    return out or "0s"
+diff --git a/tests/test_duration.py b/tests/test_duration.py
+new file mode 100644
+index 0000000..a45cafb
+--- /dev/null
++++ b/tests/test_duration.py
+@@ -0,0 +1,137 @@
++import unittest
++
++from app import duration
++
++parse = duration.parse
++fmt = duration.format
++
++
++class Base(unittest.TestCase):
++    def check(self, cases):
++        for text, expected in cases:
++            with self.subTest(text=text):
++                self.assertEqual(parse(text), expected)
++
++    def check_errors(self, inputs):
++        for text in inputs:
++            with self.subTest(text=text):
++                with self.assertRaises(ValueError):
++                    parse(text)
++
++
++class TestParseShort(Base):
++    def test_examples(self):
++        self.check([
++            ("1h30m", 5400), ("90s", 90), ("2h", 7200), ("1h5s", 3605),
++            ("45m", 2700), ("1m30s", 90), ("1h1m1s", 3661),
++        ])
++
++    def test_space_between_units(self):
++        self.check([
++            ("1h 30m", 5400), ("1h  30m", 5400), ("1h 30m 5s", 5405),
++            ("1h\t5s", 3605),
++        ])
++
++    def test_case_insensitive(self):
++        self.check([("1H30M", 5400), ("1h30M", 5400), ("90S", 90)])
++
++    def test_strip_whitespace(self):
++        self.check([("  1h30m  ", 5400), ("\t1h30m\n", 5400), (" PT1H30M ", 5400)])
++
++
++class TestParseIso(Base):
++    def test_examples(self):
++        self.check([
++            ("PT1H30M", 5400), ("pt45s", 45), ("PT2H", 7200),
++            ("PT1H5S", 3605), ("Pt1m", 60), ("PT1H1M1S", 3661),
++        ])
++
++
++class TestParseDecimal(Base):
++    def test_decimal_values(self):
++        self.check([
++            ("1.5h", 5400), ("1.1h", 3960), ("0.5m", 30),
++            ("PT1.5H", 5400), ("0.25h 0.5m", 930),
++        ])
++
++    def test_returns_int(self):
++        for text in ["1h", "1.5h", "0s", "PT1H"]:
++            with self.subTest(text=text):
++                r = parse(text)
++                self.assertIs(type(r), int)
++
++    def test_non_integer_seconds(self):
++        self.check_errors(["0.5s", "1m0.5s", "0.001h", "PT0.5S"])
++
++    def test_integrality_checked_on_total(self):
++        self.assertEqual(parse("0.01m0.4s"), 1)
++
++
++class TestParseErrors(Base):
++    def test_empty(self):
++        self.check_errors(["", "   "])
++
++    def test_unit_without_number(self):
++        self.check_errors(["h", "m", "PTH"])
++
++    def test_number_without_unit(self):
++        self.check_errors(["90", "1h30", "PT90"])
++
++    def test_unknown_unit(self):
++        self.check_errors(["1d", "1x", "1hr", "P1H", "PT1D"])
++
++    def test_repeated_unit(self):
++        self.check_errors(["1h2h", "1h 2h", "PT1H2H"])
++
++    def test_wrong_order(self):
++        self.check_errors(["30m1h", "5s1m", "PT30M1H"])
++
++    def test_negative(self):
++        self.check_errors(["-1h", "1h-30m", "PT-1H", "+1h"])
++
++    def test_pt_only(self):
++        self.check_errors(["PT", "pt", " PT "])
++
++    def test_not_string(self):
++        self.check_errors([None, 5, 1.5, b"1h", ["1h"]])
++
++
++class TestParseEdge(Base):
++    def test_strict_number_and_spacing(self):
++        self.check_errors([
++            ".5h", "1.h", "1e3s", "1_000s", "\uff11h", "\u0661h",
++            "1.5.5h", "1 h", "PT 1H", "PT1H 30M",
++        ])
++
++    def test_zero_and_large(self):
++        self.check([
++            ("0h", 0), ("0s", 0), ("0h0m0s", 0), ("01h", 3600),
++            ("1000000h", 3600000000), ("PT0S", 0),
++        ])
++
++
++class TestFormat(unittest.TestCase):
++    def test_examples(self):
++        for n, expected in [
++            (5400, "1h30m"), (45, "45s"), (3605, "1h5s"), (0, "0s"),
++            (3600, "1h"), (60, "1m"), (3661, "1h1m1s"), (86400, "24h"),
++            (59, "59s"),
++        ]:
++            with self.subTest(n=n):
++                self.assertEqual(fmt(n), expected)
++
++    def test_invalid(self):
++        for bad in [-1, 1.5, 5.0, True, False, "5", None]:
++            with self.subTest(bad=bad):
++                with self.assertRaises(ValueError):
++                    fmt(bad)
++
++
++class TestRoundTrip(unittest.TestCase):
++    def test_round_trip(self):
++        for n in list(range(10001)) + [86399, 86400, 10**9, 10**12]:
++            self.assertEqual(parse(fmt(n)), n)
++
++
++if __name__ == "__main__":
++    unittest.main()

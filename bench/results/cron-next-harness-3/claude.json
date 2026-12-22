@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 310905,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.3103304500000001,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 30402,
+    "cache_read_input_tokens": 464273,
+    "output_tokens": 5639,
+    "output_tokens_details": {
+      "thinking_tokens": 195
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 30402,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1188,
+        "cache_read_input_tokens": 41250,
+        "cache_creation_input_tokens": 1059,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1059
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 54,
+      "outputTokens": 27851,
+      "cacheReadInputTokens": 620671,
+      "cacheCreationInputTokens": 70942,
+      "webSearchRequests": 0,
+      "costUSD": 1.1272861999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6992,
+      "cacheCreationEphemeral5mInputTokens": 40540,
+      "cacheCreationEphemeral1hInputTokens": 30402,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 1873,
+      "cacheReadInputTokens": 17390,
+      "cacheCreationInputTokens": 6270,
+      "webSearchRequests": 0,
+      "costUSD": 0.00189475,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 293,
+      "cacheCreationEphemeral5mInputTokens": 6270,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 8996,
+      "cacheReadInputTokens": 126170,
+      "cacheCreationInputTokens": 31413,
+      "webSearchRequests": 0,
+      "costUSD": 0.1811495,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 660,
+      "cacheCreationEphemeral5mInputTokens": 31413,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`nextRun(expr, from)` 구현을 마쳤고, 평가 1회차에 합격해 커밋했습니다 (`e6816eb`).\n\n- **크기:** full (계획 → 테스트 → 생성 → 평가를 모두 거쳤습니다)\n- **회차:** 1회\n- **최종 점수:** 8.8 / 10 (합격선 7.5). 요구 충족 9, 경계 처리 8, 단순성 9\n- **기준 통과:** 13개 중 13개. `node --test` 는 14개 모두 통과했습니다. 프로세스 시간대를 서울·뉴욕으로 바꿔도 결과는 UTC 기준으로 같습니다.\n- **바꾼 파일:**\n  - `src/cron.js`: 식을 칸마다 허용 값 집합으로 바꾸는 부분과, 하루씩 넘기며 찾는 부분으로 나눴습니다. 400년 안에 맞는 날이 없으면 `RangeError` 를 던집니다.\n  - `test/cron.test.js`: 새로 만들었습니다. 테스트 이름에 기준 번호 C1~C12 를 붙였습니다.\n\n**TASK.md 에 답이 없어 제가 정한 것** (바꾸려면 알려 주세요):\n1. `5/15` 처럼 범위 없이 쓴 간격은 `RangeError` 입니다. TASK.md 에는 `*/n` 과 `a-b/n` 만 적혀 있어서입니다.\n2. 일·요일 OR 규칙에서는 정확히 `*` 로 쓴 칸만 `*` 로 봅니다. `*/2` 는 조건이 있는 칸으로 보고 OR 을 적용합니다.\n3. 칸 사이에 공백이 여러 개 있거나 앞뒤에 공백이 있어도 받습니다.\n4. 범위의 양 끝에 이름을 쓸 수 있습니다 (`Mar-May`). 이름은 그 칸 것만 받습니다. 분 칸에 `MON` 을 쓰면 `RangeError` 입니다.\n5. `*/100` 처럼 간격이 범위보다 커도 유효하고, 시작값 하나만 맞습니다.\n6. 요일 7 은 범위나 목록 어디서든 일요일(0)로 봅니다.\n7. `expr` 가 문자열이 아닐 때 어떻게 되는지와, 식과 `from` 이 둘 다 잘못됐을 때 어느 오류가 먼저 나는지는 정하지 않았습니다.\n\n**남긴 것** (평가자가 제안했지만 합격이라 필수는 아닙니다):\n- 가정 1·2 는 직접 돌려 보면 맞게 동작하지만, 고정하는 회귀 테스트가 없습니다.\n- 59분·23시·12월 31일 같은 범위 끝 값이 맞는 경우와, 2100년(100년 단위 평년)을 넘는 2월 29일 테스트가 없습니다. 2100년 경우는 평가자가 직접 돌려 보니 결과가 맞았습니다.\n- 평가에서 나온 규칙 후보는 없습니다.\n\n남긴 것을 테스트로 추가하려면 `/harness` 로 다시 요청하면 됩니다.",
+  "ttft_ms": 1849,
+  "type": "result",
+  "duration_ms": 323779,
+  "ttft_stream_ms": 804,
+  "time_to_request_ms": 112,
+  "first_content_frame_ms": 805,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

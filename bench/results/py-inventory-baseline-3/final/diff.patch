@@ -1,0 +1,235 @@
+diff --git a/app/__pycache__/__init__.cpython-314.pyc b/app/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..7a6b784
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/app/__pycache__/inventory.cpython-314.pyc b/app/__pycache__/inventory.cpython-314.pyc
+new file mode 100644
+index 0000000..ce1f65d
+Binary files /dev/null and b/app/__pycache__/inventory.cpython-314.pyc differ
+diff --git a/app/inventory.py b/app/inventory.py
+index d335129..05f8ec8 100644
+--- a/app/inventory.py
++++ b/app/inventory.py
+@@ -2,21 +2,70 @@ class InsufficientStock(Exception):
+     pass
+ 
+ 
++_RESERVED = "reserved"
++_RELEASED = "released"
++_COMMITTED = "committed"
++
++
++def _check_qty(qty):
++    if isinstance(qty, bool) or not isinstance(qty, int) or qty <= 0:
++        raise ValueError(f"qty must be a positive integer, got {qty!r}")
++
++
+ class Inventory:
++    def __init__(self):
++        self._on_hand = {}
++        self._reserved = {}
++        # request_id -> [sku, qty, state]
++        self._requests = {}
++
+     def add_stock(self, sku, qty):
+-        raise NotImplementedError
++        _check_qty(qty)
++        self._on_hand[sku] = self._on_hand.get(sku, 0) + qty
+ 
+     def on_hand(self, sku):
+-        raise NotImplementedError
++        return self._on_hand.get(sku, 0)
+ 
+     def available(self, sku):
+-        raise NotImplementedError
++        return self.on_hand(sku) - self._reserved.get(sku, 0)
+ 
+     def reserve(self, sku, qty, request_id):
+-        raise NotImplementedError
++        _check_qty(qty)
++        existing = self._requests.get(request_id)
++        if existing is not None:
++            r_sku, r_qty, state = existing
++            if state != _RESERVED:
++                raise ValueError(f"request {request_id!r} is already {state}")
++            if r_sku != sku or r_qty != qty:
++                raise ValueError(
++                    f"request {request_id!r} was used for a different reservation"
++                )
++            return True
++        if self.available(sku) < qty:
++            raise InsufficientStock(
++                f"{sku!r}: requested {qty}, available {self.available(sku)}"
++            )
++        self._reserved[sku] = self._reserved.get(sku, 0) + qty
++        self._requests[request_id] = [sku, qty, _RESERVED]
++        return True
+ 
+     def release(self, request_id):
+-        raise NotImplementedError
++        entry = self._requests[request_id]  # KeyError for unknown id
++        sku, qty, state = entry
++        if state == _RELEASED:
++            return
++        if state == _COMMITTED:
++            raise ValueError(f"request {request_id!r} is already committed")
++        self._reserved[sku] -= qty
++        entry[2] = _RELEASED
+ 
+     def commit(self, request_id):
+-        raise NotImplementedError
++        entry = self._requests[request_id]  # KeyError for unknown id
++        sku, qty, state = entry
++        if state == _COMMITTED:
++            return
++        if state == _RELEASED:
++            raise ValueError(f"request {request_id!r} is already released")
++        self._reserved[sku] -= qty
++        self._on_hand[sku] -= qty
++        entry[2] = _COMMITTED
+diff --git a/tests/__pycache__/__init__.cpython-314.pyc b/tests/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..76d0529
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/tests/__pycache__/test_inventory.cpython-314.pyc b/tests/__pycache__/test_inventory.cpython-314.pyc
+new file mode 100644
+index 0000000..8dec0ef
+Binary files /dev/null and b/tests/__pycache__/test_inventory.cpython-314.pyc differ
+diff --git a/tests/test_inventory.py b/tests/test_inventory.py
+new file mode 100644
+index 0000000..e93c1c9
+--- /dev/null
++++ b/tests/test_inventory.py
+@@ -0,0 +1,132 @@
++import unittest
++
++from app.inventory import InsufficientStock, Inventory
++
++
++class InventoryTest(unittest.TestCase):
++    def setUp(self):
++        self.inv = Inventory()
++        self.inv.add_stock("A", 10)
++
++    def test_unknown_sku_is_zero(self):
++        self.assertEqual(self.inv.on_hand("X"), 0)
++        self.assertEqual(self.inv.available("X"), 0)
++
++    def test_add_stock_accumulates(self):
++        self.inv.add_stock("A", 5)
++        self.assertEqual(self.inv.on_hand("A"), 15)
++        self.assertEqual(self.inv.available("A"), 15)
++
++    def test_insufficient_stock_is_exception(self):
++        self.assertTrue(issubclass(InsufficientStock, Exception))
++
++    def test_reserve_reduces_available(self):
++        self.assertIs(self.inv.reserve("A", 4, "r1"), True)
++        self.assertEqual(self.inv.on_hand("A"), 10)
++        self.assertEqual(self.inv.available("A"), 6)
++
++    def test_reserve_insufficient(self):
++        with self.assertRaises(InsufficientStock):
++            self.inv.reserve("A", 11, "r1")
++        with self.assertRaises(InsufficientStock):
++            self.inv.reserve("X", 1, "r2")
++        self.assertEqual(self.inv.available("A"), 10)
++        # failed request_id is not recorded; can be reused
++        self.assertTrue(self.inv.reserve("A", 10, "r1"))
++        self.assertEqual(self.inv.available("A"), 0)
++
++    def test_reserve_exact_available(self):
++        self.inv.reserve("A", 10, "r1")
++        self.assertEqual(self.inv.available("A"), 0)
++        with self.assertRaises(InsufficientStock):
++            self.inv.reserve("A", 1, "r2")
++
++    def test_reserve_retry_is_idempotent(self):
++        self.inv.reserve("A", 4, "r1")
++        self.assertIs(self.inv.reserve("A", 4, "r1"), True)
++        self.assertEqual(self.inv.available("A"), 6)
++
++    def test_retry_idempotent_even_when_no_stock_left(self):
++        self.inv.reserve("A", 4, "r1")
++        self.inv.reserve("A", 6, "r2")
++        self.assertTrue(self.inv.reserve("A", 4, "r1"))
++        self.assertEqual(self.inv.available("A"), 0)
++
++    def test_reserve_same_id_different_args(self):
++        self.inv.add_stock("B", 10)
++        self.inv.reserve("A", 4, "r1")
++        with self.assertRaises(ValueError):
++            self.inv.reserve("A", 5, "r1")
++        with self.assertRaises(ValueError):
++            self.inv.reserve("B", 4, "r1")
++        self.assertEqual(self.inv.available("A"), 6)
++        self.assertEqual(self.inv.available("B"), 10)
++
++    def test_reserve_after_release_or_commit(self):
++        self.inv.reserve("A", 2, "r1")
++        self.inv.release("r1")
++        with self.assertRaises(ValueError):
++            self.inv.reserve("A", 2, "r1")
++        self.inv.reserve("A", 3, "r2")
++        self.inv.commit("r2")
++        with self.assertRaises(ValueError):
++            self.inv.reserve("A", 3, "r2")
++        self.assertEqual(self.inv.on_hand("A"), 7)
++        self.assertEqual(self.inv.available("A"), 7)
++
++    def test_release(self):
++        self.inv.reserve("A", 4, "r1")
++        self.assertIsNone(self.inv.release("r1"))
++        self.assertEqual(self.inv.available("A"), 10)
++        self.inv.release("r1")  # no-op
++        self.assertEqual(self.inv.available("A"), 10)
++        self.assertEqual(self.inv.on_hand("A"), 10)
++
++    def test_release_unknown(self):
++        with self.assertRaises(KeyError):
++            self.inv.release("nope")
++
++    def test_release_committed(self):
++        self.inv.reserve("A", 4, "r1")
++        self.inv.commit("r1")
++        with self.assertRaises(ValueError):
++            self.inv.release("r1")
++        self.assertEqual(self.inv.on_hand("A"), 6)
++        self.assertEqual(self.inv.available("A"), 6)
++
++    def test_commit(self):
++        self.inv.reserve("A", 4, "r1")
++        self.inv.reserve("A", 1, "r2")
++        self.inv.commit("r1")
++        self.assertEqual(self.inv.on_hand("A"), 6)
++        self.assertEqual(self.inv.available("A"), 5)
++        self.inv.commit("r1")  # no-op
++        self.assertEqual(self.inv.on_hand("A"), 6)
++        self.assertEqual(self.inv.available("A"), 5)
++
++    def test_commit_unknown(self):
++        with self.assertRaises(KeyError):
++            self.inv.commit("nope")
++
++    def test_commit_released(self):
++        self.inv.reserve("A", 4, "r1")
++        self.inv.release("r1")
++        with self.assertRaises(ValueError):
++            self.inv.commit("r1")
++        self.assertEqual(self.inv.on_hand("A"), 10)
++        self.assertEqual(self.inv.available("A"), 10)
++
++    def test_invalid_qty(self):
++        for bad in (0, -1, 1.5, 2.0, True, False, "3", None):
++            with self.subTest(qty=bad):
++                with self.assertRaises(ValueError):
++                    self.inv.add_stock("A", bad)
++                with self.assertRaises(ValueError):
++                    self.inv.reserve("A", bad, "bad")
++        self.assertEqual(self.inv.on_hand("A"), 10)
++        self.assertEqual(self.inv.available("A"), 10)
++        self.assertTrue(self.inv.reserve("A", 1, "bad"))
++
++
++if __name__ == "__main__":
++    unittest.main()

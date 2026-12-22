@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:11:33.586Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/csv.test.js:146:1\n✖ C22 test suite uses node:test and package.json test script runs it (0.335542ms)\n  Error: not implemented\n      at parseCsv (<tmp>/tmp.C7SkcXjwVF/csv-parse/src/csv.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.C7SkcXjwVF/csv-parse/test/csv.test.js:150:20)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/csv.test.js:153:1\n✖ C23 no external packages (0.19175ms)\n  Error: not implemented\n      at parseCsv (<tmp>/tmp.C7SkcXjwVF/csv-parse/src/csv.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.C7SkcXjwVF/csv-parse/test/csv.test.js:161:20)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/csv.test.js": "bf2678df6827ebcba4e3c6a0aaf3a6c0d5151a2a"
+  }
+}

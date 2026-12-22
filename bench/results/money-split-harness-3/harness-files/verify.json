@@ -1,0 +1,82 @@
+{
+  "at": "2026-12-22T05:21:03.975Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "결과는 ratios 와 길이가 같은 Number 정수 배열이고, 합은 언제나 total 과 정확히 같다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "각 몫은 total*ratio/비율합 의 내림이고, 남은 금액은 버린 소수 부분이 큰 항목부터 1원씩 받는다 (allocate(100,[1,2,3]) -> [17,33,50], allocate(5,[2,1]) -> [3,2])",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "소수 부분이 같으면 앞쪽 항목이 먼저 받는다 (allocate(10,[1,1,1]) -> [4,3,3], allocate(1,[1,1,1]) -> [1,0,0], allocate(10,[1,3]) -> [3,7])",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "total 이 음수여도 음의 무한대 쪽 내림 + 같은 분배 규칙을 쓴다 (allocate(-5,[1,1]) -> [-2,-3], allocate(-10,[1,1,1]) -> [-3,-3,-4])",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "비율이 0 인 항목은 total 이 0 이 아니어도 0 (음의 0 이 아닌 +0) 을 받는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "ratios 빈 배열, 음수 비율, 비율 합 0, 정수가 아닌 total(1.5, NaN, Infinity, 문자열), 유한한 숫자가 아닌 비율(NaN, Infinity, 문자열) 이면 RangeError 를 던진다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "입력 ratios 배열을 바꾸지 않고, 결과로 새 배열을 돌려준다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "total 이 Number.MAX_SAFE_INTEGER 수준이어도 몫과 합이 정확하다 (중간 곱이 안전 정수를 넘어도 오차 없음)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C9",
+      "text": "정수가 아닌 유한한 비율도 받아들인다 (allocate(10,[0.25,0.75]) -> [3,7], allocate(3,[0.1,0.1,0.1]) -> [1,1,1])",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C10",
+      "text": "test/ 아래에 node:test 로 쓴 테스트 파일이 있고 npm test 가 통과한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C6 RangeError: 음수 비율 (0.052958ms)\n✔ C6 RangeError: 비율 합 0 (0.056792ms)\n✔ C6 RangeError: 정수가 아닌 total (0.109791ms)\n✔ C6 RangeError: 유한한 숫자가 아닌 비율 (0.11475ms)\n✔ C7 입력 불변, 새 배열 반환, 얼린 배열 허용 (0.082208ms)\n✔ C8 MAX_SAFE_INTEGER 정확성 (0.067541ms)\n✔ C9 정수가 아닌 비율 (0.508ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 88.88775"
+    },
+    {
+      "id": "C11",
+      "text": "외부 패키지를 쓰지 않는다 (package.json 에 dependencies/devDependencies 없음, src 는 node: 내장 외 require 없음)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    }
+  ]
+}

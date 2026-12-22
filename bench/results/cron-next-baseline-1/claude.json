@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 68680,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.3401714,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 17262,
+    "cache_read_input_tokens": 152097,
+    "output_tokens": 8580,
+    "output_tokens_details": {
+      "thinking_tokens": 1091
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 17262,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 637,
+        "cache_read_input_tokens": 28885,
+        "cache_creation_input_tokens": 284,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 284
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 8580,
+      "cacheReadInputTokens": 152097,
+      "cacheCreationInputTokens": 17262,
+      "webSearchRequests": 0,
+      "costUSD": 0.3401714,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1091,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 17262,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I implemented `nextRun(expr, from)` in `src/cron.js` and added tests in `test/cron.test.js`. `npm test` passes all 14 tests. I haven't committed anything.\n\n**How it works**\n- It starts from the minute after `from` and walks forward year → month → day. For each day it checks the month, then the day/weekday condition, and returns the first hour and minute that match.\n- If nothing matches within 400 years, it throws `RangeError`. The calendar repeats every 400 years, so an expression with no match in that span never matches (e.g. `0 0 30 2 *`).\n- `0 0 29 2 *` correctly skips 2100, which isn't a leap year. Dates before 1970 and years 0–99 also give correct results.\n\n**Things the spec left open — please confirm these choices**\n1. **What counts as `*` for day and weekday:** only a field that is exactly `*` is treated as \"any\". So `0 0 */2 * 1` is an OR of \"every second day\" and \"Monday\". Classic cron (Vixie) treats any field starting with `*` as \"any\"; if you want that behaviour, it's a one-line change to `domStar`/`dowStar` in `parse()`.\n2. **Step on a single value (`a/n`, e.g. `5/10`):** the spec only lists `*/n` and `a-b/n`, so `a/n` throws `RangeError`. Classic cron reads it as \"from a to the end, every n\".\n3. **Name ranges:** names work inside ranges, e.g. `MON-FRI` or `JAN-MAR`.\n4. **Edge inputs:**\n   - A range written backwards, like `DEC-JAN`, throws `RangeError` because start > end.\n   - Something like `5-7` in the weekday field works and includes Sunday.\n   - If `expr` isn't a string, it throws `TypeError`.",
+  "ttft_ms": 1770,
+  "type": "result",
+  "duration_ms": 70028,
+  "ttft_stream_ms": 882,
+  "time_to_request_ms": 223,
+  "first_content_frame_ms": 883,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

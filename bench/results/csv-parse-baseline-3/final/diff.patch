@@ -1,0 +1,234 @@
+diff --git a/src/csv.js b/src/csv.js
+index ead3e32..8686bee 100644
+--- a/src/csv.js
++++ b/src/csv.js
+@@ -1,7 +1,109 @@
+ 'use strict';
+ 
++/**
++ * Parse CSV text into rows (arrays of strings), or objects when
++ * `options.header` is true.
++ *
++ * @param {string} text
++ * @param {{ header?: boolean }} [options]
++ * @returns {string[][] | Record<string, string>[]}
++ */
+ function parseCsv(text, options = {}) {
+-  throw new Error('not implemented');
++  if (typeof text !== 'string') {
++    throw new TypeError('parseCsv: text must be a string');
++  }
++  const rows = parseRows(text);
++  return options && options.header ? toObjects(rows) : rows;
++}
++
++function parseRows(input) {
++  const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
++  const len = text.length;
++  const rows = [];
++  if (len === 0) return rows;
++
++  let row = [];
++  let i = 0;
++
++  while (true) {
++    // Parse one field starting at i.
++    let field;
++    if (text[i] === '"') {
++      const start = i;
++      i++;
++      field = '';
++      let chunk = i;
++      while (true) {
++        const q = text.indexOf('"', i);
++        if (q === -1) {
++          throw new SyntaxError(`Unclosed quote starting at index ${start}`);
++        }
++        if (text[q + 1] === '"') {
++          field += text.slice(chunk, q + 1);
++          i = q + 2;
++          chunk = i;
++          continue;
++        }
++        field += text.slice(chunk, q);
++        i = q + 1;
++        break;
++      }
++      const c = text[i];
++      if (
++        i < len &&
++        c !== ',' &&
++        c !== '\n' &&
++        !(c === '\r' && text[i + 1] === '\n')
++      ) {
++        throw new SyntaxError(
++          `Unexpected character ${JSON.stringify(c)} after closing quote at index ${i}`
++        );
++      }
++    } else {
++      const start = i;
++      while (i < len) {
++        const c = text[i];
++        if (c === ',' || c === '\n' || (c === '\r' && text[i + 1] === '\n')) break;
++        i++;
++      }
++      field = text.slice(start, i);
++    }
++    row.push(field);
++
++    // Now at a delimiter, line break, or end of input.
++    if (i >= len) {
++      rows.push(row);
++      break;
++    }
++    if (text[i] === ',') {
++      i++;
++      continue; // a trailing comma yields an empty field (handled by loop)
++    }
++    // Line break.
++    i += text[i] === '\r' ? 2 : 1;
++    rows.push(row);
++    row = [];
++    if (i >= len) break; // a single trailing line break adds no empty row
++  }
++
++  return rows;
++}
++
++function toObjects(rows) {
++  if (rows.length === 0) return [];
++  const keys = rows[0];
++  const out = [];
++  for (let r = 1; r < rows.length; r++) {
++    const row = rows[r];
++    if (row.length !== keys.length) {
++      throw new RangeError(
++        `Row ${r + 1} has ${row.length} fields, expected ${keys.length}`
++      );
++    }
++    // fromEntries defines own properties, so keys like "__proto__" are safe.
++    out.push(Object.fromEntries(keys.map((k, j) => [k, row[j]])));
++  }
++  return out;
+ }
+ 
+ module.exports = { parseCsv };
+diff --git a/test/.gitkeep b/test/.gitkeep
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/test/csv.test.js b/test/csv.test.js
+new file mode 100644
+index 0000000..fc1e480
+--- /dev/null
++++ b/test/csv.test.js
+@@ -0,0 +1,110 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { parseCsv } = require('../src/csv.js');
++
++test('basic rows with \\n and \\r\\n', () => {
++  assert.deepEqual(parseCsv('a,b\nc,d'), [['a', 'b'], ['c', 'd']]);
++  assert.deepEqual(parseCsv('a,b\r\nc,d'), [['a', 'b'], ['c', 'd']]);
++  assert.deepEqual(parseCsv('a\r\nb\nc'), [['a'], ['b'], ['c']]);
++});
++
++test('empty input', () => {
++  assert.deepEqual(parseCsv(''), []);
++  assert.deepEqual(parseCsv('\uFEFF'), []);
++});
++
++test('single trailing newline does not add a row', () => {
++  assert.deepEqual(parseCsv('a,b\n'), [['a', 'b']]);
++  assert.deepEqual(parseCsv('a,b\r\n'), [['a', 'b']]);
++  assert.deepEqual(parseCsv('a\n\n'), [['a'], ['']]);
++  assert.deepEqual(parseCsv('\n'), [['']]);
++});
++
++test('empty lines in the middle become a row with one empty field', () => {
++  assert.deepEqual(parseCsv('a\n\nb'), [['a'], [''], ['b']]);
++});
++
++test('empty fields', () => {
++  assert.deepEqual(parseCsv(',,'), [['', '', '']]);
++  assert.deepEqual(parseCsv('a,\n,b'), [['a', ''], ['', 'b']]);
++  assert.deepEqual(parseCsv('a,'), [['a', '']]);
++  assert.deepEqual(parseCsv('""'), [['']]);
++  assert.deepEqual(parseCsv('"",""\n'), [['', '']]);
++});
++
++test('whitespace is preserved', () => {
++  assert.deepEqual(parseCsv(' a , b \t'), [[' a ', ' b \t']]);
++});
++
++test('quoted fields with commas, newlines and escaped quotes', () => {
++  assert.deepEqual(parseCsv('"a,b",c'), [['a,b', 'c']]);
++  assert.deepEqual(parseCsv('"a\nb",c'), [['a\nb', 'c']]);
++  assert.deepEqual(parseCsv('"a\r\nb",c\r\n'), [['a\r\nb', 'c']]);
++  assert.deepEqual(parseCsv('"say ""hi"""'), [['say "hi"']]);
++  assert.deepEqual(parseCsv('""""'), [['"']]);
++  assert.deepEqual(parseCsv('x,"a,""b""\nc"\r\ny,z'), [
++    ['x', 'a,"b"\nc'],
++    ['y', 'z'],
++  ]);
++});
++
++test('quote in the middle of an unquoted field is literal', () => {
++  assert.deepEqual(parseCsv('a"b,c'), [['a"b', 'c']]);
++  assert.deepEqual(parseCsv('ab"'), [['ab"']]);
++  assert.deepEqual(parseCsv(' "a"'), [[' "a"']]);
++});
++
++test('lone \\r is not a line break', () => {
++  assert.deepEqual(parseCsv('a\rb,c'), [['a\rb', 'c']]);
++});
++
++test('leading BOM is removed', () => {
++  assert.deepEqual(parseCsv('\uFEFFa,b'), [['a', 'b']]);
++  assert.deepEqual(parseCsv('\uFEFF"a",b'), [['a', 'b']]);
++  // only a leading BOM is stripped
++  assert.deepEqual(parseCsv('a,\uFEFFb'), [['a', '\uFEFFb']]);
++});
++
++test('SyntaxError on unclosed quote', () => {
++  assert.throws(() => parseCsv('"abc'), SyntaxError);
++  assert.throws(() => parseCsv('a,"b\nc'), SyntaxError);
++  assert.throws(() => parseCsv('"a""'), SyntaxError);
++  assert.throws(() => parseCsv('"'), SyntaxError);
++});
++
++test('SyntaxError on garbage after closing quote', () => {
++  assert.throws(() => parseCsv('"a"b'), SyntaxError);
++  assert.throws(() => parseCsv('"a" ,b'), SyntaxError);
++  assert.throws(() => parseCsv('"a"\rb'), SyntaxError);
++  assert.throws(() => parseCsv('x\n"a"x\n'), SyntaxError);
++});
++
++test('header option returns objects', () => {
++  assert.deepEqual(parseCsv('name,age\nkim,30\nlee,25\n', { header: true }), [
++    { name: 'kim', age: '30' },
++    { name: 'lee', age: '25' },
++  ]);
++  assert.deepEqual(parseCsv('a,b', { header: true }), []);
++  assert.deepEqual(parseCsv('', { header: true }), []);
++  assert.deepEqual(parseCsv('\uFEFFid\n1', { header: true }), [{ id: '1' }]);
++});
++
++test('header option does not touch prototypes', () => {
++  const [obj] = parseCsv('__proto__,x\n1,2', { header: true });
++  assert.equal(Object.getPrototypeOf(obj), Object.prototype);
++  assert.equal(obj.__proto__, '1');
++  assert.deepEqual(Object.keys(obj), ['__proto__', 'x']);
++});
++
++test('header option throws RangeError on column count mismatch', () => {
++  assert.throws(() => parseCsv('a,b\n1\n', { header: true }), RangeError);
++  assert.throws(() => parseCsv('a,b\n1,2,3', { header: true }), RangeError);
++  assert.throws(() => parseCsv('a,b\n1,2\n\n', { header: true }), RangeError);
++});
++
++test('header false/absent returns arrays', () => {
++  assert.deepEqual(parseCsv('a\n1', { header: false }), [['a'], ['1']]);
++  assert.deepEqual(parseCsv('a\n1'), [['a'], ['1']]);
++});

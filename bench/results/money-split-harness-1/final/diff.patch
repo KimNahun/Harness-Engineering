@@ -1,0 +1,156 @@
+diff --git a/src/allocate.js b/src/allocate.js
+index 7f92266..241f86c 100644
+--- a/src/allocate.js
++++ b/src/allocate.js
+@@ -1,7 +1,49 @@
+ 'use strict';
+ 
++// String(r) 의 십진 표기를 (BigInt 가수, 10 의 지수) 로 푼다.
++function parseDecimal(r) {
++  const [, int, frac = '', exp = '0'] = /^(\d+)(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(r));
++  return { mantissa: BigInt(int + frac), exp: Number(exp) - frac.length };
++}
++
++function floorDiv(a, b) {
++  const q = a / b;
++  return a % b < 0n ? q - 1n : q;
++}
++
+ function allocate(total, ratios) {
+-  throw new Error('not implemented');
++  if (!Number.isInteger(total)) throw new RangeError('total must be an integer');
++  if (ratios.length === 0) throw new RangeError('ratios must not be empty');
++  for (const r of ratios) {
++    if (typeof r !== 'number' || !Number.isFinite(r)) throw new RangeError('ratio must be a finite number');
++  }
++  for (const r of ratios) {
++    if (r < 0) throw new RangeError('ratio must not be negative');
++  }
++
++  const parsed = ratios.map(parseDecimal);
++  const minExp = Math.min(...parsed.map((p) => p.exp));
++  const weights = parsed.map((p) => p.mantissa * 10n ** BigInt(p.exp - minExp));
++  const W = weights.reduce((s, w) => s + w, 0n);
++  if (W === 0n) throw new RangeError('ratios must not sum to zero');
++
++  const T = BigInt(total);
++  const quotients = [];
++  const remainders = [];
++  for (const w of weights) {
++    const n = T * w;
++    const q = floorDiv(n, W);
++    quotients.push(q);
++    remainders.push(n - q * W);
++  }
++
++  const k = Number(T - quotients.reduce((s, q) => s + q, 0n));
++  const order = remainders
++    .map((rem, i) => i)
++    .sort((a, b) => (remainders[a] === remainders[b] ? a - b : remainders[a] > remainders[b] ? -1 : 1));
++  for (let j = 0; j < k; j++) quotients[order[j]] += 1n;
++
++  return quotients.map(Number);
+ }
+ 
+ module.exports = { allocate };
+diff --git a/test/allocate.test.js b/test/allocate.test.js
+new file mode 100644
+index 0000000..29045bd
+--- /dev/null
++++ b/test/allocate.test.js
+@@ -0,0 +1,95 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { allocate } = require('../src/allocate.js');
++
++const M = Number.MAX_SAFE_INTEGER;
++
++test('C1 기본 배분', () => {
++  assert.deepStrictEqual(allocate(100, [1, 1, 1]), [34, 33, 33]);
++  assert.deepStrictEqual(allocate(10, [1, 2, 4]), [1, 3, 6]);
++  assert.deepStrictEqual(allocate(7, [3]), [7]);
++  assert.deepStrictEqual(allocate(0, [1, 2]), [0, 0]);
++  assert.deepStrictEqual(allocate(2, [1, 1, 1]), [1, 1, 0]);
++});
++
++test('C2 음수 total 은 내림하고 소수 큰 순으로 남은 금액 배분', () => {
++  assert.deepStrictEqual(allocate(-5, [1, 1]), [-2, -3]);
++  assert.deepStrictEqual(allocate(-100, [1, 1, 1]), [-33, -33, -34]);
++  assert.deepStrictEqual(allocate(-7, [1, 0, 2]), [-2, 0, -5]);
++});
++
++test('C3 비율 0 항목은 +0', () => {
++  assert.deepStrictEqual(allocate(10, [0, 1, 1]), [0, 5, 5]);
++  assert.deepStrictEqual(allocate(1, [0, 1, 1]), [0, 1, 0]);
++  assert.deepStrictEqual(allocate(2, [0, 1, 1, 1]), [0, 1, 1, 0]);
++  assert.deepStrictEqual(allocate(-9, [0, 1]), [0, -9]);
++});
++
++test('C4 잘못된 입력은 RangeError', () => {
++  assert.throws(() => allocate(10, []), RangeError);
++  assert.throws(() => allocate(10, [-1, 2]), RangeError);
++  assert.throws(() => allocate(10, [0, 0]), RangeError);
++  for (const t of [1.5, NaN, Infinity, '5']) {
++    assert.throws(() => allocate(t, [1, 1]), RangeError, String(t));
++  }
++  for (const r of [NaN, Infinity, '1', null]) {
++    assert.throws(() => allocate(10, [1, r]), RangeError, String(r));
++  }
++});
++
++test('C5 입력 배열을 바꾸지 않는다', () => {
++  const ratios = Object.freeze([1, 2, 3]);
++  const out = allocate(10, ratios);
++  assert.deepStrictEqual(out, [2, 3, 5]);
++  assert.deepStrictEqual([...ratios], [1, 2, 3]);
++  assert.notStrictEqual(out, ratios);
++});
++
++test('C6 MAX_SAFE_INTEGER 정확한 값', () => {
++  assert.deepStrictEqual(allocate(M, [1, 1, 1]), [3002399751580331, 3002399751580330, 3002399751580330]);
++  assert.deepStrictEqual(allocate(M, [1, 2]), [3002399751580330, 6004799503160661]);
++  assert.deepStrictEqual(allocate(-M, [1, 1]), [-4503599627370495, -4503599627370496]);
++});
++
++test('C6 큰 금액 BigInt 검산', () => {
++  const floorDiv = (a, b) => { const q = a / b; return (a % b !== 0n && (a < 0n) !== (b < 0n)) ? q - 1n : q; };
++  const sets = [[1, 1, 1, 1, 1, 1, 1], [3, 7, 11], [1, M], [M - 1, M - 2, 1]];
++  for (const total of [M, -M]) {
++    for (const ratios of sets) {
++      const out = allocate(total, ratios);
++      assert.equal(out.length, ratios.length);
++      const T = BigInt(total);
++      const W = ratios.reduce((s, r) => s + BigInt(r), 0n);
++      assert.equal(out.reduce((s, v) => s + BigInt(v), 0n), T);
++      const info = ratios.map((r, i) => {
++        const n = T * BigInt(r);
++        const q = floorDiv(n, W);
++        const rem = n - q * W;
++        const extra = BigInt(out[i]) - q;
++        assert.ok(extra === 0n || extra === 1n, `몫 범위 ${total} ${ratios} #${i}`);
++        return { i, rem, extra };
++      });
++      for (const a of info) for (const b of info) {
++        if (a.extra === 1n && b.extra === 0n) {
++          assert.ok(a.rem > b.rem || (a.rem === b.rem && a.i < b.i), `순서 ${total} ${ratios}`);
++        }
++      }
++    }
++  }
++});
++
++test('C7 정수 아닌 비율은 십진 표기로 정확히 계산', () => {
++  assert.deepStrictEqual(allocate(3, [0.1, 0.2, 0.3]), [1, 1, 1]);
++  assert.deepStrictEqual(allocate(10, [0.1, 0.2, 0.3]), [2, 3, 5]);
++  assert.deepStrictEqual(allocate(10, [0.1, 0.2, 0.3]), allocate(10, [1, 2, 3]));
++  assert.deepStrictEqual(allocate(100, [0.5, 0.25, 0.25]), [50, 25, 25]);
++  assert.deepStrictEqual(allocate(5, [1e-7, 1e-7]), [3, 2]);
++  assert.deepStrictEqual(allocate(1, [1e300, 1]), [1, 0]);
++});
++
++test('C8 외부 패키지가 없고 allocate 만 export', () => {
++  const p = require('../package.json');
++  assert.deepStrictEqual(Object.keys({ ...p.dependencies, ...p.devDependencies }), []);
++  assert.deepStrictEqual(Object.keys(require('../src/allocate.js')), ['allocate']);
++});

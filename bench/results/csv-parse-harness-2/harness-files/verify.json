@@ -1,0 +1,89 @@
+{
+  "at": "2026-12-22T05:12:49.366Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "쉼표로 칸을, \\n 또는 \\r\\n 으로 행을 나눠 문자열 배열의 배열을 돌려준다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "큰따옴표로 감싼 칸 안의 쉼표·\\n·\\r\\n 은 칸 내용으로 남고, \"\" 는 따옴표 하나가 된다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "칸 앞뒤 공백은 그대로 두고, 빈 칸(따옴표 없는 빈 칸, \"\")은 '' 이다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "맨 끝 줄바꿈 하나(\\n 또는 \\r\\n)는 빈 행을 만들지 않고, 빈 문자열 입력은 [] 이다. 줄바꿈 두 개면 두 번째는 빈 행 [''] 이 된다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "맨 앞 BOM(\\uFEFF)은 지운다 (BOM 뒤 따옴표 칸도 정상 처리, BOM 만 있으면 [])",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "따옴표가 닫히지 않으면 SyntaxError 를 던진다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "닫는 따옴표 바로 뒤에 쉼표·줄바꿈(\\n, \\r\\n)·입력 끝이 아닌 글자가 오면 SyntaxError 를 던진다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "따옴표로 시작하지 않은 칸 중간의 \" 는 글자 그대로 둔다 (공백 뒤 따옴표도 칸 시작이 아니므로 그대로)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C9",
+      "text": "options.header 가 true 면 첫 행을 키로 쓴 일반 객체 배열을 돌려준다 (머리 행만 있거나 빈 입력이면 []). header 가 없거나 false 면 행 배열",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C10",
+      "text": "header 가 true 일 때 열 개수가 첫 행과 다른 행이 있으면 RangeError. header 가 아니면 열 개수가 달라도 그대로 돌려준다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C11",
+      "text": "\\n 이 뒤따르지 않는 단독 \\r 은 따옴표 밖에서도 행 구분이 아니라 글자다 (가정 A1)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C12",
+      "text": "test/ 에 node:test 로 쓴 테스트가 C1~C11 을 각각 이름에 담아 확인하고, npm test(node --test)가 통과한다. 외부 패키지 없음",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C5 맨 앞 BOM 제거, BOM 만 있으면 [] (0.070084ms)\n✔ C6 닫히지 않은 따옴표는 SyntaxError (0.192166ms)\n✔ C7 닫는 따옴표 뒤에 다른 글자가 오면 SyntaxError (0.081208ms)\n✔ C8 따옴표로 시작하지 않은 칸의 따옴표는 글자 그대로 (0.052958ms)\n✔ C9 header 옵션은 일반 객체 배열을 돌려준다 (0.158334ms)\n✔ C10 header 에서 열 개수가 다르면 RangeError, 아니면 허용 (0.164417ms)\n✔ C11 단독 \\r 은 글자다 (0.055083ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 88.67925"
+    }
+  ]
+}

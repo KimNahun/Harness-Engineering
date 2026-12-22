@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: 겹치는 구간 합치기
+ok 1 - 겹치는 구간 합치기
+  ---
+  duration_ms: 1.421792
+  type: 'test'
+  ...
+# Subtest: 맞닿은 구간 합치기
+ok 2 - 맞닿은 구간 합치기
+  ---
+  duration_ms: 0.067708
+  type: 'test'
+  ...
+# Subtest: 떨어진 구간은 그대로, 정렬
+ok 3 - 떨어진 구간은 그대로, 정렬
+  ---
+  duration_ms: 0.058167
+  type: 'test'
+  ...
+# Subtest: 포함된 구간
+ok 4 - 포함된 구간
+  ---
+  duration_ms: 0.065584
+  type: 'test'
+  ...
+# Subtest: 자정을 넘는 구간 나누기
+ok 5 - 자정을 넘는 구간 나누기
+  ---
+  duration_ms: 0.073125
+  type: 'test'
+  ...
+# Subtest: 자정 넘는 구간과 아침 구간 합치기
+ok 6 - 자정 넘는 구간과 아침 구간 합치기
+  ---
+  duration_ms: 0.063375
+  type: 'test'
+  ...
+# Subtest: 끝이 00:00 이면 자정까지
+ok 7 - 끝이 00:00 이면 자정까지
+  ---
+  duration_ms: 0.049209
+  type: 'test'
+  ...
+# Subtest: 24:00 끝 허용
+ok 8 - 24:00 끝 허용
+  ---
+  duration_ms: 0.064042
+  type: 'test'
+  ...
+# Subtest: 빈 배열
+ok 9 - 빈 배열
+  ---
+  duration_ms: 0.07725
+  type: 'test'
+  ...
+# Subtest: 형식 오류 → RangeError
+ok 10 - 형식 오류 → RangeError
+  ---
+  duration_ms: 0.252334
+  type: 'test'
+  ...
+# Subtest: 시·분 범위 오류 → RangeError
+ok 11 - 시·분 범위 오류 → RangeError
+  ---
+  duration_ms: 0.091209
+  type: 'test'
+  ...
+# Subtest: 시작=끝 → RangeError
+ok 12 - 시작=끝 → RangeError
+  ---
+  duration_ms: 0.05425
+  type: 'test'
+  ...
+# Subtest: 입력을 바꾸지 않는다
+ok 13 - 입력을 바꾸지 않는다
+  ---
+  duration_ms: 0.05825
+  type: 'test'
+  ...
+# Subtest: 여러 구간 사슬 합치기
+ok 14 - 여러 구간 사슬 합치기
+  ---
+  duration_ms: 0.050917
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85.583583

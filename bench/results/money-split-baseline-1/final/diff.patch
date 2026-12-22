@@ -1,0 +1,158 @@
+diff --git a/src/allocate.js b/src/allocate.js
+index 7f92266..0b5937a 100644
+--- a/src/allocate.js
++++ b/src/allocate.js
+@@ -1,7 +1,67 @@
+ 'use strict';
+ 
++// 유한한 double 을 정확한 유리수 mant * 2^exp (mant, exp 정수) 로 분해한다.
++function decompose(x) {
++  if (x === 0) return { mant: 0n, exp: 0 };
++  const view = new DataView(new ArrayBuffer(8));
++  view.setFloat64(0, x);
++  const hi = view.getUint32(0);
++  const lo = view.getUint32(4);
++  const biased = (hi >>> 20) & 0x7ff;
++  let mant = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo);
++  let exp;
++  if (biased === 0) {
++    exp = -1074; // 비정규수
++  } else {
++    mant |= 1n << 52n;
++    exp = biased - 1075;
++  }
++  return { mant, exp };
++}
++
++// 음의 무한대 쪽 내림 나눗셈 (d > 0)
++function floorDiv(n, d) {
++  const q = n / d;
++  return n % d < 0n ? q - 1n : q;
++}
++
+ function allocate(total, ratios) {
+-  throw new Error('not implemented');
++  if (!Array.isArray(ratios)) throw new TypeError('ratios must be an array');
++  if (ratios.length === 0) throw new RangeError('ratios must not be empty');
++  if (!Number.isInteger(total)) throw new RangeError('total must be an integer');
++  for (const r of ratios) {
++    if (typeof r !== 'number' || !Number.isFinite(r)) {
++      throw new RangeError('ratios must be finite numbers');
++    }
++    if (r < 0) throw new RangeError('ratios must not be negative');
++  }
++
++  // 모든 비율을 공통 분모 2^-minExp 로 맞춰 정확한 BigInt 정수로 만든다.
++  const parts = ratios.map(decompose);
++  const minExp = Math.min(...parts.map((p) => p.exp));
++  const weights = parts.map((p) => p.mant << BigInt(p.exp - minExp));
++  const sum = weights.reduce((a, b) => a + b, 0n);
++  if (sum === 0n) throw new RangeError('sum of ratios must be greater than 0');
++
++  const T = BigInt(total);
++  const shares = [];
++  const rems = [];
++  let allocated = 0n;
++  for (const w of weights) {
++    const num = T * w;
++    const q = floorDiv(num, sum);
++    shares.push(q);
++    rems.push(num - q * sum); // 0 <= rem < sum, 버린 소수 부분 * sum
++    allocated += q;
++  }
++
++  let leftover = Number(T - allocated); // 0 <= leftover < ratios.length
++  const order = rems
++    .map((rem, i) => i)
++    .sort((a, b) => (rems[a] > rems[b] ? -1 : rems[a] < rems[b] ? 1 : a - b));
++  for (let k = 0; k < leftover; k++) shares[order[k]] += 1n;
++
++  return shares.map((s) => Number(s));
+ }
+ 
+ module.exports = { allocate };
+diff --git a/test/.gitkeep b/test/.gitkeep
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/test/allocate.test.js b/test/allocate.test.js
+new file mode 100644
+index 0000000..6aae159
+--- /dev/null
++++ b/test/allocate.test.js
+@@ -0,0 +1,76 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { allocate } = require('../src/allocate');
++
++const sum = (a) => a.reduce((x, y) => x + y, 0);
++
++test('기본 분배', () => {
++  assert.deepEqual(allocate(100, [1, 1, 1]), [34, 33, 33]);
++  assert.deepEqual(allocate(10, [1, 2, 3, 4]), [1, 2, 3, 4]);
++  assert.deepEqual(allocate(5, [1, 1]), [3, 2]);
++  assert.deepEqual(allocate(0, [1, 2]), [0, 0]);
++  assert.deepEqual(allocate(7, [5]), [7]);
++});
++
++test('소수 부분이 큰 순서로 남은 금액을 준다', () => {
++  // 11*[1,2]/3 = 3.67, 7.33 → [3,7] + 1 → [4,7]
++  assert.deepEqual(allocate(11, [1, 2]), [4, 7]);
++  // 10*[3,3,1]/7 = 4.285, 4.285, 1.428 → [4,4,1], 남은 1 은 3번째(소수 .428 가 가장 큼)
++  assert.deepEqual(allocate(10, [3, 3, 1]), [4, 4, 2]);
++  // 동률이면 앞쪽 먼저
++  assert.deepEqual(allocate(2, [1, 1, 1]), [1, 1, 0]);
++});
++
++test('음수 total', () => {
++  assert.deepEqual(allocate(-5, [1, 1]), [-2, -3]);
++  assert.deepEqual(allocate(-100, [1, 1, 1]), [-33, -33, -34]);
++  assert.deepEqual(allocate(-1, [1, 1, 1]), [0, 0, -1]);
++  assert.equal(sum(allocate(-12345, [3, 7, 11])), -12345);
++});
++
++test('비율 0 인 항목은 0 을 받는다', () => {
++  assert.deepEqual(allocate(5, [0, 1, 0, 1]), [0, 3, 0, 2]);
++  assert.deepEqual(allocate(-5, [1, 0, 1]), [-2, 0, -3]);
++  assert.deepEqual(allocate(3, [0, 1]), [0, 3]);
++});
++
++test('소수 비율', () => {
++  assert.deepEqual(allocate(100, [0.1, 0.2, 0.7]), [10, 20, 70]);
++  assert.deepEqual(allocate(1, [0.5, 0.5]), [1, 0]);
++  assert.equal(sum(allocate(1000, [0.1, 0.3, Math.PI, 1e-300])), 1000);
++});
++
++test('큰 금액에서도 합이 정확하다', () => {
++  const M = Number.MAX_SAFE_INTEGER;
++  for (const ratios of [[1, 1, 1], [1, 2, 3, 4, 5, 6, 7], [0.1, 0.2, 0.3], [1e300, 1, 1e-300], [3, 0, 7]]) {
++    for (const t of [M, -M, M - 1]) {
++      const r = allocate(t, ratios);
++      assert.equal(r.reduce((a, b) => a + BigInt(b), 0n), BigInt(t), `${t} ${ratios}`);
++      r.forEach((v) => assert.ok(Number.isSafeInteger(v)));
++    }
++  }
++  assert.deepEqual(allocate(M, [1, 1]), [4503599627370496, 4503599627370495]);
++  assert.deepEqual(allocate(M, [1, 0, 1e300]), [0, 0, M]);
++});
++
++test('입력 배열을 바꾸지 않는다', () => {
++  const ratios = [3, 1, 2];
++  const copy = ratios.slice();
++  allocate(100, ratios);
++  assert.deepEqual(ratios, copy);
++});
++
++test('잘못된 입력은 RangeError', () => {
++  assert.throws(() => allocate(10, []), RangeError);
++  assert.throws(() => allocate(10, [1, -1]), RangeError);
++  assert.throws(() => allocate(10, [0, 0]), RangeError);
++  assert.throws(() => allocate(1.5, [1]), RangeError);
++  assert.throws(() => allocate(NaN, [1]), RangeError);
++  assert.throws(() => allocate(Infinity, [1]), RangeError);
++  assert.throws(() => allocate('10', [1]), RangeError);
++  assert.throws(() => allocate(10, [1, NaN]), RangeError);
++  assert.throws(() => allocate(10, [1, Infinity]), RangeError);
++  assert.throws(() => allocate(10, [1, '2']), RangeError);
++});

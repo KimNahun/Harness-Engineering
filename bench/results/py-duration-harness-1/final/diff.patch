@@ -1,0 +1,173 @@
+diff --git a/app/__pycache__/__init__.cpython-314.pyc b/app/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..b754a99
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/app/__pycache__/duration.cpython-314.pyc b/app/__pycache__/duration.cpython-314.pyc
+new file mode 100644
+index 0000000..34b1051
+Binary files /dev/null and b/app/__pycache__/duration.cpython-314.pyc differ
+diff --git a/app/duration.py b/app/duration.py
+index e88340a..ae20972 100644
+--- a/app/duration.py
++++ b/app/duration.py
+@@ -1,6 +1,31 @@
++import re
++from fractions import Fraction
++
++_NUM = r"([0-9]+(?:\.[0-9]+)?)"
++_PATTERN = re.compile(
++    rf"(?:pt(?!\s))?(?:{_NUM}h)?\s*(?:{_NUM}m)?\s*(?:{_NUM}s)?",
++    re.IGNORECASE,
++)
++_UNITS = (3600, 60, 1)
++
++
+ def parse(text):
+-    raise NotImplementedError
++    if type(text) is not str:
++        raise ValueError(f"duration must be a string: {text!r}")
++    match = _PATTERN.fullmatch(text.strip())
++    if not match or all(g is None for g in match.groups()):
++        raise ValueError(f"invalid duration: {text!r}")
++    total = sum(Fraction(g) * u for g, u in zip(match.groups(), _UNITS) if g)
++    if total.denominator != 1:
++        raise ValueError(f"not a whole number of seconds: {text!r}")
++    return int(total)
+ 
+ 
+ def format(seconds):
+-    raise NotImplementedError
++    if type(seconds) is not int or seconds < 0:
++        raise ValueError(f"seconds must be a non-negative int: {seconds!r}")
++    hours, rest = divmod(seconds, 3600)
++    minutes, secs = divmod(rest, 60)
++    parts = [f"{hours}h" if hours else "", f"{minutes}m" if minutes else "",
++             f"{secs}s" if secs else ""]
++    return "".join(parts) or "0s"
+diff --git a/tests/__pycache__/__init__.cpython-314.pyc b/tests/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..df921d6
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/tests/__pycache__/test_duration.cpython-314.pyc b/tests/__pycache__/test_duration.cpython-314.pyc
+new file mode 100644
+index 0000000..b2c6651
+Binary files /dev/null and b/tests/__pycache__/test_duration.cpython-314.pyc differ
+diff --git a/tests/test_duration.py b/tests/test_duration.py
+new file mode 100644
+index 0000000..fe3a046
+--- /dev/null
++++ b/tests/test_duration.py
+@@ -0,0 +1,113 @@
++import ast
++import re
++import sys
++import unittest
++from pathlib import Path
++
++from app.duration import format as fmt
++from app.duration import parse
++
++
++class TestParse(unittest.TestCase):
++    def assertParses(self, cases):
++        for text, want in cases.items():
++            with self.subTest(text=text):
++                got = parse(text)
++                self.assertEqual(got, want)
++                self.assertIs(type(got), int)
++
++    def assertRaisesValue(self, parse_fn, values):
++        for x in values:
++            with self.subTest(value=x):
++                with self.assertRaises(ValueError):
++                    parse_fn(x)
++
++    def test_c1_short_form(self):
++        self.assertParses({
++            "1h30m": 5400, "90s": 90, "2h": 7200, "1h5s": 3605,
++            "1h 30m": 5400, "1h  30m 5s": 5405, "1H30M": 5400,
++            "1h30M5S": 5405, "30m": 1800, "0s": 0, "0h": 0,
++        })
++
++    def test_c2_iso_form(self):
++        self.assertParses({
++            "PT1H30M": 5400, "pt45s": 45, "PT2H": 7200, "PT1H5S": 3605,
++            "PT1M": 60, "PT1H30M5S": 5405, "pT1h30M": 5400, "PT0S": 0,
++        })
++
++    def test_c3_fractions_exact(self):
++        self.assertParses({
++            "1.5h": 5400, "PT1.5H": 5400, "0.5m": 30, "2.25m": 135,
++            "1.5H": 5400,
++            "100000000000000000001s": 10**20 + 1,
++            "1000000000000000000000h": 3600 * 10**21,
++        })
++
++    def test_c3_non_integer_total(self):
++        self.assertRaisesValue(
++            parse, ["0.5s", "1.0000000000000001h", "1h0.5s", "PT0.5S", "0.001m"])
++
++    def test_c4_surrounding_whitespace(self):
++        self.assertParses({"  1h30m  ": 5400, "\t90s\n": 90, " PT45S ": 45})
++
++    def test_c5_invalid_inputs(self):
++        self.assertRaisesValue(parse, [
++            "", "   ", "h", "hm", "1x", "1d", "5ms", "1h2h", "1s1s", "30m1h",
++            "1s1m", "1s1h", "-1h", "-5s", "1h-30m", "PT-1H", "90", "1h30",
++            "PT1H30", "PT", "pt", " PT ", "P1D", "PT1H2H", "PT30M1H",
++            None, 90, 1.5, b"1h", ["1h"],
++        ])
++
++    def test_c11_boundaries(self):
++        self.assertEqual(parse("0.01m0.4s"), 1)
++        self.assertEqual(parse("0.5m30s"), 60)
++        self.assertRaisesValue(parse, [
++            "1 h", "1h 30 m", "+1h", "1e3s", ".5h", "1.h", "1,5h", "1..5h",
++            "PT 1H", "P T1H", "1hPT",
++        ])
++
++
++class TestFormat(unittest.TestCase):
++    def test_c6_format(self):
++        cases = {
++            5400: "1h30m", 45: "45s", 3605: "1h5s", 0: "0s", 3600: "1h",
++            60: "1m", 7260: "2h1m", 86400: "24h", 3661: "1h1m1s", 59: "59s",
++            10**12: "277777777h46m40s",
++        }
++        for n, want in cases.items():
++            with self.subTest(n=n):
++                self.assertEqual(fmt(n), want)
++
++    def test_c7_format_invalid(self):
++        for x in [-1, -3600, True, False, 1.0, 1.5, "60", None]:
++            with self.subTest(value=x):
++                with self.assertRaises(ValueError):
++                    fmt(x)
++
++    def test_c8_roundtrip(self):
++        pat = re.compile(r"(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?")
++        for n in list(range(0, 100000)) + [10**6, 10**12, 2**63, 10**20 + 1]:
++            s = fmt(n)
++            m = pat.fullmatch(s)
++            self.assertTrue(s and m, (n, s))
++            self.assertLess(int(m.group(2) or 0), 60, (n, s))
++            self.assertLess(int(m.group(3) or 0), 60, (n, s))
++            self.assertEqual(parse(s), n, (n, s))
++
++
++class TestSource(unittest.TestCase):
++    def test_c9_stdlib_only(self):
++        src = Path(__file__).resolve().parent.parent / "app" / "duration.py"
++        tree = ast.parse(src.read_text())
++        mods = set()
++        for n in ast.walk(tree):
++            if isinstance(n, ast.ImportFrom) and n.level == 0:
++                mods.add((n.module or "").split(".")[0])
++            elif isinstance(n, ast.Import):
++                mods.update(a.name.split(".")[0] for a in n.names)
++        bad = [m for m in mods if m and m not in sys.stdlib_module_names]
++        self.assertEqual(bad, [])
++
++
++if __name__ == "__main__":
++    unittest.main()

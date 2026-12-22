@@ -1,0 +1,219 @@
+diff --git a/app/__pycache__/__init__.cpython-314.pyc b/app/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..e266d5a
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/app/__pycache__/wrap.cpython-314.pyc b/app/__pycache__/wrap.cpython-314.pyc
+new file mode 100644
+index 0000000..4fdb2f7
+Binary files /dev/null and b/app/__pycache__/wrap.cpython-314.pyc differ
+diff --git a/app/wrap.py b/app/wrap.py
+index f5a848e..504f71a 100644
+--- a/app/wrap.py
++++ b/app/wrap.py
+@@ -1,2 +1,55 @@
++import unicodedata
++
++
++def _char_width(c):
++    return 2 if unicodedata.east_asian_width(c) in ("W", "F") else 1
++
++
++def _width(s):
++    return sum(_char_width(c) for c in s)
++
++
++def _wrap_paragraph(paragraph, width):
++    words = paragraph.replace("\t", " ").split(" ")
++    lines = []
++    cur = ""
++    cur_w = 0
++    for word in filter(None, words):
++        word_w = _width(word)
++        if word_w > width:
++            if cur:
++                lines.append(cur)
++            cur = ""
++            cur_w = 0
++            for c in word:
++                w = _char_width(c)
++                if cur_w + w > width:
++                    lines.append(cur)
++                    cur = ""
++                    cur_w = 0
++                cur += c
++                cur_w += w
++        elif not cur:
++            cur, cur_w = word, word_w
++        elif cur_w + 1 + word_w <= width:
++            cur += " " + word
++            cur_w += 1 + word_w
++        else:
++            lines.append(cur)
++            cur, cur_w = word, word_w
++    if cur:
++        lines.append(cur)
++    return lines or [""]
++
++
+ def wrap(text, width):
+-    raise NotImplementedError
++    if isinstance(width, bool) or not isinstance(width, int) or width < 2:
++        raise ValueError("width must be an int >= 2")
++    if not isinstance(text, str):
++        raise TypeError("text must be str")
++    if text == "":
++        return []
++    lines = []
++    for paragraph in text.split("\n"):
++        lines.extend(_wrap_paragraph(paragraph, width))
++    return lines
+diff --git a/tests/__pycache__/__init__.cpython-314.pyc b/tests/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..d1d3c74
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/tests/__pycache__/test_wrap.cpython-314.pyc b/tests/__pycache__/test_wrap.cpython-314.pyc
+new file mode 100644
+index 0000000..c0f8c26
+Binary files /dev/null and b/tests/__pycache__/test_wrap.cpython-314.pyc differ
+diff --git a/tests/test_wrap.py b/tests/test_wrap.py
+new file mode 100644
+index 0000000..6deb2e8
+--- /dev/null
++++ b/tests/test_wrap.py
+@@ -0,0 +1,136 @@
++import ast
++import sys
++import unicodedata
++import unittest
++from pathlib import Path
++
++from app.wrap import wrap
++
++SRC = Path(__file__).resolve().parent.parent / "app" / "wrap.py"
++
++
++def width_of(s):
++    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in s)
++
++
++class WrapTest(unittest.TestCase):
++    def test_c01_example(self):
++        self.assertEqual(wrap("안녕하세요 world", 10), ["안녕하세요", "world"])
++
++    def test_c02_east_asian_width(self):
++        self.assertEqual(wrap("ＡＢＣ", 4), ["ＡＢ", "Ｃ"])
++        self.assertEqual(wrap("①①①①①", 4), ["①①①①", "①"])
++        self.assertEqual(wrap("가나 ab", 7), ["가나 ab"])
++        self.assertEqual(wrap("가나 ab", 6), ["가나", "ab"])
++
++    def test_c03_greedy_and_exact_fit(self):
++        self.assertEqual(wrap("ab cd", 5), ["ab cd"])
++        self.assertEqual(wrap("ab cd", 4), ["ab", "cd"])
++        self.assertEqual(wrap("aa bb cc dd", 5), ["aa bb", "cc dd"])
++
++    def test_c04_tab_separator(self):
++        self.assertEqual(wrap("ab\tcd", 4), ["ab", "cd"])
++        self.assertEqual(wrap("a\t\tb", 10), ["a b"])
++        self.assertEqual(wrap("a\tb", 10), ["a b"])
++
++    def test_c05_collapse_spaces(self):
++        self.assertEqual(wrap("  a   b  ", 10), ["a b"])
++        self.assertEqual(wrap(" \t a \t b \t ", 10), ["a b"])
++        self.assertEqual(wrap("aa    bb", 4), ["aa", "bb"])
++
++    def test_c06_long_word_split(self):
++        self.assertEqual(wrap("abcdefghij", 4), ["abcd", "efgh", "ij"])
++        self.assertEqual(wrap("가나다라", 4), ["가나", "다라"])
++
++    def test_c07_wide_char_moves_to_next_line(self):
++        self.assertEqual(wrap("가나다", 5), ["가나", "다"])
++        self.assertEqual(wrap("a가나다", 4), ["a가", "나다"])
++        self.assertEqual(wrap("ab가", 3), ["ab", "가"])
++
++    def test_c08_continue_after_last_piece(self):
++        self.assertEqual(wrap("abcdefg hi", 5), ["abcde", "fg hi"])
++        self.assertEqual(wrap("가나다라마 x", 4), ["가나", "다라", "마 x"])
++        self.assertEqual(wrap("abcdefg hijk", 5), ["abcde", "fg", "hijk"])
++
++    def test_c09_long_word_starts_on_new_line(self):
++        self.assertEqual(wrap("a bcdefghijk", 5), ["a", "bcdef", "ghijk"])
++        self.assertEqual(wrap("ab 가나다", 5), ["ab", "가나", "다"])
++
++    def test_c10_newline_paragraphs(self):
++        self.assertEqual(wrap("ab\ncd", 10), ["ab", "cd"])
++        self.assertEqual(wrap("가나 다\nab cd", 6), ["가나", "다", "ab cd"])
++
++    def test_c11_empty_paragraphs(self):
++        self.assertEqual(wrap("a\n\nb", 10), ["a", "", "b"])
++        self.assertEqual(wrap("a\n \t \nb", 10), ["a", "", "b"])
++        self.assertEqual(wrap("a\n\n\nb", 10), ["a", "", "", "b"])
++        self.assertEqual(wrap("   ", 10), [""])
++
++    def test_c12_leading_trailing_newline(self):
++        self.assertEqual(wrap("a\n", 10), ["a", ""])
++        self.assertEqual(wrap("\n", 10), ["", ""])
++        self.assertEqual(wrap("\na", 10), ["", "a"])
++
++    def test_c13_empty_text(self):
++        self.assertEqual(wrap("", 10), [])
++        self.assertEqual(wrap("", 2), [])
++
++    def test_c14_invalid_width(self):
++        for w in (1, 0, -1, -10, 2.0, 3.0, True, False, "3", None):
++            with self.subTest(width=w):
++                with self.assertRaises(ValueError):
++                    wrap("ab", w)
++        with self.assertRaises(ValueError):
++            wrap("", 1)
++        with self.assertRaises(ValueError):
++            wrap(None, 1)
++
++    def test_c15_width_bounds(self):
++        self.assertEqual(wrap("가나", 2), ["가", "나"])
++        self.assertEqual(wrap("abc", 2), ["ab", "c"])
++        self.assertEqual(wrap("a b c", 10**9), ["a b c"])
++
++    def test_c16_invalid_text_type(self):
++        for t in (None, 123, b"ab", ["a"]):
++            with self.subTest(text=t):
++                with self.assertRaises(TypeError):
++                    wrap(t, 5)
++
++    def test_c17_other_whitespace_is_ordinary(self):
++        self.assertEqual(wrap("a\u3000b", 10), ["a\u3000b"])
++        self.assertEqual(wrap("a\u3000b", 3), ["a\u3000", "b"])
++        self.assertEqual(wrap("a\u00a0b", 10), ["a\u00a0b"])
++
++    def test_c18_properties(self):
++        samples = [
++            "안녕하세요 world 가나다라마바사 abcdefghijklmn x y",
++            "  여러   공백\t탭\t\t섞인  문장 ＡＢＣ ①② ",
++            "a가b나c다d라e마 fg 하",
++        ]
++        for s in samples:
++            for n in range(2, 13):
++                with self.subTest(text=s, width=n):
++                    r = wrap(s, n)
++                    self.assertIsInstance(r, list)
++                    for line in r:
++                        self.assertIsInstance(line, str)
++                        self.assertLessEqual(width_of(line), n)
++                        self.assertEqual(line, line.strip(" \t"))
++                        self.assertNotIn("  ", line)
++                        self.assertNotIn("\t", line)
++                    self.assertEqual("".join("".join(r).split()), "".join(s.split()))
++
++    def test_c19_stdlib_only(self):
++        tree = ast.parse(SRC.read_text(encoding="utf-8"))
++        mods = set()
++        for n in ast.walk(tree):
++            if isinstance(n, ast.Import):
++                mods |= {a.name.split(".")[0] for a in n.names}
++            elif isinstance(n, ast.ImportFrom):
++                self.assertEqual(n.level, 0)
++                mods.add((n.module or "").split(".")[0])
++        self.assertLessEqual(mods - {"__future__"}, set(sys.stdlib_module_names))
++
++
++if __name__ == "__main__":
++    unittest.main()

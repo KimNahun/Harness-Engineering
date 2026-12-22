@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:26:39.530Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "  File \"<tmp>/tmp.SQjPkQ8xEl/py-inventory/app/inventory.py\", line 7, in add_stock\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_C9_reserve_invalid (tests.test_inventory.TestC09InvalidQty.test_C9_reserve_invalid) (qty=None)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.SQjPkQ8xEl/py-inventory/tests/test_inventory.py\", line 297, in test_C9_reserve_invalid\n    inv.add_stock(\"a\", 10)\n    ~~~~~~~~~~~~~^^^^^^^^^\n  File \"<tmp>/tmp.SQjPkQ8xEl/py-inventory/app/inventory.py\", line 7, in add_stock\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_C9_reserve_invalid_on_unknown_sku_is_valueerror (tests.test_inventory.TestC09InvalidQty.test_C9_reserve_invalid_on_unknown_sku_is_valueerror)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.SQjPkQ8xEl/py-inventory/tests/test_inventory.py\", line 308, in test_C9_reserve_invalid_on_unknown_sku_is_valueerror\n    inv.reserve(\"nope\", 0, \"r1\")\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<tmp>/tmp.SQjPkQ8xEl/py-inventory/app/inventory.py\", line 16, in reserve\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 36 tests in 0.005s\n\nFAILED (errors=49)",
+  "tests": {
+    "tests/__pycache__/__init__.cpython-314.pyc": "892f6a1d60e8c6ab3c8d8cf919ecf5af62861c02",
+    "tests/__pycache__/test_inventory.cpython-314.pyc": "b9ceee6e84cd1952b8e59c79258794993dde59ff",
+    "tests/test_inventory.py": "c31fb9c0c957f7731edc0ee9fa6f9f11d614ac75"
+  }
+}

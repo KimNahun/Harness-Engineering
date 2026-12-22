@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:12:06.077Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at parseCsv (<tmp>/tmp.Hnsjc6CwyY/csv-parse/src/csv.js:4:9)\n        at <tmp>/tmp.Hnsjc6CwyY/csv-parse/test/csv.test.js:73:23\n        at getActual (node:assert:586:5)\n        at assert.throws (node:assert:734:24)\n        at TestContext.<anonymous> (<tmp>/tmp.Hnsjc6CwyY/csv-parse/test/csv.test.js:73:10)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19)\n        at Test.run (node:internal/test_runner/test:1258:12),\n    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/csv.test.js:79:1\n✖ C11 단독 \\r 은 글자다 (0.048916ms)\n  Error: not implemented\n      at parseCsv (<tmp>/tmp.Hnsjc6CwyY/csv-parse/src/csv.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.Hnsjc6CwyY/csv-parse/test/csv.test.js:80:26)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/csv.test.js": "6b9606a3f3e554d43a3ebae1af9219094b157645"
+  }
+}

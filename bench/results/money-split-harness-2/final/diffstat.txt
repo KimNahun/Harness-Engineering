@@ -1,0 +1,3 @@
+ src/allocate.js       |  41 +++++++++++++++-
+ test/allocate.test.js | 126 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 166 insertions(+), 1 deletion(-)

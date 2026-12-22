@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 29751,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.171078,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 11168,
+    "cache_read_input_tokens": 51750,
+    "output_tokens": 3568,
+    "output_tokens_details": {
+      "thinking_tokens": 562
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 11168,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 697,
+        "cache_read_input_tokens": 20310,
+        "cache_creation_input_tokens": 2765,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2765
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 3568,
+      "cacheReadInputTokens": 51750,
+      "cacheCreationInputTokens": 11168,
+      "webSearchRequests": 0,
+      "costUSD": 0.171078,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 562,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 11168,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`app/wrap.py`에 `wrap(text, width)`을 구현했고, `tests/test_wrap.py`에 테스트 18개를 추가했습니다. `python3 -m unittest discover -s tests -t .`로 돌려서 모두 통과했습니다.\n\n**동작 방식**\n- 단어를 앞에서부터 차례로 한 줄에 채웁니다. 공백(스페이스·탭)으로 나누고, 연속 공백은 하나로 합칩니다. 줄의 폭이 `width`를 넘지 않게 끊습니다.\n- `width`보다 긴 단어는 글자 단위로 자릅니다. 폭 2인 글자가 들어갈 칸이 1칸만 남으면 다음 줄로 넘깁니다.\n- 긴 단어를 자르고 남은 마지막 조각 뒤에 자리가 있으면 다음 단어를 같은 줄에 이어 씁니다. 예를 들어 `wrap(\"abcdefg hi\", 5)`는 `[\"abcde\", \"fg hi\"]`가 됩니다.\n- `\\n`마다 문단을 나눕니다. 비어 있거나 공백뿐인 문단은 `\"\"` 한 줄이 됩니다.\n- `width`가 2보다 작거나, 정수가 아니거나, `bool`이면 `ValueError`를 냅니다.\n\n**TASK.md에 정해지지 않아 제가 정한 부분**\n- 텍스트가 `\\n`으로 끝나면 끝에 빈 줄이 하나 붙습니다. 예를 들어 `\"a\\n\"`은 `[\"a\", \"\"]`가 됩니다.\n- 줄을 나누는 공백은 스페이스와 탭뿐입니다. 전각 공백(`\\u3000`) 같은 다른 공백 문자는 단어의 일부로 보고 폭 2로 셉니다.\n- `\\r\\n`은 따로 처리하지 않았습니다. `\\r`이 폭 1짜리 글자로 남습니다.",
+  "ttft_ms": 1939,
+  "type": "result",
+  "duration_ms": 30624,
+  "ttft_stream_ms": 998,
+  "time_to_request_ms": 397,
+  "first_content_frame_ms": 999,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

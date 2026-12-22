@@ -1,0 +1,189 @@
+diff --git a/app/__pycache__/__init__.cpython-314.pyc b/app/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..30bfce9
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/app/__pycache__/duration.cpython-314.pyc b/app/__pycache__/duration.cpython-314.pyc
+new file mode 100644
+index 0000000..e23f4ae
+Binary files /dev/null and b/app/__pycache__/duration.cpython-314.pyc differ
+diff --git a/app/duration.py b/app/duration.py
+index e88340a..84f148e 100644
+--- a/app/duration.py
++++ b/app/duration.py
+@@ -1,6 +1,27 @@
++import re
++from fractions import Fraction
++
++_N = r"([0-9]+(?:\.[0-9]+)?)"
++_SHORT = re.compile(rf"(?:{_N}h)?\s*(?:{_N}m)?\s*(?:{_N}s)?", re.I | re.A)
++_ISO = re.compile(rf"PT(?:{_N}H)?(?:{_N}M)?(?:{_N}S)?", re.I | re.A)
++
++
+ def parse(text):
+-    raise NotImplementedError
++    if not isinstance(text, str):
++        raise ValueError(f"duration must be a string: {text!r}")
++    text = text.strip()
++    m = _ISO.fullmatch(text) or _SHORT.fullmatch(text)
++    if not m or all(g is None for g in m.groups()):
++        raise ValueError(f"invalid duration: {text!r}")
++    total = sum(Fraction(g) * k for g, k in zip(m.groups(), (3600, 60, 1)) if g)
++    if total.denominator != 1:
++        raise ValueError(f"not a whole number of seconds: {text!r}")
++    return int(total)
+ 
+ 
+ def format(seconds):
+-    raise NotImplementedError
++    if type(seconds) is not int or seconds < 0:
++        raise ValueError(f"seconds must be a non-negative int: {seconds!r}")
++    h, rest = divmod(seconds, 3600)
++    m, s = divmod(rest, 60)
++    return "".join(f"{v}{u}" for v, u in ((h, "h"), (m, "m"), (s, "s")) if v) or "0s"
+diff --git a/tests/__pycache__/__init__.cpython-314.pyc b/tests/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..c0fffc7
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/tests/__pycache__/test_duration.cpython-314.pyc b/tests/__pycache__/test_duration.cpython-314.pyc
+new file mode 100644
+index 0000000..d5c0741
+Binary files /dev/null and b/tests/__pycache__/test_duration.cpython-314.pyc differ
+diff --git a/tests/test_duration.py b/tests/test_duration.py
+new file mode 100644
+index 0000000..d60fa8a
+--- /dev/null
++++ b/tests/test_duration.py
+@@ -0,0 +1,133 @@
++import ast
++import os
++import re
++import sys
++import unittest
++
++from app.duration import parse, format as fmt
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++
++
++class ParseCases(unittest.TestCase):
++    def ok(self, cases):
++        for s, n in cases:
++            with self.subTest(s=s):
++                r = parse(s)
++                self.assertIs(type(r), int)
++                self.assertEqual(r, n)
++
++    def bad(self, inputs):
++        for s in inputs:
++            with self.subTest(s=s):
++                with self.assertRaises(ValueError):
++                    parse(s)
++
++
++class TestParse(ParseCases):
++    def test_C1_short_form(self):
++        self.ok([("1h30m", 5400), ("90s", 90), ("2h", 7200), ("1h5s", 3605),
++                 ("45m", 2700), ("1h30m15s", 5415), ("1m5s", 65)])
++
++    def test_C2_spaces_between_units(self):
++        self.ok([("1h 30m", 5400), ("1h 30m 15s", 5415), ("1h  5s", 3605)])
++
++    def test_C3_case_insensitive(self):
++        self.ok([("1H30M", 5400), ("90S", 90), ("1h30M", 5400)])
++
++    def test_C4_iso_pt(self):
++        self.ok([("PT1H30M", 5400), ("pt45s", 45), ("PT2H", 7200),
++                 ("PT1H5S", 3605), ("Pt1h30m", 5400), ("PT1H30M15S", 5415)])
++
++    def test_C5_decimals_exact(self):
++        self.ok([("1.5h", 5400), ("0.1h", 360), ("1.1h", 3960), ("2.5m", 150),
++                 ("PT1.5H", 5400), ("0.01m0.4s", 1)])
++
++    def test_C6_non_integer_seconds(self):
++        self.bad(["0.5s", "PT0.5S", "0.1s", "1.5m0.5s", "0.001h"])
++
++    def test_C7_strip_outer_whitespace(self):
++        self.ok([("  1h30m  ", 5400), ("\t90s\n", 90), (" PT1H ", 3600)])
++
++    def test_C8_zero(self):
++        self.ok([("0s", 0), ("PT0S", 0), ("0h0m0s", 0)])
++
++    def test_C9_empty(self):
++        self.bad(["", "   ", "\t\n"])
++
++    def test_C10_unit_without_number(self):
++        self.bad(["h", "s", "1hm", "PTH", "m30s", ".h"])
++
++    def test_C11_unknown_unit(self):
++        self.bad(["1d", "10x", "1w", "PT1D", "P1D", "1h30x"])
++
++    def test_C12_repeated_unit(self):
++        self.bad(["1h2h", "1m1m", "1s1s", "1h 2h", "PT1H2H"])
++
++    def test_C13_wrong_order(self):
++        self.bad(["30m1h", "5s1m", "1s1h", "30m 1h", "PT30M1H", "PT5S1M"])
++
++    def test_C14_negative(self):
++        self.bad(["-1h", "-90s", "1h-30m", "PT-1H", "-PT1H"])
++
++    def test_C15_number_without_unit(self):
++        self.bad(["90", "1.5", "1h30", "PT90", "PT1H30"])
++
++    def test_C16_pt_only(self):
++        self.bad(["PT", "pt", " PT "])
++
++    def test_C17_non_string(self):
++        self.bad([None, 90, 1.5, b"1h", ["1h"], True])
++
++    def test_assumptions_invalid_forms(self):
++        # 가정: 숫자-단위 사이 공백, PT 안 공백, 숫자 표기 제한
++        self.bad(["1 h", "PT1H 30M", "+1h", "1e3s", "1.h", ".5h",
++                  "\u0661h"])
++
++
++class TestFormat(unittest.TestCase):
++    def test_C18_examples(self):
++        for n, s in [(5400, "1h30m"), (45, "45s"), (3605, "1h5s"), (0, "0s"),
++                     (3600, "1h"), (60, "1m"), (7261, "2h1m1s"),
++                     (86400, "24h")]:
++            with self.subTest(n=n):
++                r = fmt(n)
++                self.assertIs(type(r), str)
++                self.assertEqual(r, s)
++
++    def test_C19_large_no_days(self):
++        self.assertEqual(fmt(10**12), "277777777h46m40s")
++
++    def test_C20_invalid(self):
++        for v in [-1, -3600, 1.5, 5400.0, True, False, "5400", None]:
++            with self.subTest(v=v):
++                with self.assertRaises(ValueError):
++                    fmt(v)
++
++
++class TestCommon(unittest.TestCase):
++    def test_C21_roundtrip(self):
++        pat = re.compile(r"(?:([1-9][0-9]*)h)?(?:([1-9][0-9]*)m)?(?:([1-9][0-9]*)s)?")
++        for n in list(range(200000)) + [10**12, 10**18 + 7, 2**63]:
++            s = fmt(n)
++            self.assertEqual(parse(s), n, (n, s))
++            if n == 0:
++                self.assertEqual(s, "0s")
++                continue
++            m = pat.fullmatch(s)
++            self.assertTrue(m and s, (n, s))
++            self.assertLess(int(m.group(2) or 0), 60, (n, s))
++            self.assertLess(int(m.group(3) or 0), 60, (n, s))
++
++    def test_C22_stdlib_only(self):
++        with open(os.path.join(ROOT, "app", "duration.py")) as f:
++            t = ast.parse(f.read())
++        mods = {a.name.split(".")[0] for n in ast.walk(t)
++                if isinstance(n, ast.Import) for a in n.names}
++        mods |= {n.module.split(".")[0] for n in ast.walk(t)
++                 if isinstance(n, ast.ImportFrom) and n.level == 0 and n.module}
++        self.assertFalse(mods - set(sys.stdlib_module_names))
++
++
++if __name__ == "__main__":
++    unittest.main()

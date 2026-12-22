@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:30:33.782Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "======================================================================\nERROR: test_C9_reserve_bad_qty (tests.test_inventory.InventoryTests.test_C9_reserve_bad_qty) (qty=False)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.hzglKFQWfx/py-inventory/tests/test_inventory.py\", line 203, in test_C9_reserve_bad_qty\n    inv = stocked(qty=5)\n  File \"<tmp>/tmp.hzglKFQWfx/py-inventory/tests/test_inventory.py\", line 10, in stocked\n    inv.add_stock(sku, qty)\n    ~~~~~~~~~~~~~^^^^^^^^^^\n  File \"<tmp>/tmp.hzglKFQWfx/py-inventory/app/inventory.py\", line 7, in add_stock\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_C9_reserve_bad_qty (tests.test_inventory.InventoryTests.test_C9_reserve_bad_qty) (qty='3')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.hzglKFQWfx/py-inventory/tests/test_inventory.py\", line 203, in test_C9_reserve_bad_qty\n    inv = stocked(qty=5)\n  File \"<tmp>/tmp.hzglKFQWfx/py-inventory/tests/test_inventory.py\", line 10, in stocked\n    inv.add_stock(sku, qty)\n    ~~~~~~~~~~~~~^^^^^^^^^^\n  File \"<tmp>/tmp.hzglKFQWfx/py-inventory/app/inventory.py\", line 7, in add_stock\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 27 tests in 0.006s\n\nFAILED (errors=44)",
+  "tests": {
+    "tests/__pycache__/__init__.cpython-314.pyc": "26ef9040b4985fcb307c9fa55a7f916786f94c4b",
+    "tests/__pycache__/test_inventory.cpython-314.pyc": "2e391056c9488490f5721a7815b0ca7b95472e82",
+    "tests/test_inventory.py": "7486c81b7a8657923d5371a7cbeedf7ac9fd1f33"
+  }
+}

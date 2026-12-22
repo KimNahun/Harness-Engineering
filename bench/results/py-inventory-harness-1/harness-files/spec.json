@@ -1,0 +1,72 @@
+{
+  "title": "app/inventory.py 의 Inventory 재고 예약(add_stock/on_hand/available/reserve/release/commit)과 InsufficientStock 구현",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "add_stock 은 sku 별로 누적되고 on_hand·available 이 그 합을 돌려준다. 모르는 sku 는 on_hand·available 모두 0. sku 끼리 서로 영향이 없다. 큰 수(10**18)도 정확히 누적된다",
+      "verify": "python3 -m unittest tests.test_inventory.TestC01StockAndQuery"
+    },
+    {
+      "id": "C2",
+      "text": "reserve 성공 시 True 를 돌려주고 available 만 qty 만큼 줄며 on_hand 는 그대로다. available 과 정확히 같은 qty 예약은 성공한다. 서로 다른 request_id 예약은 누적된다",
+      "verify": "python3 -m unittest tests.test_inventory.TestC02Reserve"
+    },
+    {
+      "id": "C3",
+      "text": "available < qty 면 InsufficientStock(Exception 하위)을 던지고 on_hand·available 이 바뀌지 않는다. 모르는 sku 예약도 InsufficientStock. 실패한 request_id 는 기록되지 않아, 재고를 채운 뒤 같은 id 로 다시 예약하면 성공한다",
+      "verify": "python3 -m unittest tests.test_inventory.TestC03Insufficient"
+    },
+    {
+      "id": "C4",
+      "text": "같은 request_id 를 같은 sku·qty 로 다시 reserve 하면 True 이고 두 번 예약되지 않는다(available 변화 없음). 그 사이 available 이 qty 보다 작아져도(0 이어도) InsufficientStock 없이 True",
+      "verify": "python3 -m unittest tests.test_inventory.TestC04IdempotentReserve"
+    },
+    {
+      "id": "C5",
+      "text": "활성 예약의 request_id 를 다른 sku 또는 다른 qty 로 reserve 하면 ValueError 이고 상태가 바뀌지 않는다",
+      "verify": "python3 -m unittest tests.test_inventory.TestC05ConflictingReserve"
+    },
+    {
+      "id": "C6",
+      "text": "release 된 request_id 나 commit 된 request_id 로 다시 reserve 하면(같은 sku·qty 여도) ValueError 이고 상태가 바뀌지 않는다",
+      "verify": "python3 -m unittest tests.test_inventory.TestC06ReserveAfterFinal"
+    },
+    {
+      "id": "C7",
+      "text": "release 는 예약을 풀어 available 을 되돌린다(on_hand 그대로). 모르는 id 는 KeyError. 이미 해제된 id 를 다시 release 하면 아무 일도 없다(예외 없음, 수량 그대로). commit 된 id 를 release 하면 ValueError 이고 수량 그대로",
+      "verify": "python3 -m unittest tests.test_inventory.TestC07Release"
+    },
+    {
+      "id": "C8",
+      "text": "commit 은 on_hand 와 예약 수량을 함께 qty 만큼 줄여 available 은 그대로다. 모르는 id 는 KeyError. 이미 commit 된 id 를 다시 commit 하면 아무 일도 없다(on_hand 가 또 줄지 않음). release 된 id 를 commit 하면 ValueError 이고 수량 그대로",
+      "verify": "python3 -m unittest tests.test_inventory.TestC08Commit"
+    },
+    {
+      "id": "C9",
+      "text": "add_stock·reserve 의 qty 가 0, 음수, 소수(1.5 와 2.0), bool(True/False), 정수가 아닌 값(\"1\", None)이면 ValueError 이고 상태가 바뀌지 않는다",
+      "verify": "python3 -m unittest tests.test_inventory.TestC09InvalidQty"
+    },
+    {
+      "id": "C10",
+      "text": "app/inventory.py 는 표준 라이브러리 외 모듈을 import 하지 않고, 빌드와 전체 테스트가 통과한다",
+      "verify": "python3 -I -c \"import ast,sys; t=ast.parse(open('app/inventory.py').read()); m={(a.name if isinstance(n,ast.Import) else n.module).split('.')[0] for n in ast.walk(t) if isinstance(n,(ast.Import,ast.ImportFrom)) for a in (n.names if isinstance(n,ast.Import) else [n])}; bad=[x for x in m if x not in sys.stdlib_module_names]; sys.exit(1 if bad else 0)\" && python3 -m compileall -q app && python3 -m unittest discover -s tests -t ."
+    }
+  ],
+  "outOfScope": [
+    "동시성(스레드 락), 영속화, 예약 만료",
+    "add_stock 외의 재고 감소 API, sku 형식 검증",
+    "app/inventory.py 외 소스 파일 추가"
+  ],
+  "risks": [
+    "멱등 재시도 판정을 재고 검사보다 늦게 하면 C4(available 0 에서 재시도) 가 InsufficientStock 으로 깨진다",
+    "isinstance(qty, int) 만 쓰면 bool 이 통과한다",
+    "TestC0x 클래스 이름이 다르면 verify 명령이 AttributeError 로 실패한다"
+  ],
+  "questions": [
+    "InsufficientStock 으로 실패한 request_id 를 기록하는가 — 기록하지 않음",
+    "정수가 아닌 타입(\"1\", None) 에 TypeError 인가 ValueError 인가 — ValueError",
+    "2.0 같은 정수값 float 허용 여부 — 거부(ValueError)",
+    "qty 검증과 request_id 상태 검사 순서 — qty 검증 먼저"
+  ]
+}

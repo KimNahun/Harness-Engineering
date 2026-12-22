@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:33:02.580Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "  File \"<tmp>/tmp.NMGMLVr7fG/py-wrap/tests/test_wrap.py\", line 113, in test_c18_properties\n    r = wrap(s, n)\n  File \"<tmp>/tmp.NMGMLVr7fG/py-wrap/app/wrap.py\", line 2, in wrap\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c18_properties (tests.test_wrap.WrapTest.test_c18_properties) (text='a가b나c다d라e마 fg 하', width=11)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.NMGMLVr7fG/py-wrap/tests/test_wrap.py\", line 113, in test_c18_properties\n    r = wrap(s, n)\n  File \"<tmp>/tmp.NMGMLVr7fG/py-wrap/app/wrap.py\", line 2, in wrap\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c18_properties (tests.test_wrap.WrapTest.test_c18_properties) (text='a가b나c다d라e마 fg 하', width=12)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.NMGMLVr7fG/py-wrap/tests/test_wrap.py\", line 113, in test_c18_properties\n    r = wrap(s, n)\n  File \"<tmp>/tmp.NMGMLVr7fG/py-wrap/app/wrap.py\", line 2, in wrap\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 19 tests in 0.007s\n\nFAILED (errors=63)",
+  "tests": {
+    "tests/__pycache__/__init__.cpython-314.pyc": "41df7b14d0f7c231e903365511613404297b34b6",
+    "tests/__pycache__/test_wrap.cpython-314.pyc": "09f3d3f33fe3aec5af031a7d0ec05d87423e5e3d",
+    "tests/test_wrap.py": "12cf54c44342943ab6bb8a519ea0c14b0ffb53a6"
+  }
+}

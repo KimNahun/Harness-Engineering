@@ -1,0 +1,221 @@
+diff --git a/src/csv.js b/src/csv.js
+index ead3e32..52ae2af 100644
+--- a/src/csv.js
++++ b/src/csv.js
+@@ -1,7 +1,69 @@
+ 'use strict';
+ 
++const START = 0;
++const PLAIN = 1;
++const QUOTED = 2;
++const AFTER_QUOTE = 3;
++
+ function parseCsv(text, options = {}) {
+-  throw new Error('not implemented');
++  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
++
++  const rows = [];
++  let row = [];
++  let field = '';
++  let state = START;
++
++  const endField = () => {
++    row.push(field);
++    field = '';
++  };
++  const endRow = () => {
++    endField();
++    rows.push(row);
++    row = [];
++    state = START;
++  };
++
++  for (let i = 0; i < text.length; i++) {
++    const c = text[i];
++    if (state === QUOTED) {
++      if (c !== '"') field += c;
++      else if (text[i + 1] === '"') { field += '"'; i++; }
++      else state = AFTER_QUOTE;
++    } else if (c === ',') {
++      endField();
++      state = START;
++    } else if (c === '\n') {
++      endRow();
++    } else if (c === '\r' && text[i + 1] === '\n') {
++      endRow();
++      i++;
++    } else if (state === AFTER_QUOTE) {
++      throw new SyntaxError(`Unexpected character after closing quote at ${i}`);
++    } else if (c === '"' && state === START) {
++      state = QUOTED;
++    } else {
++      field += c;
++      state = PLAIN;
++    }
++  }
++
++  if (state === QUOTED) throw new SyntaxError('Unterminated quoted field');
++  if (state !== START || row.length > 0) endRow();
++  // 줄바꿈만 있는 입력은 맨 끝 줄바꿈 하나를 뺀 만큼의 빈 행이다 ('\n' → [], '\n\n' → [['']]).
++  if (/^(\r?\n)+$/.test(text)) rows.pop();
++
++  if (options.header !== true) return rows;
++  if (rows.length === 0) return [];
++  const [keys, ...data] = rows;
++  return data.map((r) => {
++    if (r.length !== keys.length) {
++      throw new RangeError(`Expected ${keys.length} columns but got ${r.length}`);
++    }
++    const obj = {};
++    keys.forEach((k, j) => { obj[k] = r[j]; });
++    return obj;
++  });
+ }
+ 
+ module.exports = { parseCsv };
+diff --git a/test/csv.test.js b/test/csv.test.js
+new file mode 100644
+index 0000000..b714b0f
+--- /dev/null
++++ b/test/csv.test.js
+@@ -0,0 +1,140 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { parseCsv } = require('../src/csv.js');
++
++test('C1: 쉼표로 칸, \\n 으로 행을 나눈다', () => {
++  assert.deepStrictEqual(parseCsv('a,b,c\nd,e,f'), [['a', 'b', 'c'], ['d', 'e', 'f']]);
++  assert.deepStrictEqual(parseCsv('a'), [['a']]);
++});
++
++test('C1: \\r\\n 과 \\n 이 섞여 있어도 행을 나눈다', () => {
++  assert.deepStrictEqual(parseCsv('a,b\r\nc,d\ne,f\r\n'), [['a', 'b'], ['c', 'd'], ['e', 'f']]);
++});
++
++test('C1: 단독 \\r 은 글자다', () => {
++  assert.deepStrictEqual(parseCsv('a\rb,c'), [['a\rb', 'c']]);
++  assert.deepStrictEqual(parseCsv('a\r'), [['a\r']]);
++});
++
++test('C2: 따옴표 칸 안의 쉼표·\\n·\\r\\n 은 내용이다', () => {
++  assert.deepStrictEqual(parseCsv('"a,b",c'), [['a,b', 'c']]);
++  assert.deepStrictEqual(parseCsv('"a\nb",c'), [['a\nb', 'c']]);
++  assert.deepStrictEqual(parseCsv('"a\r\nb",c'), [['a\r\nb', 'c']]);
++});
++
++test('C2: "" 는 따옴표 하나, "" 단독 칸은 빈 문자열', () => {
++  assert.deepStrictEqual(parseCsv('"say ""hi""",x'), [['say "hi"', 'x']]);
++  assert.deepStrictEqual(parseCsv('""""'), [['"']]);
++  assert.deepStrictEqual(parseCsv('"",a'), [['', 'a']]);
++  assert.deepStrictEqual(parseCsv('a,""'), [['a', '']]);
++  assert.deepStrictEqual(parseCsv('""'), [['']]);
++});
++
++test('C3: 칸 앞뒤 공백은 그대로 남는다', () => {
++  assert.deepStrictEqual(parseCsv(' a , b ,c '), [[' a ', ' b ', 'c ']]);
++});
++
++test('C3: 빈 칸은 빈 문자열이다', () => {
++  assert.deepStrictEqual(parseCsv('a,,b'), [['a', '', 'b']]);
++  assert.deepStrictEqual(parseCsv(',a'), [['', 'a']]);
++  assert.deepStrictEqual(parseCsv('a,'), [['a', '']]);
++  assert.deepStrictEqual(parseCsv(','), [['', '']]);
++});
++
++test('C4: 맨 끝 줄바꿈 하나는 빈 행을 만들지 않는다', () => {
++  assert.deepStrictEqual(parseCsv('a\n'), [['a']]);
++  assert.deepStrictEqual(parseCsv('a\r\n'), [['a']]);
++  assert.deepStrictEqual(parseCsv('\n'), []);
++  assert.deepStrictEqual(parseCsv('\r\n'), []);
++});
++
++test('C4: 빈 문자열 입력은 []', () => {
++  assert.deepStrictEqual(parseCsv(''), []);
++});
++
++test('C4: 그 밖의 빈 줄은 [""] 행이다', () => {
++  assert.deepStrictEqual(parseCsv('a\n\n'), [['a'], ['']]);
++  assert.deepStrictEqual(parseCsv('a\n\nb'), [['a'], [''], ['b']]);
++  assert.deepStrictEqual(parseCsv('\n\n'), [['']]);
++  assert.deepStrictEqual(parseCsv('a\r\n\r\n'), [['a'], ['']]);
++});
++
++test('C4: 따옴표 칸 안의 끝 줄바꿈은 지우지 않는다', () => {
++  assert.deepStrictEqual(parseCsv('"a\n"'), [['a\n']]);
++  assert.deepStrictEqual(parseCsv('"a\n"\n'), [['a\n']]);
++  assert.deepStrictEqual(parseCsv('"a\r\n"\r\n'), [['a\r\n']]);
++});
++
++test('C5: 맨 앞 BOM 을 지운다', () => {
++  assert.deepStrictEqual(parseCsv('\uFEFFa,b'), [['a', 'b']]);
++});
++
++test('C5: BOM 만 있으면 []', () => {
++  assert.deepStrictEqual(parseCsv('\uFEFF'), []);
++});
++
++test('C5: 맨 앞이 아닌 \\uFEFF 는 그대로 둔다', () => {
++  assert.deepStrictEqual(parseCsv('a\uFEFFb'), [['a\uFEFFb']]);
++  assert.deepStrictEqual(parseCsv('\uFEFF\uFEFFa'), [['\uFEFFa']]);
++  assert.deepStrictEqual(parseCsv('a\n\uFEFFb'), [['a'], ['\uFEFFb']]);
++});
++
++test('C6: 닫히지 않은 따옴표는 SyntaxError', () => {
++  assert.throws(() => parseCsv('"abc'), SyntaxError);
++  assert.throws(() => parseCsv('a,"b\nc'), SyntaxError);
++  assert.throws(() => parseCsv('"'), SyntaxError);
++  assert.throws(() => parseCsv('"a""'), SyntaxError);
++});
++
++test('C6: 닫는 따옴표 뒤에 다른 글자가 오면 SyntaxError', () => {
++  assert.throws(() => parseCsv('"a"b'), SyntaxError);
++  assert.throws(() => parseCsv('"a" ,b'), SyntaxError);
++  assert.throws(() => parseCsv('"a" '), SyntaxError);
++  assert.throws(() => parseCsv('x,"a"b,c'), SyntaxError);
++});
++
++test('C6: 닫는 따옴표 뒤 단독 \\r 은 SyntaxError, \\r\\n 은 정상', () => {
++  assert.throws(() => parseCsv('"a"\rb'), SyntaxError);
++  assert.throws(() => parseCsv('"a"\r'), SyntaxError);
++  assert.deepStrictEqual(parseCsv('"a"\r\nb'), [['a'], ['b']]);
++  assert.deepStrictEqual(parseCsv('"a",b'), [['a', 'b']]);
++  assert.deepStrictEqual(parseCsv('"a"\n"b"'), [['a'], ['b']]);
++});
++
++test('C7: 따옴표로 시작하지 않은 칸 안의 " 는 글자다', () => {
++  assert.deepStrictEqual(parseCsv('a"b'), [['a"b']]);
++  assert.deepStrictEqual(parseCsv('a"b,c"d'), [['a"b', 'c"d']]);
++  assert.deepStrictEqual(parseCsv('a"'), [['a"']]);
++});
++
++test('C7: 공백 뒤의 "x" 는 따옴표 칸이 아니라 글자다', () => {
++  assert.deepStrictEqual(parseCsv(' "x"'), [[' "x"']]);
++  assert.deepStrictEqual(parseCsv(' "x",y'), [[' "x"', 'y']]);
++});
++
++test('C8: header:true 면 첫 행을 키로 한 객체 배열', () => {
++  assert.deepStrictEqual(
++    parseCsv('name,age\nkim,3\nlee,4\n', { header: true }),
++    [{ name: 'kim', age: '3' }, { name: 'lee', age: '4' }]
++  );
++});
++
++test('C8: 헤더만 있거나 빈 입력이면 []', () => {
++  assert.deepStrictEqual(parseCsv('a,b\n', { header: true }), []);
++  assert.deepStrictEqual(parseCsv('a,b', { header: true }), []);
++  assert.deepStrictEqual(parseCsv('', { header: true }), []);
++});
++
++test('C8: 열 개수가 다른 행이 있으면 RangeError', () => {
++  assert.throws(() => parseCsv('a,b\n1', { header: true }), RangeError);
++  assert.throws(() => parseCsv('a,b\n1,2,3', { header: true }), RangeError);
++  assert.throws(() => parseCsv('a,b\n1,2\n\n', { header: true }), RangeError);
++});
++
++test('C8: header 가 없거나 false 면 배열의 배열', () => {
++  assert.deepStrictEqual(parseCsv('a,b\n1,2'), [['a', 'b'], ['1', '2']]);
++  assert.deepStrictEqual(parseCsv('a,b\n1,2', {}), [['a', 'b'], ['1', '2']]);
++  assert.deepStrictEqual(parseCsv('a,b\n1,2', { header: false }), [['a', 'b'], ['1', '2']]);
++  assert.deepStrictEqual(parseCsv('a,b\n1', { header: false }), [['a', 'b'], ['1']]);
++});

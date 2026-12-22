@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:20:14.092Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/allocate.test.js:83:1\n✖ C8 MAX_SAFE_INTEGER 정확성 (0.045041ms)\n  Error: not implemented\n      at allocate (<tmp>/tmp.HU0dOP6g1v/money-split/src/allocate.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.HU0dOP6g1v/money-split/test/allocate.test.js:84:26)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/allocate.test.js:90:1\n✖ C9 정수가 아닌 비율 (0.036416ms)\n  Error: not implemented\n      at allocate (<tmp>/tmp.HU0dOP6g1v/money-split/src/allocate.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.HU0dOP6g1v/money-split/test/allocate.test.js:91:26)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/allocate.test.js": "02b80818e0173b2dfba4f6eb246d0d7a78ac5e14"
+  }
+}

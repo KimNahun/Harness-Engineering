@@ -1,0 +1,15 @@
+{
+  "task": "semver-range",
+  "arm": "baseline",
+  "rep": 1,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 91,
+  "hidden_pass": 13,
+  "hidden_total": 14,
+  "own_tests_green": true,
+  "own_test_count": 12,
+  "cost_usd": 0.4085624,
+  "turns": 6,
+  "is_error": false
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:22:11.819Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "  File \"<tmp>/tmp.7R8CU3o8I3/py-duration/app/duration.py\", line 2, in parse\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c5_invalid_inputs (tests.test_duration.TestParse.test_c5_invalid_inputs) (value=b'1h')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.7R8CU3o8I3/py-duration/tests/test_duration.py\", line 23, in assertRaisesValue\n    parse_fn(x)\n    ~~~~~~~~^^^\n  File \"<tmp>/tmp.7R8CU3o8I3/py-duration/app/duration.py\", line 2, in parse\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c5_invalid_inputs (tests.test_duration.TestParse.test_c5_invalid_inputs) (value=['1h'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.7R8CU3o8I3/py-duration/tests/test_duration.py\", line 23, in assertRaisesValue\n    parse_fn(x)\n    ~~~~~~~~^^^\n  File \"<tmp>/tmp.7R8CU3o8I3/py-duration/app/duration.py\", line 2, in parse\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 11 tests in 0.010s\n\nFAILED (errors=85)",
+  "tests": {
+    "tests/__pycache__/__init__.cpython-314.pyc": "b4e5ff4eacec788bb6a9b098acf40605cf3604e8",
+    "tests/__pycache__/test_duration.cpython-314.pyc": "f5e3ac88f087453d83856a478b9e2f49d477865e",
+    "tests/test_duration.py": "07bbaa05e3d91a55f800f5c3f4edd8717ac9a485"
+  }
+}

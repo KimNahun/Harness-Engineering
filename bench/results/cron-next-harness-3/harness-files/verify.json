@@ -1,0 +1,96 @@
+{
+  "at": "2026-12-22T05:09:07.857Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "from 보다 뒤(같은 분 제외)의 가장 이른 분을 초·밀리초 0 인 새 Date 로 돌려주고 from 은 바꾸지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C1"
+    },
+    {
+      "id": "C2",
+      "text": "고정 분·시 식이 날짜·연도를 넘겨 다음 시각을 찾고, 프로세스 TZ 와 무관하게 UTC 로 계산한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C2\nok C2"
+    },
+    {
+      "id": "C3",
+      "text": "숫자·범위 a-b·목록·간격 */n·a-b/n(범위 시작부터 n 마다)과 그 혼합(1-5,10,20-30/5)을 해석한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C3"
+    },
+    {
+      "id": "C4",
+      "text": "월 칸에 JAN~DEC 이름을 대소문자 무관하게 받으며 범위 안에서도 쓸 수 있다",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C4"
+    },
+    {
+      "id": "C5",
+      "text": "요일 칸에서 0 과 7 은 일요일이고 SUN~SAT 이름을 대소문자 무관하게 받는다",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C5"
+    },
+    {
+      "id": "C6",
+      "text": "일과 요일이 둘 다 * 가 아니면 둘 중 하나만 맞아도 된다 (OR)",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C6"
+    },
+    {
+      "id": "C7",
+      "text": "일·요일 중 하나가 * 면 다른 쪽 조건만 본다",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C7"
+    },
+    {
+      "id": "C8",
+      "text": "없는 날짜(31일 없는 달, 평년 2월 29일)는 건너뛰고 다음 맞는 날을 찾는다",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C8"
+    },
+    {
+      "id": "C9",
+      "text": "영원히 오지 않는 식(0 0 30 2 * 등)은 2초 안에 RangeError 를 던진다",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C9"
+    },
+    {
+      "id": "C10",
+      "text": "칸 개수 5 아님·범위 밖 값·시작>끝·간격 0 또는 숫자 아님·모르는 이름·빈 목록 원소는 RangeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C10"
+    },
+    {
+      "id": "C11",
+      "text": "from 이 올바른 Date 가 아니면(undefined, null, 문자열, 숫자, 객체, Invalid Date) TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C11"
+    },
+    {
+      "id": "C12",
+      "text": "칸 사이 연속 공백과 앞뒤 공백을 허용한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "ok C12"
+    },
+    {
+      "id": "C13",
+      "text": "test/ 에 node:test 로 C1~C12 를 표시한 테스트가 있고 npm test 가 통과하며 외부 패키지를 쓰지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C7 한쪽이 * 면 다른 쪽만 (0.100334ms)\n✔ C8 없는 날짜 건너뛰기 (0.322917ms)\n✔ C9 영원히 안 오는 식은 2초 안에 RangeError (41.164583ms)\n✔ C10 잘못된 식은 RangeError (0.638083ms)\n✔ C11 잘못된 from 은 TypeError (0.166917ms)\n✔ C12 연속·앞뒤 공백 허용 (0.052958ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 311.928625\nok C13"
+    }
+  ]
+}

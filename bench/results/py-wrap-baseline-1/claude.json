@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 34485,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.19261399999999998,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 12068,
+    "cache_read_input_tokens": 72390,
+    "output_tokens": 4078,
+    "output_tokens_details": {
+      "thinking_tokens": 754
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 12068,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 532,
+        "cache_read_input_tokens": 20525,
+        "cache_creation_input_tokens": 3450,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3450
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 4078,
+      "cacheReadInputTokens": 72390,
+      "cacheCreationInputTokens": 12068,
+      "webSearchRequests": 0,
+      "costUSD": 0.19261399999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 754,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 12068,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`app/wrap.py`에 `wrap(text, width)`를 구현하고 `tests/test_wrap.py`에 테스트 19개를 추가했습니다. `python3 -m unittest discover -s tests -t .`로 돌렸고 모두 통과합니다. 커밋은 하지 않았습니다.\n\nTASK.md에 적힌 규칙은 모두 반영했고, 예시 `wrap(\"안녕하세요 world\", 10)`도 `[\"안녕하세요\", \"world\"]`를 돌려줍니다.\n\nTASK.md에 정해져 있지 않아 제가 정한 부분이 있습니다. 의도와 다르면 알려 주세요.\n- **긴 단어는 새 줄에서 시작합니다.** 앞 줄에 자리가 남아 있어도 채우지 않습니다. 예: `wrap(\"x abcdefgh\", 5)` → `[\"x\", \"abcde\", \"fgh\"]`\n- **텍스트 끝의 `\\n`은 빈 줄 하나를 만듭니다.** 예: `\"a\\n\"` → `[\"a\", \"\"]`\n- **스페이스와 탭만 단어 구분자로 봅니다.** `\\r` 같은 다른 공백 문자는 일반 글자로 취급합니다.\n- **`text`가 문자열이 아니면 `TypeError`를 냅니다.** TASK.md에 없던 처리라 추가했습니다.\n\n글자 폭을 계산하는 `char_width`와 `text_width`도 같은 파일에 공개 함수로 두었습니다.",
+  "ttft_ms": 1597,
+  "type": "result",
+  "duration_ms": 35329,
+  "ttft_stream_ms": 1167,
+  "time_to_request_ms": 422,
+  "first_content_frame_ms": 1167,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

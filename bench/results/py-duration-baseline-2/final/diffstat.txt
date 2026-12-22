@@ -1,0 +1,7 @@
+ app/__pycache__/__init__.cpython-314.pyc        | Bin 0 -> 198 bytes
+ app/__pycache__/duration.cpython-314.pyc        | Bin 0 -> 3300 bytes
+ app/duration.py                                 |  57 ++++++++++++++-
+ tests/__pycache__/__init__.cpython-314.pyc      | Bin 0 -> 200 bytes
+ tests/__pycache__/test_duration.cpython-314.pyc | Bin 0 -> 6386 bytes
+ tests/test_duration.py                          |  89 ++++++++++++++++++++++++
+ 6 files changed, 144 insertions(+), 2 deletions(-)

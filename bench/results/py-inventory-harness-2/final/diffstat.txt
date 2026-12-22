@@ -1,0 +1,7 @@
+ app/__pycache__/__init__.cpython-314.pyc         | Bin 0 -> 199 bytes
+ app/__pycache__/inventory.cpython-314.pyc        | Bin 0 -> 3802 bytes
+ app/inventory.py                                 |  45 ++++-
+ tests/__pycache__/__init__.cpython-314.pyc       | Bin 0 -> 201 bytes
+ tests/__pycache__/test_inventory.cpython-314.pyc | Bin 0 -> 18417 bytes
+ tests/test_inventory.py                          | 210 +++++++++++++++++++++++
+ 6 files changed, 249 insertions(+), 6 deletions(-)

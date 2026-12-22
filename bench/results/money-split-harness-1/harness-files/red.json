@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:17:04.213Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/allocate.test.js:55:1\n✖ C6 큰 금액 BigInt 검산 (0.085041ms)\n  Error: not implemented\n      at allocate (<tmp>/tmp.bzVdZgY3wY/money-split/src/allocate.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.bzVdZgY3wY/money-split/test/allocate.test.js:60:19)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n\ntest at test/allocate.test.js:82:1\n✖ C7 정수 아닌 비율은 십진 표기로 정확히 계산 (0.042541ms)\n  Error: not implemented\n      at allocate (<tmp>/tmp.bzVdZgY3wY/money-split/src/allocate.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.bzVdZgY3wY/money-split/test/allocate.test.js:83:26)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/allocate.test.js": "569e2f8efe6caa75432daeb8520f12e660fea51f"
+  }
+}

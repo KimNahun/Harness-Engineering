@@ -1,0 +1,20 @@
+✔ compare: MAJOR/MINOR/PATCH 숫자 비교 (1.657375ms)
+✔ compare: 빌드 메타데이터 무시 (0.144375ms)
+✔ compare: 프리릴리스 순서 (semver.org 예시) (0.307ms)
+✔ compare: 프리릴리스 식별자 세부 규칙 (0.095458ms)
+✔ compare: 형식 오류는 TypeError (0.505458ms)
+✔ satisfies: 기본 비교식 (1.18775ms)
+✔ satisfies: AND / OR (0.156333ms)
+✔ satisfies: ^ (2.30275ms)
+✔ satisfies: ~ (0.37775ms)
+✔ satisfies: x 범위 (0.224833ms)
+✔ satisfies: 프리릴리스 규칙 (0.1935ms)
+✔ satisfies: 형식 오류는 TypeError (0.432625ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 291.407125

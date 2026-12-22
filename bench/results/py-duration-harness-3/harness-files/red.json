@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:25:24.249Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "  File \"<tmp>/tmp.zOp5aAEAdj/py-duration/app/duration.py\", line 2, in parse\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_assumptions_invalid_forms (tests.test_duration.TestParse.test_assumptions_invalid_forms) (s='.5h')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.zOp5aAEAdj/py-duration/tests/test_duration.py\", line 24, in bad\n    parse(s)\n    ~~~~~^^^\n  File \"<tmp>/tmp.zOp5aAEAdj/py-duration/app/duration.py\", line 2, in parse\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_assumptions_invalid_forms (tests.test_duration.TestParse.test_assumptions_invalid_forms) (s='١h')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.zOp5aAEAdj/py-duration/tests/test_duration.py\", line 24, in bad\n    parse(s)\n    ~~~~~^^^\n  File \"<tmp>/tmp.zOp5aAEAdj/py-duration/app/duration.py\", line 2, in parse\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 23 tests in 0.014s\n\nFAILED (errors=106)",
+  "tests": {
+    "tests/__pycache__/__init__.cpython-314.pyc": "14569e1d8ca1e12f8b194e465e971fdccaa9e086",
+    "tests/__pycache__/test_duration.cpython-314.pyc": "52aae37562268f9763f1f16bf05b36d587d78580",
+    "tests/test_duration.py": "b4cedd4da33a655d89998712fe175197757e0d90"
+  }
+}

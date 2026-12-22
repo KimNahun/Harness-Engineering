@@ -1,0 +1,40 @@
+{
+  "title": "src/ranges.js mergeRanges(ranges) 구현: \"HH:MM-HH:MM\" 영업시간 구간 검증·자정 분할·정렬·병합",
+  "size": "full",
+  "criteria": [
+    { "id": "C1", "text": "빈 배열을 넣으면 빈 배열을 돌려준다", "verify": "grep -q \"test('C1:\" test/ranges.test.js && node --test --test-name-pattern='^C1:' test/ranges.test.js" },
+    { "id": "C2", "text": "겹치거나 포함되는 구간은 하나로 합친다: [\"09:00-12:00\",\"11:00-13:00\"] -> [\"09:00-13:00\"], [\"09:00-17:00\",\"10:00-11:00\"] -> [\"09:00-17:00\"], 같은 구간 중복은 하나로", "verify": "grep -q \"test('C2:\" test/ranges.test.js && node --test --test-name-pattern='^C2:' test/ranges.test.js" },
+    { "id": "C3", "text": "맞닿은 구간(앞 끝 = 뒤 시작)은 합치고 1분이라도 떨어지면 합치지 않는다: [\"09:00-10:00\",\"10:00-11:00\"] -> [\"09:00-11:00\"], [\"09:00-10:00\",\"10:01-11:00\"] -> 그대로 두 개", "verify": "grep -q \"test('C3:\" test/ranges.test.js && node --test --test-name-pattern='^C3:' test/ranges.test.js" },
+    { "id": "C4", "text": "결과는 시작 시각 오름차순: [\"13:00-14:00\",\"09:00-10:00\"] -> [\"09:00-10:00\",\"13:00-14:00\"]", "verify": "grep -q \"test('C4:\" test/ranges.test.js && node --test --test-name-pattern='^C4:' test/ranges.test.js" },
+    { "id": "C5", "text": "끝이 시작보다 이르면 자정에서 나눈다: [\"22:00-02:00\"] -> [\"00:00-02:00\",\"22:00-24:00\"]; 나뉜 조각도 다른 구간과 합친다: [\"22:00-02:00\",\"01:00-03:00\"] -> [\"00:00-03:00\",\"22:00-24:00\"], [\"23:00-01:00\",\"21:00-23:00\"] -> [\"00:00-01:00\",\"21:00-24:00\"]. 00:00 조각과 24:00 조각은 서로 합치지 않는다", "verify": "grep -q \"test('C5:\" test/ranges.test.js && node --test --test-name-pattern='^C5:' test/ranges.test.js" },
+    { "id": "C6", "text": "끝이 00:00 인 자정 넘김 구간은 길이 0 조각을 버린다: [\"22:00-00:00\"] -> [\"22:00-24:00\"]", "verify": "grep -q \"test('C6:\" test/ranges.test.js && node --test --test-name-pattern='^C6:' test/ranges.test.js" },
+    { "id": "C7", "text": "끝 시각 \"24:00\" 은 허용되고 결과에도 \"24:00\" 으로 나온다: [\"20:00-24:00\"] -> [\"20:00-24:00\"], [\"00:00-24:00\",\"10:00-11:00\"] -> [\"00:00-24:00\"]", "verify": "grep -q \"test('C7:\" test/ranges.test.js && node --test --test-name-pattern='^C7:' test/ranges.test.js" },
+    { "id": "C8", "text": "시작이 \"24:00\" 이면 RangeError: \"24:00-01:00\", \"24:00-24:00\"", "verify": "grep -q \"test('C8:\" test/ranges.test.js && node --test --test-name-pattern='^C8:' test/ranges.test.js" },
+    { "id": "C9", "text": "형식이 다르면 RangeError: \"9:00-10:00\", \"09:00~10:00\", \"09:0-10:00\", \"0900-1000\", \"\", \" 09:00-10:00\", \"09:00-10:00 \", \"09:00-10:00-11:00\", \"-1:00-02:00\"", "verify": "grep -q \"test('C9:\" test/ranges.test.js && node --test --test-name-pattern='^C9:' test/ranges.test.js" },
+    { "id": "C10", "text": "시가 23 초과(끝 24:00 제외)·분이 59 초과·24: 뒤 분이 00 아님이면 RangeError: \"25:00-26:00\", \"09:00-25:00\", \"99:00-10:00\", \"09:60-10:00\", \"09:00-10:60\", \"09:00-24:01\", \"23:00-24:30\"", "verify": "grep -q \"test('C10:\" test/ranges.test.js && node --test --test-name-pattern='^C10:' test/ranges.test.js" },
+    { "id": "C11", "text": "시작과 끝이 같으면 RangeError: \"10:00-10:00\", \"00:00-00:00\"", "verify": "grep -q \"test('C11:\" test/ranges.test.js && node --test --test-name-pattern='^C11:' test/ranges.test.js" },
+    { "id": "C12", "text": "올바른 원소 사이에 잘못된 원소가 하나라도 있으면 RangeError 를 던진다(부분 결과 없음): [\"09:00-10:00\",\"9:00-10:00\"]", "verify": "grep -q \"test('C12:\" test/ranges.test.js && node --test --test-name-pattern='^C12:' test/ranges.test.js" },
+    { "id": "C13", "text": "입력 배열을 바꾸지 않는다: 호출 뒤 입력이 호출 전 복사본과 deepStrictEqual, Object.freeze 한 입력도 오류 없이 처리, 반환값은 입력과 다른 배열 객체", "verify": "grep -q \"test('C13:\" test/ranges.test.js && node --test --test-name-pattern='^C13:' test/ranges.test.js" },
+    { "id": "C14", "text": "배열이 아닌 입력(undefined, null, 문자열 \"09:00-10:00\", 객체)과 문자열이 아닌 원소(숫자, null, undefined)는 TypeError", "verify": "grep -q \"test('C14:\" test/ranges.test.js && node --test --test-name-pattern='^C14:' test/ranges.test.js" },
+    { "id": "C15", "text": "빌드 검사와 전체 테스트가 통과하고, src/ranges.js 는 아무것도 require 하지 않으며 package.json 은 바뀌지 않는다", "verify": "node --check src/ranges.js && node --test && ! grep -q 'require(' src/ranges.js && git diff --quiet HEAD -- package.json" }
+  ],
+  "outOfScope": [
+    "요일·날짜·시간대 처리",
+    "초 단위 또는 12시간제 입력",
+    "자정을 가로질러 24:00 조각과 00:00 조각을 하나로 이어 붙이기",
+    "src/ranges.js 외 소스 파일 추가, 기존 export 형태 변경",
+    "package.json 수정"
+  ],
+  "risks": [
+    "node --test 는 이름 패턴에 맞는 테스트가 0개여도 exit 0 이므로 verify 앞에 grep 으로 테스트 존재를 확인한다. 테스트 이름은 반드시 test('Cn: ...') 형태(작은따옴표, 최상위 test, describe 없이)여야 한다",
+    "끝 00:00 자정 넘김(22:00-00:00)의 길이 0 조각을 결과에 \"00:00-00:00\" 으로 남기는 실수",
+    "정규식이 앞뒤 공백·추가 문자를 허용하는 실수(^...$ 누락)",
+    "sort 를 입력 배열에 직접 호출해 입력을 바꾸는 실수"
+  ],
+  "questions": [
+    "자정 분할 뒤 00:00 쪽과 24:00 쪽을 합치는가 — 합치지 않는다 — TASK.md 7행이 두 구간으로 본다고 명시, 출력 형식상 한 문자열로 표현 불가",
+    "결과에 24:00 이 끝으로 나와도 되는가 — 된다 — TASK.md 7행 예시 \"22:00-24:00\"",
+    "22:00-00:00 처리 — 22:00-24:00 하나로 — 7행 규칙대로 나누면 00:00-00:00 은 길이 0, 시작=끝 오류(12행)는 입력 문자열 기준이라 해당 없음",
+    "배열 아닌 입력/문자열 아닌 원소 — TypeError — JS 관례(타입 오류), TASK 12행 RangeError 목록은 문자열 형식·값 범위 오류만 열거"
+  ]
+}

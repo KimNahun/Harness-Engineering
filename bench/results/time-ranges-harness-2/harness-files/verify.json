@@ -1,0 +1,110 @@
+{
+  "at": "2026-12-22T05:45:56.185Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "빈 배열을 넣으면 빈 배열을 돌려준다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C1: 빈 배열이면 빈 배열 (1.856417ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 96.029208"
+    },
+    {
+      "id": "C2",
+      "text": "겹치거나 포함되는 구간은 하나로 합친다: [\"09:00-12:00\",\"11:00-13:00\"] -> [\"09:00-13:00\"], [\"09:00-17:00\",\"10:00-11:00\"] -> [\"09:00-17:00\"], 같은 구간 중복은 하나로",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C2: 겹침 합침 (1.625625ms)\n✔ C2: 포함 합침 (0.082375ms)\n✔ C2: 중복은 하나로 (0.066ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 87.915917"
+    },
+    {
+      "id": "C3",
+      "text": "맞닿은 구간(앞 끝 = 뒤 시작)은 합치고 1분이라도 떨어지면 합치지 않는다: [\"09:00-10:00\",\"10:00-11:00\"] -> [\"09:00-11:00\"], [\"09:00-10:00\",\"10:01-11:00\"] -> 그대로 두 개",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C3: 맞닿으면 합침 (1.866375ms)\n✔ C3: 1분 간격은 그대로 (0.098834ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 99.204167"
+    },
+    {
+      "id": "C4",
+      "text": "결과는 시작 시각 오름차순: [\"13:00-14:00\",\"09:00-10:00\"] -> [\"09:00-10:00\",\"13:00-14:00\"]",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C4: 시작 순 정렬 (1.645959ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 92.305916"
+    },
+    {
+      "id": "C5",
+      "text": "끝이 시작보다 이르면 자정에서 나눈다: [\"22:00-02:00\"] -> [\"00:00-02:00\",\"22:00-24:00\"]; 나뉜 조각도 다른 구간과 합친다: [\"22:00-02:00\",\"01:00-03:00\"] -> [\"00:00-03:00\",\"22:00-24:00\"], [\"23:00-01:00\",\"21:00-23:00\"] -> [\"00:00-01:00\",\"21:00-24:00\"]. 00:00 조각과 24:00 조각은 서로 합치지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C5: 자정 분할 (1.8325ms)\n✔ C5: 분할 조각을 다른 구간과 합침 (00:00 쪽) (0.129292ms)\n✔ C5: 분할 조각을 다른 구간과 합침 (24:00 쪽) (0.082584ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 88.882458"
+    },
+    {
+      "id": "C6",
+      "text": "끝이 00:00 인 자정 넘김 구간은 길이 0 조각을 버린다: [\"22:00-00:00\"] -> [\"22:00-24:00\"]",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C6: 끝 00:00 은 길이 0 조각을 버림 (1.643708ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 84.570833"
+    },
+    {
+      "id": "C7",
+      "text": "끝 시각 \"24:00\" 은 허용되고 결과에도 \"24:00\" 으로 나온다: [\"20:00-24:00\"] -> [\"20:00-24:00\"], [\"00:00-24:00\",\"10:00-11:00\"] -> [\"00:00-24:00\"]",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C7: 끝 24:00 허용 (1.605375ms)\n✔ C7: 전일 구간이 포함 구간을 흡수 (0.112417ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 95.956167"
+    },
+    {
+      "id": "C8",
+      "text": "시작이 \"24:00\" 이면 RangeError: \"24:00-01:00\", \"24:00-24:00\"",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C8: 시작 24:00 은 RangeError (1.223833ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 99.221875"
+    },
+    {
+      "id": "C9",
+      "text": "형식이 다르면 RangeError: \"9:00-10:00\", \"09:00~10:00\", \"09:0-10:00\", \"0900-1000\", \"\", \" 09:00-10:00\", \"09:00-10:00 \", \"09:00-10:00-11:00\", \"-1:00-02:00\"",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C9: 형식 오류는 RangeError (1.111ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 91.418417"
+    },
+    {
+      "id": "C10",
+      "text": "시가 23 초과(끝 24:00 제외)·분이 59 초과·24: 뒤 분이 00 아님이면 RangeError: \"25:00-26:00\", \"09:00-25:00\", \"99:00-10:00\", \"09:60-10:00\", \"09:00-10:60\", \"09:00-24:01\", \"23:00-24:30\"",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C10: 값 범위 오류는 RangeError (1.391459ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 90.082417"
+    },
+    {
+      "id": "C11",
+      "text": "시작과 끝이 같으면 RangeError: \"10:00-10:00\", \"00:00-00:00\"",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C11: 시작=끝은 RangeError (1.140292ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 87.383708"
+    },
+    {
+      "id": "C12",
+      "text": "올바른 원소 사이에 잘못된 원소가 하나라도 있으면 RangeError 를 던진다(부분 결과 없음): [\"09:00-10:00\",\"9:00-10:00\"]",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C12: 올바른 원소 사이의 잘못된 원소는 RangeError (1.078375ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 92.983"
+    },
+    {
+      "id": "C13",
+      "text": "입력 배열을 바꾸지 않는다: 호출 뒤 입력이 호출 전 복사본과 deepStrictEqual, Object.freeze 한 입력도 오류 없이 처리, 반환값은 입력과 다른 배열 객체",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C13: 입력을 바꾸지 않음 (1.672209ms)\n✔ C13: freeze 한 입력도 처리 (0.092209ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 87.044959"
+    },
+    {
+      "id": "C14",
+      "text": "배열이 아닌 입력(undefined, null, 문자열 \"09:00-10:00\", 객체)과 문자열이 아닌 원소(숫자, null, undefined)는 TypeError",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C14: 배열이 아닌 입력은 TypeError (1.019208ms)\n✔ C14: 문자열이 아닌 원소는 TypeError (0.178375ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 89.607125"
+    },
+    {
+      "id": "C15",
+      "text": "빌드 검사와 전체 테스트가 통과하고, src/ranges.js 는 아무것도 require 하지 않으며 package.json 은 바뀌지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C11: 시작=끝은 RangeError (0.053667ms)\n✔ C12: 올바른 원소 사이의 잘못된 원소는 RangeError (0.064875ms)\n✔ C13: 입력을 바꾸지 않음 (0.073542ms)\n✔ C13: freeze 한 입력도 처리 (0.043583ms)\n✔ C14: 배열이 아닌 입력은 TypeError (0.11875ms)\n✔ C14: 문자열이 아닌 원소는 TypeError (0.102291ms)\n✔ C15: ranges.js 는 require 하지 않음 (0.201542ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 101.63475"
+    }
+  ]
+}

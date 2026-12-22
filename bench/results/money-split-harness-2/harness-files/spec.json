@@ -1,0 +1,34 @@
+{
+  "title": "allocate(total, ratios): 정수 금액을 비율대로 나누되 합을 정확히 보존 (큰 금액 포함)",
+  "size": "full",
+  "criteria": [
+    { "id": "C1", "text": "allocate 는 ratios 와 길이가 같은 정수(Number) 배열을 돌려주고 합이 total 과 같다. 예: allocate(100,[1,1,1]) → [34,33,33], allocate(10,[1,2,3]) → [2,3,5], allocate(0,[1,2]) → [0,0]", "verify": "node .harness/checks/allocate.js C1" },
+    { "id": "C2", "text": "각 몫은 floor(total*ratio/비율합)에서 시작하고, 남은 금액은 버린 소수 부분이 큰 순서로 1원씩 준다. 예: allocate(10,[3,1,3]) → [4,2,4], allocate(100,[3,3,1]) → [43,43,14]", "verify": "node .harness/checks/allocate.js C2" },
+    { "id": "C3", "text": "소수 부분이 같으면 앞쪽 항목이 먼저 받는다. 예: allocate(5,[1,1]) → [3,2], allocate(2,[1,1,1]) → [1,1,0]", "verify": "node .harness/checks/allocate.js C3" },
+    { "id": "C4", "text": "total 이 음수면 음의 무한대 쪽으로 내린 뒤 같은 규칙. 예: allocate(-5,[1,1]) → [-2,-3], allocate(-10,[1,2,3]) → [-2,-3,-5], allocate(-1,[1,1]) → [0,-1]", "verify": "node .harness/checks/allocate.js C4" },
+    { "id": "C5", "text": "비율이 0 인 항목은 total 부호와 상관없이 +0 을 받는다(-0 아님). 예: allocate(5,[0,1,1]) → [0,3,2], allocate(-5,[0,1,1]) → [0,-2,-3], allocate(-3,[1,0]) → [-3,0]", "verify": "node .harness/checks/allocate.js C5" },
+    { "id": "C6", "text": "ratios 빈 배열, 음수 비율, 비율 합 0, 정수가 아닌 total(1.5·NaN·Infinity·'5'·undefined), 유한한 Number 가 아닌 비율(NaN·±Infinity·'1'·null·undefined·1n)은 RangeError 를 던진다", "verify": "node .harness/checks/allocate.js C6" },
+    { "id": "C7", "text": "입력 ratios 배열을 바꾸지 않고 새 배열을 돌려준다. 얼린(Object.freeze) 배열도 그대로 처리한다", "verify": "node .harness/checks/allocate.js C7" },
+    { "id": "C8", "text": "큰 금액에서 total*ratio 를 부동소수로 계산해 생기는 정밀도 손실 없이 규칙대로 나눈다. 예: allocate(MAX,[1,1,1]) → [3002399751580331,3002399751580330,3002399751580330], allocate(-MAX,[1,1]) → [-4503599627370495,-4503599627370496], allocate(MAX-1,[3,1]) → [6755399441055743,2251799813685247], allocate(MAX,[MAX,1]) → [9007199254740990,1] (MAX = Number.MAX_SAFE_INTEGER)", "verify": "node .harness/checks/allocate.js C8" },
+    { "id": "C9", "text": "고정 시드 무작위 입력 3000건(total 은 -MAX..MAX, 정수 비율은 0..MAX)에서 결과가 BigInt 로 정확히 계산한 기준 구현과 같고 합이 total 과 같다", "verify": "node .harness/checks/allocate.js C9" },
+    { "id": "C10", "text": "정수가 아닌 유한 비율도 받는다. 예: allocate(10,[0.5,0.25,0.25]) → [5,3,2], allocate(7,[1.5,0.5]) → [5,2]. 0.1 같은 비율·큰 금액에서도 결과는 안전 정수이고 합은 total 과 같다", "verify": "node .harness/checks/allocate.js C10" },
+    { "id": "C11", "text": "npm test(node --test)가 통과하고, test/ 의 테스트 이름에 C1~C10 이 각각 들어 있어 각 기준이 테스트로 확인된다", "verify": "node --test && for i in 1 2 3 4 5 6 7 8 9 10; do grep -rqE \"C$i([^0-9]|$)\" test/ || { echo \"test/ 에 C$i 테스트 없음\"; exit 1; }; done" }
+  ],
+  "outOfScope": [
+    "total 이 ±MAX_SAFE_INTEGER 를 넘는 경우의 동작",
+    "ratios 가 배열이 아닌 경우의 오류 종류",
+    "BigInt total 지원",
+    "src/allocate.js 외 소스 추가, 외부 패키지"
+  ],
+  "risks": [
+    "Number 로 total*ratio 를 계산하면 2^53 을 넘어 반올림되어 몫·소수 부분 순서·합이 틀린다 (C8, C9)",
+    "BigInt(ratio) 를 그대로 쓰면 0.5 같은 정수 아닌 비율에서 RangeError 가 난다 (C10)",
+    "Math.floor(-0) 나 total*0 이 -0 을 만들어 deepStrictEqual 이 실패한다 (C5)",
+    "정렬을 입력 배열에 직접 하면 입력이 바뀐다 (C7)"
+  ],
+  "questions": [
+    "정수 아닌 비율의 정확도 기준 — 추천: double 의 정확한 값을 유리수로 보고 규칙 적용, 검증은 정확히 표현되는 값과 합 보존으로만 — 근거: TASK.md '비율이 유한한 숫자가 아님' 만 금지",
+    "비율 0 인 항목이 -0 을 받아도 되는가 — 추천: +0 — 근거: TASK.md '0 을 받는다', deepStrictEqual 은 -0 과 0 을 구분",
+    "total 이 안전 정수 범위 밖 — 추천: 범위 밖(검사 안 함) — 근거: TASK.md '최대 Number.MAX_SAFE_INTEGER', RangeError 목록에 없음"
+  ]
+}

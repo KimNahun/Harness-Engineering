@@ -1,0 +1,99 @@
+{
+  "title": "mergeRanges: HH:MM-HH:MM 영업시간 배열을 자정 분할·정렬·병합해 돌려준다",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "빈 배열이면 빈 배열을 돌려준다",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");a.deepStrictEqual(m([]),[])'"
+    },
+    {
+      "id": "C2",
+      "text": "겹치는 구간·포함된 구간·중복 구간은 하나로 합친다",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");a.deepStrictEqual(m([\"09:00-12:00\",\"11:00-13:00\"]),[\"09:00-13:00\"]);a.deepStrictEqual(m([\"09:00-17:00\",\"10:00-11:00\"]),[\"09:00-17:00\"]);a.deepStrictEqual(m([\"09:00-10:00\",\"09:00-10:00\"]),[\"09:00-10:00\"]);a.deepStrictEqual(m([\"09:00-10:00\"]),[\"09:00-10:00\"])'"
+    },
+    {
+      "id": "C3",
+      "text": "앞 구간 끝 = 뒤 구간 시작이면 합치고, 1분이라도 떨어져 있으면 합치지 않는다",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");a.deepStrictEqual(m([\"09:00-10:00\",\"10:00-11:00\"]),[\"09:00-11:00\"]);a.deepStrictEqual(m([\"09:00-10:00\",\"10:01-11:00\"]),[\"09:00-10:00\",\"10:01-11:00\"])'"
+    },
+    {
+      "id": "C4",
+      "text": "결과는 시작 시각 오름차순으로 정렬된다",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");a.deepStrictEqual(m([\"13:00-14:00\",\"08:00-09:00\",\"10:30-11:00\"]),[\"08:00-09:00\",\"10:30-11:00\",\"13:00-14:00\"])'"
+    },
+    {
+      "id": "C5",
+      "text": "끝이 시작보다 이르면 00:00-끝 과 시작-24:00 두 구간으로 나눠 병합하며, 자정에서 맞닿은 두 조각은 하나로 잇지 않는다",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");a.deepStrictEqual(m([\"22:00-02:00\"]),[\"00:00-02:00\",\"22:00-24:00\"]);a.deepStrictEqual(m([\"23:00-01:00\",\"00:30-03:00\",\"21:00-23:00\"]),[\"00:00-03:00\",\"21:00-24:00\"]);a.deepStrictEqual(m([\"00:00-24:00\"]),[\"00:00-24:00\"])'"
+    },
+    {
+      "id": "C6",
+      "text": "끝 시각 24:00 은 하루의 끝으로 허용되고 출력에서도 24:00 으로 쓰며, 끝이 00:00 인 자정 넘김은 길이 0 조각을 버린다",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");a.deepStrictEqual(m([\"20:00-24:00\"]),[\"20:00-24:00\"]);a.deepStrictEqual(m([\"23:59-24:00\",\"00:00-00:01\"]),[\"00:00-00:01\",\"23:59-24:00\"]);a.deepStrictEqual(m([\"00:00-24:00\",\"10:00-11:00\"]),[\"00:00-24:00\"]);a.deepStrictEqual(m([\"22:00-00:00\"]),[\"22:00-24:00\"]);a.deepStrictEqual(m([\"23:59-00:00\"]),[\"23:59-24:00\"])'"
+    },
+    {
+      "id": "C7",
+      "text": "형식이 HH:MM-HH:MM 이 아니면 RangeError (한 자리 시, ~ 구분자, 앞뒤·중간 공백, 빈 문자열, 한 자리 분, 콜론 없음, 구간 셋, 전각 숫자)",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");for(const s of [\"9:00-10:00\",\"09:00~10:00\",\" 09:00-10:00\",\"09:00-10:00 \",\"09:00 - 10:00\",\"\",\"09:0-10:00\",\"0900-1000\",\"09:00-10:00-11:00\",\"\\uFF109:00-10:00\"])a.throws(()=>m([s]),RangeError,JSON.stringify(s))'"
+    },
+    {
+      "id": "C8",
+      "text": "시가 23 초과(끝의 24:00 제외)이거나 시작이 24:00 이면 RangeError",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");for(const s of [\"25:00-26:00\",\"09:00-25:00\",\"99:00-10:00\",\"24:00-01:00\",\"24:00-24:00\"])a.throws(()=>m([s]),RangeError,s)'"
+    },
+    {
+      "id": "C9",
+      "text": "분이 59 초과이거나 24: 뒤 분이 00 이 아니면 RangeError",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");for(const s of [\"09:60-10:00\",\"09:00-10:60\",\"09:99-10:00\",\"09:00-24:01\",\"09:00-24:30\",\"09:00-24:60\"])a.throws(()=>m([s]),RangeError,s)'"
+    },
+    {
+      "id": "C10",
+      "text": "시작과 끝이 같으면 RangeError",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");for(const s of [\"09:00-09:00\",\"00:00-00:00\",\"23:59-23:59\"])a.throws(()=>m([s]),RangeError,s)'"
+    },
+    {
+      "id": "C11",
+      "text": "올바른 항목 사이에 잘못된 항목이 하나라도 있으면 전체 호출이 RangeError",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");a.throws(()=>m([\"09:00-10:00\",\"9:00-10:00\",\"11:00-12:00\"]),RangeError);a.throws(()=>m([\"09:00-10:00\",\"11:00-11:00\"]),RangeError)'"
+    },
+    {
+      "id": "C12",
+      "text": "입력 배열을 바꾸지 않고 새 배열을 돌려준다",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");const i=[\"13:00-14:00\",\"22:00-02:00\",\"08:00-09:00\",\"08:30-10:00\"];const c=[...i];const r=m(i);a.deepStrictEqual(i,c);a.notStrictEqual(r,i);const e=[];a.notStrictEqual(m(e),e);a.deepStrictEqual(e,[])'"
+    },
+    {
+      "id": "C13",
+      "text": "배열이 아닌 입력이나 문자열이 아닌 항목은 TypeError",
+      "verify": "node -e 'const a=require(\"assert\");const {mergeRanges:m}=require(\"./src/ranges\");for(const v of [undefined,null,\"09:00-10:00\",42,{}])a.throws(()=>m(v),TypeError,String(v));for(const v of [9,null,undefined,[\"09:00-10:00\"],{}])a.throws(()=>m([v]),TypeError,String(v))'"
+    },
+    {
+      "id": "C14",
+      "text": "test/ 에 node:test 로 쓴 테스트가 있고 npm test 가 통과한다",
+      "verify": "ls test/*.js >/dev/null 2>&1 && grep -lq 'node:test' test/*.js && npm test"
+    },
+    {
+      "id": "C15",
+      "text": "외부 패키지를 쓰지 않는다 (package.json 에 dependencies·devDependencies 없음, src 에 node: 내장·상대 경로 외 require 없음)",
+      "verify": "node -e 'const p=require(\"./package.json\");process.exit(Object.keys(p.dependencies||{}).length+Object.keys(p.devDependencies||{}).length?1:0)' && ! grep -nE 'require\\(' src/*.js | grep -vE 'node:|\\./'"
+    }
+  ],
+  "outOfScope": [
+    "요일별 영업시간, 타임존, 초 단위",
+    "자정을 넘어 이어지는 구간을 22:00-02:00 같은 한 문자열로 다시 합쳐 출력",
+    "다른 모듈·CLI 추가, 리팩터링"
+  ],
+  "risks": [
+    "24:00 을 1440 분으로 다룰 때 시작 24:00 을 막는 검증 누락",
+    "끝이 00:00 인 자정 넘김에서 길이 0 조각(00:00-00:00)이 출력에 섞임",
+    "sort 를 입력 배열에 직접 호출해 입력을 바꿈",
+    "정규식에 ^$ 앵커가 없어 앞뒤 공백·여분 문자를 통과시킴",
+    "문자열 아닌 항목을 정규식 test 가 String() 으로 바꿔 통과시킴 (예: [\"09:00-10:00\"])"
+  ],
+  "questions": [
+    "비배열/비문자열 입력 — TypeError",
+    "출력의 하루 끝 표기 — 24:00",
+    "자정에서 맞닿는 두 조각 — 합치지 않고 따로 둠",
+    "끝이 00:00 인 자정 넘김 — 오류가 아니라 시작-24:00 한 구간"
+  ]
+}

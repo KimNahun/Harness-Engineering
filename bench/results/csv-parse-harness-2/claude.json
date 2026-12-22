@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 225384,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.009578455,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 26007,
+    "cache_read_input_tokens": 400204,
+    "output_tokens": 5108,
+    "output_tokens_details": {
+      "thinking_tokens": 126
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 26007,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 923,
+        "cache_read_input_tokens": 37706,
+        "cache_creation_input_tokens": 208,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 208
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 44,
+      "outputTokens": 20914,
+      "cacheReadInputTokens": 488321,
+      "cacheCreationInputTokens": 57749,
+      "webSearchRequests": 0,
+      "costUSD": 0.8828862,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3830,
+      "cacheCreationEphemeral5mInputTokens": 31742,
+      "cacheCreationEphemeral1hInputTokens": 26007,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 1713,
+      "cacheReadInputTokens": 17313,
+      "cacheCreationInputTokens": 4129,
+      "webSearchRequests": 0,
+      "costUSD": 0.0015463550000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 186,
+      "cacheCreationEphemeral5mInputTokens": 4129,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 5907,
+      "cacheReadInputTokens": 65854,
+      "cacheCreationInputTokens": 23785,
+      "webSearchRequests": 0,
+      "costUSD": 0.1251459,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 761,
+      "cacheCreationEphemeral5mInputTokens": 23785,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`parseCsv` 를 TASK.md 대로 구현했고, 첫 회차 평가에서 합격했습니다. 테스트 11개가 모두 통과하고 명세 검증 12개 항목도 모두 통과합니다. 커밋은 `69f9e0d` 입니다.\n\n- **크기:** full (테스트 먼저 → 구현 → 평가)\n- **회차:** 1회, 합격\n- **점수:** 9.0 / 10 (합격선 7.5). 요구 충족·경계 처리·단순성이 각각 9점입니다.\n- **기준 통과:** 12 / 12\n- **바꾼 파일:**\n  - `src/csv.js`: 비어 있던 함수를 구현했습니다.\n  - `test/csv.test.js`: 새로 만들었습니다. 구현 전에 테스트가 실패하는 것부터 확인했습니다.\n\n**정한 가정 (TASK.md 에 없어 제가 정한 것입니다. 다르면 알려 주세요):**\n- **A1:** 뒤에 `\\n` 이 없는 `\\r` 은 따옴표 안팎 모두 글자로 둡니다. 닫는 따옴표 바로 뒤에 오면 `SyntaxError` 입니다.\n- **A2:** 중간이나 끝의 빈 줄은 `['']` 행이 됩니다. 맨 끝 줄바꿈은 하나만 버립니다. 예를 들어 `a\\n\\n` 은 `[['a'], ['']]` 입니다.\n- **A3:** header 모드에서는 빈 줄 행도 열 개수 검사에 걸려 `RangeError` 가 납니다. 결과는 일반 객체입니다.\n- **A4:** header 에서 열 이름이 겹치면 뒤 값이 남습니다. 따로 처리하지 않았습니다.\n- **A5:** 문자열이 아닌 입력은 검사하지 않습니다.\n- **A6:** BOM 만 있는 입력은 `[]` 입니다.\n\n**남긴 것 (합격에는 영향 없는 평가 메모):**\n- `src/csv.js:52` 의 `if (rows.length === 0) return [];` 는 없어도 결과가 같아 지워도 됩니다.\n- 따옴표 칸 뒤 끝 쉼표(`\"a\",` → `[['a','']]`)는 동작은 맞지만 테스트가 없습니다.\n\n평가에서 나온 규칙 후보는 없어서 `harness.json` 은 그대로 두었습니다. 작업 기록은 `.harness/` 에 있습니다(git 제외 폴더).",
+  "ttft_ms": 2183,
+  "type": "result",
+  "duration_ms": 233270,
+  "ttft_stream_ms": 919,
+  "time_to_request_ms": 287,
+  "first_content_frame_ms": 919,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

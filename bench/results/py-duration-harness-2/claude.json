@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 250013,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.1585474599999999,
+  "usage": {
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 31871,
+    "cache_read_input_tokens": 520949,
+    "output_tokens": 6702,
+    "output_tokens_details": {
+      "thinking_tokens": 461
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 31871,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1101,
+        "cache_read_input_tokens": 43359,
+        "cache_creation_input_tokens": 419,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 419
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 50,
+      "outputTokens": 23818,
+      "cacheReadInputTokens": 613040,
+      "cacheCreationInputTokens": 66017,
+      "webSearchRequests": 0,
+      "costUSD": 1.0248659999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4452,
+      "cacheCreationEphemeral5mInputTokens": 34146,
+      "cacheCreationEphemeral1hInputTokens": 31871,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 1728,
+      "cacheReadInputTokens": 17201,
+      "cacheCreationInputTokens": 4406,
+      "webSearchRequests": 0,
+      "costUSD": 0.00158736,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 197,
+      "cacheCreationEphemeral5mInputTokens": 4406,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 5581,
+      "cacheReadInputTokens": 103106,
+      "cacheCreationInputTokens": 26375,
+      "webSearchRequests": 0,
+      "costUSD": 0.1320941,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 330,
+      "cacheCreationEphemeral5mInputTokens": 26375,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 1,
+      "evaluator": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "TASK.md 요구사항을 구현했고, 평가 1회차에서 9.6 / 10점(합격선 7.5)으로 합격했습니다. 커밋은 `18e3dd6` 하나입니다.\n\n- **크기:** full (테스트 먼저 → 구현 → 평가)\n- **회차:** 1회\n- **점수:** 9.6 / 10. 요구 충족 10, 경계 처리 9, 단순성 9\n- **기준 통과:** 21/21 (`spec.js verify`), 테스트 23개 모두 통과\n- **TDD:** 구현 전에 테스트 23개가 모두 실패하는 것을 기록했고, 그 뒤로 테스트 파일은 바뀌지 않았습니다.\n\n**바꾼 파일**\n- `app/duration.py`: `parse`·`format` 구현. 정규식 두 개(짧은 형식, ISO)로 형식을 검사하고, `Fraction` 으로 계산해 `1.1h` 같은 소수 오차를 피합니다.\n- `tests/test_duration.py` (신규): unittest 23개.\n- `.gitignore`: `__pycache__/` 한 줄 추가. 명세 밖 변경이고, 캐시 파일이 커밋에 들어가지 않게 제가 넣었습니다.\n\n**정한 가정 (TASK.md 에 없어서 정함, 바로잡을 게 있으면 알려 주세요)**\n- **A1:** 숫자는 `[0-9]+(\\.[0-9]+)?` 형식만 받습니다. `.5h`, `1.h`, `1e3s`, `1_000s`, 전각·아랍 숫자, `+` 부호는 `ValueError` 입니다.\n- **A2:** 0 은 허용합니다. `\"0h\"` 와 `\"0s\"` 모두 0 을 돌려줍니다.\n- **A3:** 짧은 형식에서는 단위 사이 공백이 여러 칸이거나 탭이어도 됩니다. 숫자와 단위 사이 공백(`\"1 h\"`)과 ISO 형식 안의 공백(`\"PT 1H\"`)은 거부합니다.\n- **A4:** `format` 은 `int` 만 받습니다(`bool` 제외). `5.0` 도 `ValueError` 입니다.\n- **A5:** 정수 초인지는 단위별이 아니라 합계로 판단합니다. 그래서 `\"0.01m0.4s\"` 는 1 입니다.\n\n**남긴 것 (평가자가 고칠 것은 아니라고 한 메모)**\n- 앞뒤 공백은 유니코드 공백까지 지우지만, 단위 사이에는 ASCII 공백만 받습니다. 그래서 `\"1h\\u3000 30m\"`(전각 공백)은 `ValueError` 입니다. 한쪽으로 맞출지는 정하지 않았습니다.\n- round-trip 테스트는 첫 번째 실패에서 멈춥니다. 어느 값이 틀렸는지만 알기 불편할 뿐, 검증 범위는 같습니다.\n- 평가자가 낸 규칙 후보는 없습니다.",
+  "ttft_ms": 2272,
+  "type": "result",
+  "duration_ms": 257680,
+  "ttft_stream_ms": 784,
+  "time_to_request_ms": 162,
+  "first_content_frame_ms": 784,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

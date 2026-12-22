@@ -1,0 +1,15 @@
+{
+  "task": "py-inventory",
+  "arm": "harness",
+  "rep": 2,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 240,
+  "hidden_pass": 12,
+  "hidden_total": 12,
+  "own_tests_green": true,
+  "own_test_count": 19,
+  "cost_usd": 1.07897847,
+  "turns": 14,
+  "is_error": false
+}

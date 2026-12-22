@@ -1,0 +1,294 @@
+diff --git a/src/cron.js b/src/cron.js
+index 285054e..013887f 100644
+--- a/src/cron.js
++++ b/src/cron.js
+@@ -1,7 +1,171 @@
+ 'use strict';
+ 
++const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
++const DOW_NAMES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
++
++const FIELDS = [
++  { name: 'minute', min: 0, max: 59 },
++  { name: 'hour', min: 0, max: 23 },
++  { name: 'day of month', min: 1, max: 31 },
++  { name: 'month', min: 1, max: 12, names: MONTH_NAMES, nameBase: 1 },
++  { name: 'day of week', min: 0, max: 7, names: DOW_NAMES, nameBase: 0 },
++];
++
++// 400 그레고리력 주기면 모든 (연, 월, 일, 요일) 조합이 한 번 이상 나온다.
++const SEARCH_YEARS = 400;
++
++function parseValue(token, spec, fieldText) {
++  let value;
++  if (/^\d+$/.test(token)) {
++    value = Number(token);
++  } else if (spec.names && /^[A-Za-z]+$/.test(token)) {
++    const idx = spec.names.indexOf(token.toUpperCase());
++    if (idx === -1) {
++      throw new RangeError(`Unknown name "${token}" in ${spec.name} field "${fieldText}"`);
++    }
++    value = idx + spec.nameBase;
++  } else {
++    throw new RangeError(`Invalid value "${token}" in ${spec.name} field "${fieldText}"`);
++  }
++  if (value < spec.min || value > spec.max) {
++    throw new RangeError(
++      `Value ${value} out of range ${spec.min}-${spec.max} in ${spec.name} field "${fieldText}"`
++    );
++  }
++  return value;
++}
++
++function parseField(text, spec) {
++  const values = new Set();
++  for (const part of text.split(',')) {
++    if (part === '') {
++      throw new RangeError(`Empty list item in ${spec.name} field "${text}"`);
++    }
++    const slash = part.split('/');
++    if (slash.length > 2) {
++      throw new RangeError(`Invalid step in ${spec.name} field "${text}"`);
++    }
++    const [rangePart, stepPart] = slash;
++
++    let step = 1;
++    if (stepPart !== undefined) {
++      if (!/^\d+$/.test(stepPart) || Number(stepPart) === 0) {
++        throw new RangeError(`Step must be a positive integer in ${spec.name} field "${text}"`);
++      }
++      step = Number(stepPart);
++    }
++
++    let start;
++    let end;
++    if (rangePart === '*') {
++      start = spec.min;
++      end = spec.max;
++    } else {
++      const bounds = rangePart.split('-');
++      if (bounds.length === 1) {
++        if (stepPart !== undefined) {
++          // `a/n` 은 지원하는 형식이 아니다 (`*/n`, `a-b/n` 만 허용).
++          throw new RangeError(`Step requires "*" or a range in ${spec.name} field "${text}"`);
++        }
++        start = end = parseValue(bounds[0], spec, text);
++      } else if (bounds.length === 2) {
++        start = parseValue(bounds[0], spec, text);
++        end = parseValue(bounds[1], spec, text);
++        if (start > end) {
++          throw new RangeError(`Range start > end in ${spec.name} field "${text}"`);
++        }
++      } else {
++        throw new RangeError(`Invalid range in ${spec.name} field "${text}"`);
++      }
++    }
++
++    for (let v = start; v <= end; v += step) values.add(v);
++  }
++  return values;
++}
++
++function parse(expr) {
++  if (typeof expr !== 'string') {
++    throw new TypeError('Cron expression must be a string');
++  }
++  const parts = expr.trim().split(/\s+/);
++  if (parts.length !== 5 || parts[0] === '') {
++    throw new RangeError(`Cron expression must have 5 fields, got "${expr}"`);
++  }
++  const sets = parts.map((p, i) => parseField(p, FIELDS[i]));
++  const dow = sets[4];
++  if (dow.has(7)) {
++    dow.delete(7);
++    dow.add(0);
++  }
++  const sorted = (s) => [...s].sort((a, b) => a - b);
++  return {
++    minutes: sorted(sets[0]),
++    hours: sorted(sets[1]),
++    days: sets[2],
++    months: sets[3],
++    weekdays: dow,
++    domStar: parts[2] === '*',
++    dowStar: parts[4] === '*',
++  };
++}
++
++// Date.UTC 는 0-99 년을 1900 년대로 바꾸므로 setUTCFullYear 로 연도를 고정한다.
++function utc(year, month, day, hour = 0, minute = 0) {
++  const d = new Date(0);
++  d.setUTCFullYear(year, month - 1, day);
++  d.setUTCHours(hour, minute, 0, 0);
++  return d;
++}
++
++function daysInMonth(year, month) {
++  // month: 1-12
++  return utc(year, month + 1, 0).getUTCDate();
++}
++
++function dayMatches(c, year, month, day) {
++  const domOk = c.days.has(day);
++  const dowOk = c.weekdays.has(utc(year, month, day).getUTCDay());
++  if (c.domStar && c.dowStar) return true;
++  if (c.domStar) return dowOk;
++  if (c.dowStar) return domOk;
++  return domOk || dowOk;
++}
++
+ function nextRun(expr, from) {
+-  throw new Error('not implemented');
++  if (!(from instanceof Date) || Number.isNaN(from.getTime())) {
++    throw new TypeError('from must be a valid Date');
++  }
++  const c = parse(expr);
++
++  // from 이 속한 분의 다음 분부터 찾는다.
++  const start = new Date(Math.floor(from.getTime() / 60000) * 60000 + 60000);
++  const startYear = start.getUTCFullYear();
++  const startMonth = start.getUTCMonth() + 1;
++  const startDay = start.getUTCDate();
++  const startHour = start.getUTCHours();
++  const startMinute = start.getUTCMinutes();
++
++  for (let year = startYear; year <= startYear + SEARCH_YEARS; year++) {
++    for (let month = year === startYear ? startMonth : 1; month <= 12; month++) {
++      if (!c.months.has(month)) continue;
++      const firstMonth = year === startYear && month === startMonth;
++      const dim = daysInMonth(year, month);
++      for (let day = firstMonth ? startDay : 1; day <= dim; day++) {
++        if (!dayMatches(c, year, month, day)) continue;
++        const firstDay = firstMonth && day === startDay;
++        for (const hour of c.hours) {
++          if (firstDay && hour < startHour) continue;
++          const firstHour = firstDay && hour === startHour;
++          for (const minute of c.minutes) {
++            if (firstHour && minute < startMinute) continue;
++            return utc(year, month, day, hour, minute);
++          }
++        }
++      }
++    }
++  }
++  throw new RangeError(`Cron expression "${expr}" never matches`);
+ }
+ 
+ module.exports = { nextRun };
+diff --git a/test/.gitkeep b/test/.gitkeep
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/test/cron.test.js b/test/cron.test.js
+new file mode 100644
+index 0000000..5fd2c9c
+--- /dev/null
++++ b/test/cron.test.js
+@@ -0,0 +1,108 @@
++'use strict';
++
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { nextRun } = require('../src/cron.js');
++
++const D = (s) => new Date(s);
++const next = (expr, from) => nextRun(expr, D(from)).toISOString();
++
++test('every minute: strictly after from, seconds dropped', () => {
++  assert.equal(next('* * * * *', '2024-01-01T00:00:00Z'), '2024-01-01T00:01:00.000Z');
++  assert.equal(next('* * * * *', '2024-01-01T00:00:59.999Z'), '2024-01-01T00:01:00.000Z');
++  assert.equal(next('* * * * *', '2024-12-31T23:59:30Z'), '2025-01-01T00:00:00.000Z');
++});
++
++test('same minute is excluded', () => {
++  assert.equal(next('30 12 * * *', '2024-03-10T12:30:00Z'), '2024-03-11T12:30:00.000Z');
++  assert.equal(next('30 12 * * *', '2024-03-10T12:30:45Z'), '2024-03-11T12:30:00.000Z');
++  assert.equal(next('30 12 * * *', '2024-03-10T12:29:59Z'), '2024-03-10T12:30:00.000Z');
++});
++
++test('fixed time rolls over day, month, year', () => {
++  assert.equal(next('0 0 1 1 *', '2024-06-15T10:00:00Z'), '2025-01-01T00:00:00.000Z');
++  assert.equal(next('15 10 * * *', '2024-01-31T11:00:00Z'), '2024-02-01T10:15:00.000Z');
++});
++
++test('ranges, lists, steps', () => {
++  assert.equal(next('*/15 * * * *', '2024-01-01T00:16:00Z'), '2024-01-01T00:30:00.000Z');
++  assert.equal(next('*/15 * * * *', '2024-01-01T00:50:00Z'), '2024-01-01T01:00:00.000Z');
++  assert.equal(next('10-20/5 * * * *', '2024-01-01T00:16:00Z'), '2024-01-01T00:20:00.000Z');
++  assert.equal(next('10-20/5 * * * *', '2024-01-01T00:20:00Z'), '2024-01-01T01:10:00.000Z');
++  assert.equal(next('1-5,10,20-30/5 * * * *', '2024-01-01T00:05:00Z'), '2024-01-01T00:10:00.000Z');
++  assert.equal(next('1-5,10,20-30/5 * * * *', '2024-01-01T00:20:00Z'), '2024-01-01T00:25:00.000Z');
++  assert.equal(next('0 9-17/4 * * *', '2024-01-01T10:00:00Z'), '2024-01-01T13:00:00.000Z');
++  assert.equal(next('0 0 */10 * *', '2024-01-02T00:00:00Z'), '2024-01-11T00:00:00.000Z');
++});
++
++test('month and weekday names, case-insensitive', () => {
++  assert.equal(next('0 0 1 jun *', '2024-01-01T00:00:00Z'), '2024-06-01T00:00:00.000Z');
++  assert.equal(next('0 0 1 Mar-May *', '2024-06-01T00:00:00Z'), '2025-03-01T00:00:00.000Z');
++  // 2024-01-01 is a Monday
++  assert.equal(next('0 0 * * fri', '2024-01-01T00:00:00Z'), '2024-01-05T00:00:00.000Z');
++  assert.equal(next('0 0 * * SAT,sun', '2024-01-01T00:00:00Z'), '2024-01-06T00:00:00.000Z');
++  assert.equal(next('0 0 * * MON-FRI', '2024-01-05T12:00:00Z'), '2024-01-08T00:00:00.000Z');
++});
++
++test('weekday 0 and 7 are both Sunday', () => {
++  assert.equal(next('0 0 * * 0', '2024-01-01T00:00:00Z'), '2024-01-07T00:00:00.000Z');
++  assert.equal(next('0 0 * * 7', '2024-01-01T00:00:00Z'), '2024-01-07T00:00:00.000Z');
++  assert.equal(next('0 0 * * 5-7', '2024-01-06T12:00:00Z'), '2024-01-07T00:00:00.000Z');
++});
++
++test('day-of-month and weekday are ORed when both restricted', () => {
++  // 13th OR Friday; 2024-09-01 is Sunday, first Friday is 6th
++  assert.equal(next('0 0 13 * 5', '2024-09-01T00:00:00Z'), '2024-09-06T00:00:00.000Z');
++  assert.equal(next('0 0 13 * 5', '2024-09-07T00:00:00Z'), '2024-09-13T00:00:00.000Z');
++  assert.equal(next('0 0 1 * MON', '2024-01-02T00:00:00Z'), '2024-01-08T00:00:00.000Z');
++});
++
++test('only the non-* side counts when one is *', () => {
++  assert.equal(next('0 0 13 * *', '2024-09-01T00:00:00Z'), '2024-09-13T00:00:00.000Z');
++  assert.equal(next('0 0 * * 5', '2024-09-01T00:00:00Z'), '2024-09-06T00:00:00.000Z');
++});
++
++test('nonexistent dates are skipped', () => {
++  assert.equal(next('0 0 31 * *', '2024-04-01T00:00:00Z'), '2024-05-31T00:00:00.000Z');
++  assert.equal(next('0 0 30 * *', '2024-02-01T00:00:00Z'), '2024-03-30T00:00:00.000Z');
++  assert.equal(next('0 0 29 2 *', '2024-03-01T00:00:00Z'), '2028-02-29T00:00:00.000Z');
++  // 2100 is not a leap year
++  assert.equal(next('0 0 29 2 *', '2096-03-01T00:00:00Z'), '2104-02-29T00:00:00.000Z');
++});
++
++test('expressions that never fire throw RangeError', () => {
++  assert.throws(() => nextRun('0 0 30 2 *', D('2024-01-01T00:00:00Z')), RangeError);
++  assert.throws(() => nextRun('0 0 31 4,6,9,11 *', D('2024-01-01T00:00:00Z')), RangeError);
++});
++
++test('whitespace between fields is flexible', () => {
++  assert.equal(next('  0\t0   1 1  * ', '2024-06-15T10:00:00Z'), '2025-01-01T00:00:00.000Z');
++});
++
++test('invalid expressions throw RangeError', () => {
++  const from = D('2024-01-01T00:00:00Z');
++  const bad = [
++    '', '* * * *', '* * * * * *',
++    '60 * * * *', '* 24 * * *', '* * 0 * *', '* * 32 * *', '* * * 0 *', '* * * 13 *', '* * * * 8',
++    '5-1 * * * *', '* * * DEC-JAN *',
++    '*/0 * * * *', '1-5/0 * * * *', '*/x * * * *', '*/ * * * *', '*/-1 * * * *', '*/1.5 * * * *',
++    '* * * FOO *', '* * * * FUNDAY', '* * * * JAN', '* * * MON *', 'JAN * * * *',
++    'a * * * *', '-1 * * * *', '1,,2 * * * *', '1- * * * *', '1-2-3 * * * *', '1.5 * * * *',
++  ];
++  for (const expr of bad) {
++    assert.throws(() => nextRun(expr, from), RangeError, `expected RangeError for "${expr}"`);
++  }
++});
++
++test('invalid from throws TypeError', () => {
++  for (const from of [undefined, null, '2024-01-01', 1704067200000, {}, new Date('nope')]) {
++    assert.throws(() => nextRun('* * * * *', from), TypeError);
++  }
++});
++
++test('result has zero seconds and milliseconds and is a Date', () => {
++  const r = nextRun('* * * * *', D('2024-05-05T05:05:05.555Z'));
++  assert.ok(r instanceof Date);
++  assert.equal(r.getUTCSeconds(), 0);
++  assert.equal(r.getUTCMilliseconds(), 0);
++});

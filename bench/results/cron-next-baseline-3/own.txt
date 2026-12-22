@@ -1,0 +1,20 @@
+✔ every minute: strictly after from, seconds dropped (1.735834ms)
+✔ returns a Date (0.10825ms)
+✔ fixed minute and hour (0.168334ms)
+✔ lists, ranges, steps (0.166625ms)
+✔ month and names (case-insensitive) (0.102875ms)
+✔ day of week 0 and 7 are Sunday (0.089542ms)
+✔ day of month and day of week are ORed when both restricted (0.060791ms)
+✔ only the non-* day field matters when the other is * (0.065292ms)
+✔ nonexistent dates are skipped (0.9ms)
+✔ expressions that never fire throw RangeError (0.266459ms)
+✔ invalid expressions throw RangeError (0.374708ms)
+✔ invalid from throws TypeError (0.125959ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.889042

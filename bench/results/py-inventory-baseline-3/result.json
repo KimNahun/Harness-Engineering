@@ -1,0 +1,15 @@
+{
+  "task": "py-inventory",
+  "arm": "baseline",
+  "rep": 3,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 30,
+  "hidden_pass": 12,
+  "hidden_total": 12,
+  "own_tests_green": true,
+  "own_test_count": 17,
+  "cost_usd": 0.1847058,
+  "turns": 3,
+  "is_error": false
+}

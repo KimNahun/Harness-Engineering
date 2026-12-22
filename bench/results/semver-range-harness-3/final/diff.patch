@@ -1,0 +1,350 @@
+diff --git a/src/semver.js b/src/semver.js
+index 1ab142b..69a6327 100644
+--- a/src/semver.js
++++ b/src/semver.js
+@@ -1,11 +1,119 @@
+ 'use strict';
+ 
++const NUM = '(0|[1-9][0-9]*)';
++const PRE_ID = '(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)';
++const BUILD_ID = '[0-9A-Za-z-]+';
++const VERSION_RE = new RegExp(
++  `^v?${NUM}\\.${NUM}\\.${NUM}(?:-(${PRE_ID}(?:\\.${PRE_ID})*))?(?:\\+${BUILD_ID}(?:\\.${BUILD_ID})*)?$`
++);
++const WILD = '[xX*]';
++const WILD_MAJOR_RE = new RegExp(`^${WILD}(?:\\.${WILD}){0,2}$`);
++const WILD_MINOR_RE = new RegExp(`^${NUM}\\.${WILD}(?:\\.${WILD})?$`);
++const WILD_PATCH_RE = new RegExp(`^${NUM}\\.${NUM}\\.${WILD}$`);
++
++// 버전 하나를 해석한다. 틀리면 TypeError.
++function parseVersion(str) {
++  if (typeof str !== 'string') throw new TypeError(`version must be a string: ${String(str)}`);
++  const m = VERSION_RE.exec(str);
++  if (!m) throw new TypeError(`invalid version: ${str}`);
++  const core = [Number(m[1]), Number(m[2]), Number(m[3])];
++  if (core.some((n) => n > Number.MAX_SAFE_INTEGER)) {
++    throw new TypeError(`version number too large: ${str}`);
++  }
++  return { core, pre: m[4] === undefined ? null : m[4].split('.') };
++}
++
++function comparePreId(a, b) {
++  const an = /^[0-9]+$/.test(a);
++  const bn = /^[0-9]+$/.test(b);
++  if (an && bn) {
++    if (a.length !== b.length) return a.length < b.length ? -1 : 1;
++  } else if (an) {
++    return -1;
++  } else if (bn) {
++    return 1;
++  }
++  if (a === b) return 0;
++  return a < b ? -1 : 1;
++}
++
++function compareParsed(a, b) {
++  for (let i = 0; i < 3; i++) {
++    if (a.core[i] !== b.core[i]) return a.core[i] < b.core[i] ? -1 : 1;
++  }
++  if (!a.pre && !b.pre) return 0;
++  if (!a.pre) return 1;
++  if (!b.pre) return -1;
++  const len = Math.min(a.pre.length, b.pre.length);
++  for (let i = 0; i < len; i++) {
++    const c = comparePreId(a.pre[i], b.pre[i]);
++    if (c !== 0) return c;
++  }
++  if (a.pre.length === b.pre.length) return 0;
++  return a.pre.length < b.pre.length ? -1 : 1;
++}
++
++const ver = (major, minor, patch) => ({ core: [major, minor, patch], pre: null });
++
++// 비교식 토큰 하나를 [{ op, v }] 목록으로 펼친다. 틀리면 TypeError.
++function parseToken(token) {
++  if (WILD_MAJOR_RE.test(token)) return [];
++  let m = WILD_MINOR_RE.exec(token);
++  if (m) {
++    const major = Number(m[1]);
++    return [{ op: '>=', v: ver(major, 0, 0) }, { op: '<', v: ver(major + 1, 0, 0) }];
++  }
++  m = WILD_PATCH_RE.exec(token);
++  if (m) {
++    const major = Number(m[1]);
++    const minor = Number(m[2]);
++    return [{ op: '>=', v: ver(major, minor, 0) }, { op: '<', v: ver(major, minor + 1, 0) }];
++  }
++  if (token[0] === '^' || token[0] === '~') {
++    const v = parseVersion(token.slice(1));
++    const [major, minor, patch] = v.core;
++    let upper;
++    if (token[0] === '~') upper = ver(major, minor + 1, 0);
++    else if (major > 0) upper = ver(major + 1, 0, 0);
++    else if (minor > 0) upper = ver(0, minor + 1, 0);
++    else upper = ver(0, 0, patch + 1);
++    return [{ op: '>=', v }, { op: '<', v: upper }];
++  }
++  const [, op = '=', rest] = /^(>=|<=|>|<|=)?(.*)$/s.exec(token);
++  return [{ op, v: parseVersion(rest) }];
++}
++
++function parseRange(range) {
++  if (typeof range !== 'string') throw new TypeError(`range must be a string: ${String(range)}`);
++  if (range.trim() === '') return [[]];
++  return range.split('||').map((part) => {
++    const trimmed = part.trim();
++    if (trimmed === '') throw new TypeError(`empty comparator set in range: ${JSON.stringify(range)}`);
++    return trimmed.split(/\s+/).flatMap(parseToken);
++  });
++}
++
++const TESTS = {
++  '=': (c) => c === 0,
++  '>': (c) => c > 0,
++  '>=': (c) => c >= 0,
++  '<': (c) => c < 0,
++  '<=': (c) => c <= 0,
++};
++
++function matchesSet(v, set) {
++  if (!set.every(({ op, v: w }) => TESTS[op](compareParsed(v, w)))) return false;
++  if (!v.pre) return true;
++  return set.some(({ v: w }) => w.pre && w.core.every((n, i) => n === v.core[i]));
++}
++
+ function compare(a, b) {
+-  throw new Error('not implemented');
++  return compareParsed(parseVersion(a), parseVersion(b));
+ }
+ 
+ function satisfies(version, range) {
+-  throw new Error('not implemented');
++  const v = parseVersion(version);
++  return parseRange(range).some((set) => matchesSet(v, set));
+ }
+ 
+ module.exports = { compare, satisfies };
+diff --git a/test/semver.test.js b/test/semver.test.js
+new file mode 100644
+index 0000000..9b94a9a
+--- /dev/null
++++ b/test/semver.test.js
+@@ -0,0 +1,218 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const { compare, satisfies } = require('../src/semver.js');
++
++const TE = TypeError;
++const ok = (v, r) => assert.equal(satisfies(v, r), true, `${v} should satisfy "${r}"`);
++const no = (v, r) => assert.equal(satisfies(v, r), false, `${v} should not satisfy "${r}"`);
++const lt = (a, b) => {
++  assert.equal(compare(a, b), -1, `${a} < ${b}`);
++  assert.equal(compare(b, a), 1, `${b} > ${a}`);
++};
++
++const GOOD = ['0.0.0', 'v1.2.3', '1.2.3-x.7.z.92', '1.2.3--', '1.2.3-01a', '1.2.3-0',
++  '1.2.3+build.01', '1.2.3-rc.1+001', '9007199254740991.0.0', '0.9007199254740991.0'];
++const BAD = ['', '1.2', '1.2.3.4', '01.2.3', '1.02.3', '1.2.03', '1.2.3-01', '1.2.3-a..b', '1.2.3-',
++  '1.2.3+', '1.2.3+a..b', '1.2.3-a_b', ' 1.2.3', '1.2.3 ', 'V1.2.3', 'vv1.2.3', '=1.2.3',
++  '9007199254740992.0.0', '1.9007199254740992.0', '1.0.9007199254740992', 'abc',
++  null, undefined, 123, {}, [], true];
++
++test('C1: 올바른 버전을 받아들인다', () => {
++  for (const v of GOOD) {
++    assert.doesNotThrow(() => compare(v, '1.0.0'), v);
++    assert.doesNotThrow(() => compare('1.0.0', v), v);
++    assert.doesNotThrow(() => satisfies(v, '*'), v);
++  }
++  assert.equal(compare('1.2.3-01a', '1.2.3-01a'), 0);
++});
++
++test('C2: 틀린 버전은 compare 양쪽에서 TypeError', () => {
++  for (const v of BAD) {
++    assert.throws(() => compare(v, '1.0.0'), TE, String(v));
++    assert.throws(() => compare('1.0.0', v), TE, String(v));
++  }
++});
++
++test('C2: 틀린 버전은 satisfies 버전 자리에서 TypeError', () => {
++  for (const v of BAD) assert.throws(() => satisfies(v, '*'), TE, String(v));
++  assert.throws(() => satisfies('01.2.3', '*'), TE);
++});
++
++test('C3: MAJOR/MINOR/PATCH 숫자 비교', () => {
++  lt('1.2.3', '2.0.0');
++  lt('1.2.3', '1.3.0');
++  lt('1.2.3', '1.2.4');
++  lt('1.9.0', '1.10.0');
++  lt('1.0.9', '1.0.10');
++  lt('2.0.0', '10.0.0');
++  assert.equal(compare('v1.2.3', '1.2.3'), 0);
++  assert.equal(compare('1.2.3', '1.2.3'), 0);
++  assert.equal(compare('5.0.0', '1.0.0'), 1);
++  assert.equal(compare('1.0.0', '5.0.0'), -1);
++});
++
++test('C4: 프리릴리스 순서 (semver.org 체인)', () => {
++  const chain = ['1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta',
++    '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0'];
++  for (let i = 0; i < chain.length; i++) {
++    for (let j = i + 1; j < chain.length; j++) lt(chain[i], chain[j]);
++  }
++  assert.equal(compare('1.0.0-alpha', '1.0.0-alpha'), 0);
++});
++
++test('C4: 숫자<문자, ASCII 순서, 숫자는 숫자로', () => {
++  lt('1.0.0-1', '1.0.0-a');
++  lt('1.0.0-2', '1.0.0-1a');
++  lt('1.0.0-B', '1.0.0-a');
++  lt('1.0.0-a', '1.0.0-b');
++  lt('1.0.0-alpha.9', '1.0.0-alpha.10');
++  lt('1.0.0-2', '1.0.0-10');
++  lt('1.0.0-0', '1.0.0-0.0');
++  lt('1.0.0-a', '1.0.0-a.a');
++  lt('1.0.0-1a', '1.0.0-1b');
++  lt('1.0.0-9', '1.0.0-a-');
++  lt('1.0.0-1.2', '1.0.0-1.a');
++});
++
++test('C4: 20자리 숫자 식별자도 정확히 비교', () => {
++  lt('1.0.0-9007199254740993', '1.0.0-9007199254740994');
++  lt('1.0.0-99999999999999999998', '1.0.0-99999999999999999999');
++  lt('1.0.0-9999999999999999999', '1.0.0-10000000000000000000');
++  assert.equal(compare('1.0.0-12345678901234567890', '1.0.0-12345678901234567890'), 0);
++});
++
++test('C5: 빌드 메타데이터 무시', () => {
++  assert.equal(compare('1.0.0+a', '1.0.0+b'), 0);
++  assert.equal(compare('1.0.0+a', '1.0.0'), 0);
++  assert.equal(compare('1.0.0-rc.1+x', '1.0.0-rc.1+y'), 0);
++  lt('1.0.0-rc.1+zzz', '1.0.0+aaa');
++  ok('1.2.3+b', '=1.2.3');
++  ok('1.2.3+b', '1.2.3');
++  ok('1.2.3', '=1.2.3+other');
++  no('1.2.4+b', '=1.2.3');
++});
++
++test('C6: 단일 비교식 경계', () => {
++  ok('1.2.3', '1.2.3'); no('1.2.4', '1.2.3'); no('1.2.2', '1.2.3');
++  ok('1.2.3', '=1.2.3'); no('1.2.4', '=1.2.3');
++  ok('1.2.4', '>1.2.3'); no('1.2.3', '>1.2.3'); no('1.2.2', '>1.2.3');
++  ok('1.2.3', '>=1.2.3'); ok('1.2.4', '>=1.2.3'); no('1.2.2', '>=1.2.3');
++  ok('1.2.2', '<1.2.3'); no('1.2.3', '<1.2.3'); no('1.2.4', '<1.2.3');
++  ok('1.2.3', '<=1.2.3'); ok('1.2.2', '<=1.2.3'); no('1.2.4', '<=1.2.3');
++  ok('1.10.0', '>1.9.0');
++  ok('1.2.3', '>=v1.2.3'); ok('1.2.3', '=v1.2.3'); ok('v1.2.3', '<=v1.2.3');
++  ok('0.0.0', '<=0.0.0'); no('0.0.1', '<=0.0.0');
++});
++
++test('C7: 공백 AND, || OR', () => {
++  const r = '>=1.2.3 <2.0.0';
++  ok('1.5.0', r); no('2.0.0', r); no('1.2.2', r);
++  ok('1.5.0', '>=1.2.3   <2.0.0');
++  ok('1.5.0', '>=1.2.3\t<2.0.0');
++  ok('1.5.0', '  >=1.2.3 <2.0.0  ');
++  ok('1.5.0', '\t>=1.2.3 \t <2.0.0\n');
++  no('1.5.0', '>=1.2.3 <2.0.0 <1.4.0');
++  const o = '<1.0.0 || >=2.0.0';
++  ok('0.5.0', o); ok('2.0.0', o); no('1.5.0', o);
++  ok('0.5.0', '<1.0.0||>=2.0.0'); ok('3.0.0', '<1.0.0||>=2.0.0'); no('1.5.0', '<1.0.0||>=2.0.0');
++  ok('3.0.0', '1.0.0 || 2.0.0 || 3.0.0');
++  ok('1.5.0', '>=1.0.0 <2.0.0 || >=3.0.0 <4.0.0');
++  no('2.5.0', '>=1.0.0 <2.0.0 || >=3.0.0 <4.0.0');
++  ok('3.5.0', '  <1.0.0  ||  >=3.0.0 <4.0.0  ');
++});
++
++test('C8: ^ 범위 경계', () => {
++  ok('1.2.3', '^1.2.3'); ok('1.9.9', '^1.2.3'); no('2.0.0', '^1.2.3'); no('1.2.2', '^1.2.3');
++  ok('0.2.3', '^0.2.3'); ok('0.2.9', '^0.2.3'); no('0.3.0', '^0.2.3'); no('0.2.2', '^0.2.3');
++  ok('0.0.3', '^0.0.3'); no('0.0.4', '^0.0.3'); no('0.0.2', '^0.0.3');
++  ok('0.0.0', '^0.0.0'); no('0.0.1', '^0.0.0'); no('0.1.0', '^0.0.0');
++  ok('0.0.5', '^v0.0.5');
++  ok('1.5.0', '^1.2.3 <1.6.0'); no('1.7.0', '^1.2.3 <1.6.0');
++  ok('0.1.5', '^0.1.0'); no('0.2.0', '^0.1.0');
++});
++
++test('C9: ~ 범위 경계', () => {
++  ok('1.2.3', '~1.2.3'); ok('1.2.9', '~1.2.3'); no('1.3.0', '~1.2.3'); no('1.2.2', '~1.2.3');
++  ok('0.0.3', '~0.0.3'); ok('0.0.9', '~0.0.3'); no('0.1.0', '~0.0.3'); no('0.0.2', '~0.0.3');
++  ok('0.2.5', '~0.2.0'); no('0.3.0', '~0.2.0');
++  no('2.0.0', '~1.2.3');
++  ok('1.2.3', '~v1.2.3');
++});
++
++test('C10: x 범위', () => {
++  for (const r of ['*', 'x', 'X', '', '   ', '\t']) {
++    ok('0.0.0', r); ok('1.2.3', r); ok('9007199254740991.0.0', r);
++  }
++  for (const r of ['1.x', '1.X', '1.*', '1.x.x', '1.X.X', '1.*.*']) {
++    ok('1.0.0', r); ok('1.9.9', r); no('2.0.0', r); no('0.9.9', r);
++  }
++  for (const r of ['1.2.x', '1.2.X', '1.2.*']) {
++    ok('1.2.0', r); ok('1.2.9', r); no('1.3.0', r); no('1.1.9', r);
++  }
++  ok('1.5.0', '1.x >=1.4.0'); no('1.3.0', '1.x >=1.4.0');
++  ok('2.5.0', '1.x || 2.x'); no('3.0.0', '1.x || 2.x');
++  ok('0.5.0', '0.x');
++});
++
++test('C11: 프리릴리스 규칙', () => {
++  ok('1.2.3-beta.2', '>=1.2.3-beta.1');
++  no('1.2.3-beta.2', '>=1.2.0');
++  no('1.2.3-beta.2', '*');
++  no('1.2.3-beta.2', '');
++  no('1.2.3-beta.2', '1.x');
++  no('1.2.3-beta.2', '1.2.x');
++  no('1.2.3-beta.2', '^1.0.0');
++  no('1.2.3-beta.2', '~1.2.0');
++  no('1.2.4-beta', '>=1.2.3-beta.1');
++  no('1.2.4-beta', '>=1.0.0');
++  no('1.2.3-beta.2', '>=1.2.4-beta.1');
++  ok('1.2.3-beta.2', '^1.2.3-beta.1');
++  ok('1.2.3-beta.2', '~1.2.3-beta.1');
++  ok('1.2.3-beta.1', '^1.2.3-beta.1');
++  no('1.2.3-beta.0', '^1.2.3-beta.1');
++  no('1.2.4-beta', '^1.2.3-beta.1');
++  no('1.2.3-beta.2', '>=1.2.3-beta.1 <1.2.3-beta.2');
++  ok('1.2.3-beta.1', '>=1.2.3-beta.1 <1.2.3-beta.2');
++  ok('1.2.3-beta.2', '1.2.3-beta.2');
++  ok('1.2.3-beta.2', '<=1.2.3-rc.1');
++  // 규칙은 OR 묶음마다 따로
++  no('1.2.4-beta', '>=1.2.3-beta.1 || >=1.0.0');
++  ok('1.2.3-beta.2', '>=1.2.3-beta.1 || >=1.0.0');
++  ok('1.2.3-beta.2', '>=2.0.0 || >=1.2.3-beta.1');
++  // 같은 묶음 안 x 범위 + 프리릴리스 비교식 (TASK 문장대로)
++  ok('1.2.3-beta.2', '1.x >=1.2.3-beta.1');
++  // 프리릴리스가 아닌 버전은 영향 없음
++  ok('1.2.3', '>=1.2.3-beta.1');
++});
++
++test('C12: 틀린 범위는 TypeError', () => {
++  const bad = ['>=', '>', '<', '<=', '=', '^', '~', '>= 1.2.3', '>=1.2', '1.2', '1', '>=1', '^1', '~1.2',
++    'foo', '1.2.3 - 2.0.0', '>==1.2.3', '=>1.2.3', '=<1.2.3', '==1.2.3', '^1.x', '~1.2.x', '>=1.x',
++    '1.x.3', '*.1', 'x.2.3', '||', '1.2.3 ||', '|| 1.2.3', '1.2.3 | 2.0.0', 'a |||| b', '1.2.3 |||| 2.0.0',
++    'v1.x', '=1.x', '>1.2.3 foo', '1.2.3.4', '01.2.3', '^01.2.3', '>=1.2.3-01', ' || ',
++    '^^1.2.3', '~>1.2.3', '!1.2.3', '1.2.3,2.0.0', '1.2.3 ||  ', '  || 1.2.3'];
++  for (const r of bad) assert.throws(() => satisfies('1.2.3', r), TE, JSON.stringify(r));
++  for (const r of [null, undefined, 123, {}, [], true, ['*']]) {
++    assert.throws(() => satisfies('1.2.3', r), TE, String(r));
++  }
++  for (const v of ['01.2.3', '1.2', '', null]) {
++    for (const r of ['*', '']) assert.throws(() => satisfies(v, r), TE, `${v} ${r}`);
++  }
++  assert.throws(() => satisfies('1.2.3', '9007199254740992.0.0'), TE);
++});
++
++test('C13: 외부 의존 없음', () => {
++  const root = path.join(__dirname, '..');
++  const src = fs.readFileSync(path.join(root, 'src', 'semver.js'), 'utf8');
++  assert.ok(!src.includes('require('));
++  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
++  assert.equal(pkg.dependencies, undefined);
++  assert.equal(pkg.devDependencies, undefined);
++  assert.equal(typeof compare, 'function');
++  assert.equal(typeof satisfies, 'function');
++  // 동작하는 구현이어야 한다
++  assert.equal(compare('1.0.0', '1.0.0'), 0);
++});

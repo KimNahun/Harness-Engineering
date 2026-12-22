@@ -1,0 +1,15 @@
+{
+  "task": "time-ranges",
+  "arm": "harness",
+  "rep": 1,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 237,
+  "hidden_pass": 14,
+  "hidden_total": 14,
+  "own_tests_green": true,
+  "own_test_count": 15,
+  "cost_usd": 1.0526103299999998,
+  "turns": 14,
+  "is_error": false
+}

@@ -1,0 +1,61 @@
+{
+  "at": "2026-12-22T05:17:50.215Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "기본 배분: allocate(100,[1,1,1]) = [34,33,33], allocate(10,[1,2,4]) = [1,3,6], allocate(7,[3]) = [7], allocate(0,[1,2]) = [0,0], allocate(2,[1,1,1]) = [1,1,0]",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "몫은 음의 무한대 쪽 내림, 남은 금액은 소수 부분 큰 순(동률은 앞쪽): allocate(-5,[1,1]) = [-2,-3], allocate(-100,[1,1,1]) = [-33,-33,-34], allocate(-7,[1,0,2]) = [-2,0,-5]",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "비율 0 항목은 정확히 +0 을 받는다(-0 아님, total 이 0 이 아니고 음수여도): allocate(10,[0,1,1]) = [0,5,5], allocate(1,[0,1,1]) = [0,1,0], allocate(2,[0,1,1,1]) = [0,1,1,0], allocate(-9,[0,1]) = [0,-9] (deepStrictEqual)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "RangeError: ratios 가 [] / 음수 비율 포함([-1,2]) / 비율 합 0([0,0]) / total 이 정수 아님(1.5, NaN, Infinity, '5') / 비율이 유한한 숫자 아님(NaN, Infinity, '1', null)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "입력 배열을 바꾸지 않는다: Object.freeze 한 ratios 로 호출해도 예외 없이 동작하고, 호출 뒤 ratios 내용이 그대로이며 결과는 ratios 와 다른 배열이다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "큰 금액에서 합과 값이 정확하다: allocate(MAX_SAFE,[1,1,1]) = [3002399751580331,3002399751580330,3002399751580330], allocate(MAX_SAFE,[1,2]) = [3002399751580330,6004799503160661], allocate(-MAX_SAFE,[1,1]) = [-4503599627370495,-4503599627370496], 그리고 ±MAX_SAFE 와 여러 정수 비율 조합에서 BigInt 로 검산한 합이 total 과 같고 각 몫이 BigInt 정확 내림값 또는 +1 이다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "정수가 아닌 비율은 십진 표기 그대로의 값으로 정확히 계산한다: allocate(3,[0.1,0.2,0.3]) = [1,1,1], allocate(10,[0.1,0.2,0.3]) = allocate(10,[1,2,3]) = [2,3,5], allocate(100,[0.5,0.25,0.25]) = [50,25,25], allocate(5,[1e-7,1e-7]) = [3,2], allocate(1,[1e300,1]) = [1,0]",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "전체 빌드·테스트가 통과하고 외부 패키지가 없다",
+      "pass": true,
+      "exit": 0,
+      "tail": "✔ C3 비율 0 항목은 +0 (0.090875ms)\n✔ C4 잘못된 입력은 RangeError (0.305458ms)\n✔ C5 입력 배열을 바꾸지 않는다 (0.082791ms)\n✔ C6 MAX_SAFE_INTEGER 정확한 값 (0.063459ms)\n✔ C6 큰 금액 BigInt 검산 (0.26725ms)\n✔ C7 정수 아닌 비율은 십진 표기로 정확히 계산 (0.100125ms)\n✔ C8 외부 패키지가 없고 allocate 만 export (1.37ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 92.568875"
+    }
+  ]
+}

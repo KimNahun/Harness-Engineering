@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:48:47.333Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/ranges.test.js:99:1\n✖ [C13] 비문자열 항목은 TypeError (0.449125ms)\n  AssertionError [ERR_ASSERTION]: 9\n      at TestContext.<anonymous> (<tmp>/tmp.ZSJAfPB069/time-ranges/test/ranges.test.js:101:12)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at mergeRanges (<tmp>/tmp.ZSJAfPB069/time-ranges/src/ranges.js:4:9)\n        at <tmp>/tmp.ZSJAfPB069/time-ranges/test/ranges.test.js:101:25\n        at getActual (node:assert:586:5)\n        at strict.throws (node:assert:734:24)\n        at TestContext.<anonymous> (<tmp>/tmp.ZSJAfPB069/time-ranges/test/ranges.test.js:101:12)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19)\n        at Test.run (node:internal/test_runner/test:1258:12),\n    operator: 'throws',\n    diff: 'simple'\n  }",
+  "tests": {
+    "test/ranges.test.js": "b6dd898247b9d13cd7602f4ddbe139b0d7349f6f"
+  }
+}

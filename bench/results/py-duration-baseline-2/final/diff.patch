@@ -1,0 +1,177 @@
+diff --git a/app/__pycache__/__init__.cpython-314.pyc b/app/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..daaaedf
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/app/__pycache__/duration.cpython-314.pyc b/app/__pycache__/duration.cpython-314.pyc
+new file mode 100644
+index 0000000..6d7919f
+Binary files /dev/null and b/app/__pycache__/duration.cpython-314.pyc differ
+diff --git a/app/duration.py b/app/duration.py
+index e88340a..1033b86 100644
+--- a/app/duration.py
++++ b/app/duration.py
+@@ -1,6 +1,59 @@
++"""Duration strings: short form ("1h30m") and ISO 8601 time form ("PT1H30M")."""
++
++import re
++from fractions import Fraction
++
++_NUM = r"(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
++
++_SHORT_RE = re.compile(
++    rf"(?:(?P<h>{_NUM})h)?\s*(?:(?P<m>{_NUM})m)?\s*(?:(?P<s>{_NUM})s)?",
++    re.IGNORECASE,
++)
++_ISO_RE = re.compile(
++    rf"PT(?:(?P<h>{_NUM})H)?(?:(?P<m>{_NUM})M)?(?:(?P<s>{_NUM})S)?",
++    re.IGNORECASE,
++)
++
++_FACTORS = {"h": 3600, "m": 60, "s": 1}
++
++
+ def parse(text):
+-    raise NotImplementedError
++    """Parse a duration string and return whole seconds as int."""
++    if not isinstance(text, str):
++        raise ValueError(f"expected str, got {type(text).__name__}")
++    stripped = text.strip()
++    if not stripped:
++        raise ValueError("empty duration")
++
++    match = _ISO_RE.fullmatch(stripped) or _SHORT_RE.fullmatch(stripped)
++    if match is None:
++        raise ValueError(f"invalid duration: {text!r}")
++
++    parts = {k: v for k, v in match.groupdict().items() if v is not None}
++    if not parts:
++        raise ValueError(f"invalid duration: {text!r}")
++
++    total = sum(Fraction(v) * _FACTORS[k] for k, v in parts.items())
++    if total.denominator != 1:
++        raise ValueError(f"duration is not a whole number of seconds: {text!r}")
++    return int(total)
+ 
+ 
+ def format(seconds):
+-    raise NotImplementedError
++    """Format non-negative integer seconds as the shortest short-form string."""
++    if isinstance(seconds, bool) or not isinstance(seconds, int):
++        raise ValueError(f"expected int, got {type(seconds).__name__}")
++    if seconds < 0:
++        raise ValueError("negative duration")
++    if seconds == 0:
++        return "0s"
++    hours, rest = divmod(seconds, 3600)
++    minutes, secs = divmod(rest, 60)
++    out = ""
++    if hours:
++        out += f"{hours}h"
++    if minutes:
++        out += f"{minutes}m"
++    if secs:
++        out += f"{secs}s"
++    return out
+diff --git a/tests/__pycache__/__init__.cpython-314.pyc b/tests/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..b91ccda
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/tests/__pycache__/test_duration.cpython-314.pyc b/tests/__pycache__/test_duration.cpython-314.pyc
+new file mode 100644
+index 0000000..202cd2f
+Binary files /dev/null and b/tests/__pycache__/test_duration.cpython-314.pyc differ
+diff --git a/tests/test_duration.py b/tests/test_duration.py
+new file mode 100644
+index 0000000..f09b5ae
+--- /dev/null
++++ b/tests/test_duration.py
+@@ -0,0 +1,89 @@
++import unittest
++
++from app.duration import format, parse
++
++
++class ParseTests(unittest.TestCase):
++    def test_short_form(self):
++        cases = {
++            "1h30m": 5400,
++            "90s": 90,
++            "2h": 7200,
++            "1h5s": 3605,
++            "1h 30m": 5400,
++            "1h 30m 15s": 5415,
++            "1H30M": 5400,
++            "30m": 1800,
++            "0s": 0,
++        }
++        for text, expected in cases.items():
++            with self.subTest(text=text):
++                self.assertEqual(parse(text), expected)
++
++    def test_iso_form(self):
++        cases = {
++            "PT1H30M": 5400,
++            "pt45s": 45,
++            "PT2H": 7200,
++            "PT1H5S": 3605,
++            "PT1.5H": 5400,
++        }
++        for text, expected in cases.items():
++            with self.subTest(text=text):
++                self.assertEqual(parse(text), expected)
++
++    def test_decimal(self):
++        self.assertEqual(parse("1.5h"), 5400)
++        self.assertEqual(parse("0.5m"), 30)
++        self.assertEqual(parse("1.25m"), 75)
++        self.assertIsInstance(parse("1.5h"), int)
++
++    def test_surrounding_whitespace(self):
++        self.assertEqual(parse("  1h30m\t\n"), 5400)
++        self.assertEqual(parse(" PT1H "), 3600)
++
++    def test_invalid_strings(self):
++        bad = [
++            "", "   ", "h", "1x", "1d", "1h2h", "30m1h", "1s1m",
++            "-1h", "-5s", "90", "PT", "pt", "1h30", "1.h", "PT1H 30M",
++            "PT30M1H", "1.5", "P1H", "h1",
++        ]
++        for text in bad:
++            with self.subTest(text=text):
++                with self.assertRaises(ValueError):
++                    parse(text)
++
++    def test_non_integer_seconds(self):
++        for text in ["0.5s", "0.01m", "PT0.5S"]:
++            with self.subTest(text=text):
++                with self.assertRaises(ValueError):
++                    parse(text)
++
++    def test_non_string(self):
++        for value in [None, 90, 1.5, b"1h", ["1h"]]:
++            with self.subTest(value=value):
++                with self.assertRaises(ValueError):
++                    parse(value)
++
++
++class FormatTests(unittest.TestCase):
++    def test_examples(self):
++        cases = {5400: "1h30m", 45: "45s", 3605: "1h5s", 0: "0s",
++                 3600: "1h", 60: "1m", 3661: "1h1m1s", 90000: "25h"}
++        for seconds, expected in cases.items():
++            with self.subTest(seconds=seconds):
++                self.assertEqual(format(seconds), expected)
++
++    def test_invalid(self):
++        for value in [-1, 1.0, 1.5, True, False, "60", None]:
++            with self.subTest(value=value):
++                with self.assertRaises(ValueError):
++                    format(value)
++
++    def test_round_trip(self):
++        for n in list(range(0, 7500)) + [86399, 86400, 10**9]:
++            self.assertEqual(parse(format(n)), n)
++
++
++if __name__ == "__main__":
++    unittest.main()

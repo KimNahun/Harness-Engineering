@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 32309,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.1828216,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 11576,
+    "cache_read_input_tokens": 75008,
+    "output_tokens": 3759,
+    "output_tokens_details": {
+      "thinking_tokens": 519
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 11576,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 872,
+        "cache_read_input_tokens": 23188,
+        "cache_creation_input_tokens": 295,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 295
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 3759,
+      "cacheReadInputTokens": 75008,
+      "cacheCreationInputTokens": 11576,
+      "webSearchRequests": 0,
+      "costUSD": 0.1828216,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 519,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 11576,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "TASK.md에 적힌 `parse`와 `format`을 `app/duration.py`에 만들었고, 테스트는 `tests/test_duration.py`에 넣었습니다. `python3 -m unittest discover -s tests -t .`로 돌려서 7개 테스트가 모두 통과했습니다. 처음 돌렸을 때 하나가 실패했는데, 코드 문제가 아니라 제가 쓴 테스트 값이 틀렸던 것입니다. `\"1.25m5s\"`는 80초라서 정상 값이므로, 정수 초가 안 되는 `\"1.01m5s\"`로 바꿨습니다.\n\n**동작 방식**\n- **parse**: 문자열을 짧은 형식과 ISO 형식 정규식으로 검사합니다. 둘 다 h → m → s 순서에 각 단위 한 번까지만 받습니다. 소수는 `Fraction`으로 정확하게 계산하고, 결과가 정수 초가 아니면 `ValueError`를 냅니다.\n- **format**: 0이 아닌 단위만 이어 붙입니다(`3605` → `\"1h5s\"`). `bool`, 음수, 정수가 아닌 값은 `ValueError`입니다.\n- `parse(format(n)) == n`은 0~3999 전체와 `10**20` 같은 큰 수로 확인했습니다.\n\n**TASK.md에 없어서 제가 정한 규칙**\n- 공백은 단위와 단위 사이에만 허용합니다. 그래서 `\"1 h\"`처럼 숫자와 단위 사이에 공백이 있거나, `\"PT1H 30M\"`처럼 ISO 형식 안에 공백이 있으면 거부합니다.\n- 숫자는 `1.5`처럼 소수점 양쪽에 숫자가 있는 형태만 받고 `.5`, `1.`, `+1`은 거부합니다. ASCII 숫자만 받으므로 `١h` 같은 다른 문자권 숫자도 거부합니다.\n- 문자열이 아닌 입력에는 TASK.md대로 `TypeError`가 아니라 `ValueError`를 냅니다.\n\n커밋은 하지 않았습니다. 테스트 실행 중에 `__pycache__/` 폴더가 생겼는데, `.gitignore`가 없어서 git에 추적되지 않은 파일로 잡힙니다.",
+  "ttft_ms": 1653,
+  "type": "result",
+  "duration_ms": 33317,
+  "ttft_stream_ms": 760,
+  "time_to_request_ms": 263,
+  "first_content_frame_ms": 761,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

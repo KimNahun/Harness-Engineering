@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: 기본
+ok 1 - 기본
+  ---
+  duration_ms: 1.39025
+  type: 'test'
+  ...
+# Subtest: CRLF
+ok 2 - CRLF
+  ---
+  duration_ms: 0.076958
+  type: 'test'
+  ...
+# Subtest: 맨 끝 줄바꿈은 빈 행을 만들지 않는다
+ok 3 - 맨 끝 줄바꿈은 빈 행을 만들지 않는다
+  ---
+  duration_ms: 0.054042
+  type: 'test'
+  ...
+# Subtest: 빈 입력
+ok 4 - 빈 입력
+  ---
+  duration_ms: 0.055375
+  type: 'test'
+  ...
+# Subtest: 빈 칸
+ok 5 - 빈 칸
+  ---
+  duration_ms: 0.065875
+  type: 'test'
+  ...
+# Subtest: 따옴표 안 쉼표·줄바꿈
+ok 6 - 따옴표 안 쉼표·줄바꿈
+  ---
+  duration_ms: 0.043625
+  type: 'test'
+  ...
+# Subtest: "" 는 따옴표 하나
+ok 7 - "" 는 따옴표 하나
+  ---
+  duration_ms: 0.057208
+  type: 'test'
+  ...
+# Subtest: 빈 따옴표 칸
+ok 8 - 빈 따옴표 칸
+  ---
+  duration_ms: 0.05625
+  type: 'test'
+  ...
+# Subtest: 공백 보존
+ok 9 - 공백 보존
+  ---
+  duration_ms: 0.070375
+  type: 'test'
+  ...
+# Subtest: BOM 제거
+ok 10 - BOM 제거
+  ---
+  duration_ms: 0.086041
+  type: 'test'
+  ...
+# Subtest: 칸 중간 따옴표는 글자
+ok 11 - 칸 중간 따옴표는 글자
+  ---
+  duration_ms: 0.049542
+  type: 'test'
+  ...
+# Subtest: 닫히지 않은 따옴표 → SyntaxError
+ok 12 - 닫히지 않은 따옴표 → SyntaxError
+  ---
+  duration_ms: 0.189042
+  type: 'test'
+  ...
+# Subtest: 닫는 따옴표 뒤 글자 → SyntaxError
+ok 13 - 닫는 따옴표 뒤 글자 → SyntaxError
+  ---
+  duration_ms: 0.051625
+  type: 'test'
+  ...
+# Subtest: header → 객체 배열
+ok 14 - header → 객체 배열
+  ---
+  duration_ms: 0.0945
+  type: 'test'
+  ...
+# Subtest: header 열 개수 다름 → RangeError
+ok 15 - header 열 개수 다름 → RangeError
+  ---
+  duration_ms: 0.056375
+  type: 'test'
+  ...
+# Subtest: 빈 줄은 빈 칸 하나짜리 행
+ok 16 - 빈 줄은 빈 칸 하나짜리 행
+  ---
+  duration_ms: 0.417708
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97.539792

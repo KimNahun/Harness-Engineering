@@ -1,0 +1,145 @@
+{
+  "at": "2026-12-22T05:29:19.918Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "모르는 sku 의 on_hand 와 available 은 0 이다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "add_stock 은 sku 별로 누적되고 on_hand·available 이 같이 늘며 다른 sku 에 영향이 없다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "add_stock 의 qty 가 양의 정수가 아니면(0, 음수, 소수 1.5·1.0, True/False, 문자열, None) ValueError 이고 재고는 바뀌지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "reserve 성공 시 정확히 True 를 돌려주고 available 만 qty 만큼 줄며 on_hand 는 그대로다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "available < qty 면 InsufficientStock(Exception 하위)이고 상태가 바뀌지 않는다. available == qty 는 성공한다. 모르는 sku 예약도 InsufficientStock",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "같은 request_id 를 같은 sku·qty 로 다시 reserve 하면 두 번 예약하지 않고 True (available 이 부족해진 뒤에도 True)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "같은 request_id 를 다른 sku 나 다른 qty 로 reserve 하면 ValueError 이고 상태가 바뀌지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "release 되었거나 commit 된 request_id 로 다시 reserve 하면 (같은 sku·qty 여도) ValueError 이고 상태가 바뀌지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C9",
+      "text": "reserve 의 qty 가 양의 정수가 아니면(0, 음수, 소수, True/False, 문자열, None) ValueError 이고 request_id 가 기록되지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C10",
+      "text": "release 는 예약을 풀어 available 을 되돌리고 on_hand 는 그대로다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C11",
+      "text": "release 에 모르는 id 면 KeyError, 이미 해제된 id 를 다시 release 하면 아무 일도 하지 않는다(available 이 두 번 늘지 않음)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C12",
+      "text": "commit 된 id 를 release 하면 ValueError 이고 상태가 바뀌지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C13",
+      "text": "commit 은 on_hand 와 예약 수량을 함께 줄여 available 은 그대로다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C14",
+      "text": "commit 에 모르는 id 면 KeyError, 이미 확정된 id 를 다시 commit 하면 아무 일도 하지 않는다(on_hand 가 두 번 줄지 않음)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C15",
+      "text": "release 된 id 를 commit 하면 ValueError 이고 상태가 바뀌지 않는다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C16",
+      "text": "InsufficientStock 로 실패한 reserve 는 request_id 를 기록하지 않는다 (release/commit 은 KeyError, 재고가 채워진 뒤 같은 id 로 예약 성공)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C17",
+      "text": "큰 수량(10**18 이상)도 정확히 계산되고, 여러 예약이 같은 sku 에서 합산된다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C18",
+      "text": "인스턴스 간·sku 간 상태가 섞이지 않는다 (request_id 는 인스턴스마다 독립)",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C19",
+      "text": "tests/ 의 unittest 가 모두 통과하고, C1~C18 각각에 대응하는 test_c<N>_ 이름의 테스트가 있다",
+      "pass": true,
+      "exit": 0,
+      "tail": "...................\n----------------------------------------------------------------------\nRan 19 tests in 0.001s\n\nOK"
+    },
+    {
+      "id": "C20",
+      "text": "app/inventory.py 는 표준 라이브러리만 import 한다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    }
+  ]
+}

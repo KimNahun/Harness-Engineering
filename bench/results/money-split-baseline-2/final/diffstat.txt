@@ -1,0 +1,4 @@
+ src/allocate.js       | 66 +++++++++++++++++++++++++++++++++-
+ test/.gitkeep         |  0
+ test/allocate.test.js | 99 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 164 insertions(+), 1 deletion(-)

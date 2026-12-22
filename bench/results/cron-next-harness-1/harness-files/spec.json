@@ -1,0 +1,83 @@
+{
+  "title": "src/cron.js nextRun(expr, from): 5칸 cron 식의 from 이후 첫 실행 시각(UTC, 분 단위) 구현",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "from 보다 뒤(같은 분 제외)의 가장 이른 일치 분을 초·밀리초 0 인 Date 로 돌려주고, from 은 바꾸지 않는다",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");const t=(e,f,x)=>a.strictEqual(nextRun(e,new Date(f)).toISOString(),x,e+\" from \"+f);t(\"* * * * *\",\"2024-01-01T00:00:30.500Z\",\"2024-01-01T00:01:00.000Z\");t(\"* * * * *\",\"2024-01-01T00:00:00.000Z\",\"2024-01-01T00:01:00.000Z\");t(\"30 9 * * *\",\"2024-01-01T09:30:00.000Z\",\"2024-01-02T09:30:00.000Z\");t(\"30 9 * * *\",\"2024-01-01T09:29:59.999Z\",\"2024-01-01T09:30:00.000Z\");const f=new Date(\"2024-01-01T00:00:00.000Z\");const r=nextRun(\"* * * * *\",f);a.ok(r instanceof Date);a.strictEqual(f.toISOString(),\"2024-01-01T00:00:00.000Z\");'"
+    },
+    {
+      "id": "C2",
+      "text": "시·일·월·연 넘김과 1970 이전(음수 타임스탬프) from 도 UTC 로 맞게 계산한다",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");const t=(e,f,x)=>a.strictEqual(nextRun(e,new Date(f)).toISOString(),x,e+\" from \"+f);t(\"0 0 1 1 *\",\"2024-12-31T23:59:00.000Z\",\"2025-01-01T00:00:00.000Z\");t(\"59 23 31 12 *\",\"2024-12-31T23:59:00.000Z\",\"2025-12-31T23:59:00.000Z\");t(\"* * * * *\",\"1969-12-31T23:59:30.500Z\",\"1970-01-01T00:00:00.000Z\");t(\"0 9-17 * * *\",\"2024-01-01T17:00:00.000Z\",\"2024-01-02T09:00:00.000Z\");'"
+    },
+    {
+      "id": "C3",
+      "text": "범위 a-b, 목록, 간격 */n 과 a-b/n(범위 시작부터 n 마다), 목록 안의 범위·간격 혼합을 모든 칸에서 지원한다",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");const t=(e,f,x)=>a.strictEqual(nextRun(e,new Date(f)).toISOString(),x,e+\" from \"+f);t(\"*/15 * * * *\",\"2024-01-01T00:01:00.000Z\",\"2024-01-01T00:15:00.000Z\");t(\"*/15 * * * *\",\"2024-01-01T00:45:00.000Z\",\"2024-01-01T01:00:00.000Z\");t(\"7-20/5 * * * *\",\"2024-01-01T00:12:00.000Z\",\"2024-01-01T00:17:00.000Z\");t(\"7-20/5 * * * *\",\"2024-01-01T00:17:00.000Z\",\"2024-01-01T01:07:00.000Z\");t(\"1-5,10,20-30/5 * * * *\",\"2024-01-01T00:05:00.000Z\",\"2024-01-01T00:10:00.000Z\");t(\"1-5,10,20-30/5 * * * *\",\"2024-01-01T00:10:00.000Z\",\"2024-01-01T00:20:00.000Z\");t(\"1-5,10,20-30/5 * * * *\",\"2024-01-01T00:26:00.000Z\",\"2024-01-01T00:30:00.000Z\");t(\"1-5,10,20-30/5 * * * *\",\"2024-01-01T00:30:00.000Z\",\"2024-01-01T01:01:00.000Z\");t(\"0 */6 * * *\",\"2024-01-01T06:00:00.000Z\",\"2024-01-01T12:00:00.000Z\");t(\"0 0 */10 * *\",\"2024-01-01T00:00:00.000Z\",\"2024-01-11T00:00:00.000Z\");t(\"0 0 */10 * *\",\"2024-01-21T00:00:00.000Z\",\"2024-01-31T00:00:00.000Z\");t(\"0 0 1 */5 *\",\"2024-01-01T00:00:00.000Z\",\"2024-06-01T00:00:00.000Z\");'"
+    },
+    {
+      "id": "C4",
+      "text": "월 이름 JAN~DEC 와 요일 이름 SUN~SAT 를 대소문자 무관하게 숫자 자리(목록·범위 포함)에 쓸 수 있다",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");const t=(e,f,x)=>a.strictEqual(nextRun(e,new Date(f)).toISOString(),x,e+\" from \"+f);t(\"0 0 1 jan,Jul *\",\"2024-01-01T00:00:00.000Z\",\"2024-07-01T00:00:00.000Z\");t(\"0 0 1 MAR-may *\",\"2024-01-01T00:00:00.000Z\",\"2024-03-01T00:00:00.000Z\");t(\"0 12 * * sat\",\"2024-01-01T00:00:00.000Z\",\"2024-01-06T12:00:00.000Z\");t(\"0 0 * * Mon-Fri\",\"2024-01-05T00:00:00.000Z\",\"2024-01-08T00:00:00.000Z\");'"
+    },
+    {
+      "id": "C5",
+      "text": "요일 0 과 7 은 모두 일요일이다 (범위 5-7 은 금·토·일)",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");const t=(e,f,x)=>a.strictEqual(nextRun(e,new Date(f)).toISOString(),x,e+\" from \"+f);t(\"0 0 * * 0\",\"2024-01-01T00:00:00.000Z\",\"2024-01-07T00:00:00.000Z\");t(\"0 0 * * 7\",\"2024-01-01T00:00:00.000Z\",\"2024-01-07T00:00:00.000Z\");t(\"0 0 * * 5-7\",\"2024-01-06T00:00:00.000Z\",\"2024-01-07T00:00:00.000Z\");'"
+    },
+    {
+      "id": "C6",
+      "text": "일과 요일이 둘 다 * 가 아니면 OR, 하나라도 * 면 다른 쪽만 본다",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");const t=(e,f,x)=>a.strictEqual(nextRun(e,new Date(f)).toISOString(),x,e+\" from \"+f);t(\"0 0 13 * FRI\",\"2024-01-01T00:00:00.000Z\",\"2024-01-05T00:00:00.000Z\");t(\"0 0 13 * FRI\",\"2024-01-12T00:00:00.000Z\",\"2024-01-13T00:00:00.000Z\");t(\"0 0 13 * *\",\"2024-01-01T00:00:00.000Z\",\"2024-01-13T00:00:00.000Z\");t(\"0 0 * * FRI\",\"2024-01-01T00:00:00.000Z\",\"2024-01-05T00:00:00.000Z\");t(\"0 0 30 2 MON\",\"2024-01-01T00:00:00.000Z\",\"2024-02-05T00:00:00.000Z\");'"
+    },
+    {
+      "id": "C7",
+      "text": "없는 날짜는 건너뛰고(윤년 규칙 포함), 영원히 안 오는 식은 2초 안에 RangeError",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");const t=(e,f,x)=>a.strictEqual(nextRun(e,new Date(f)).toISOString(),x,e+\" from \"+f);t(\"0 0 31 * *\",\"2024-01-31T00:00:00.000Z\",\"2024-03-31T00:00:00.000Z\");t(\"0 0 29 2 *\",\"2024-03-01T00:00:00.000Z\",\"2028-02-29T00:00:00.000Z\");t(\"0 0 29 2 *\",\"2096-03-01T00:00:00.000Z\",\"2104-02-29T00:00:00.000Z\");const s=Date.now();for(const e of [\"0 0 30 2 *\",\"0 0 31 4,6,9,11 *\",\"0 0 30,31 2 *\"])a.throws(()=>nextRun(e,new Date(\"2024-01-01T00:00:00.000Z\")),RangeError,e);a.ok(Date.now()-s<2000,\"too slow\");'"
+    },
+    {
+      "id": "C8",
+      "text": "칸 개수가 5 가 아님, 범위 밖 값, 시작 > 끝, 간격 0·숫자 아님, 모르는 이름(다른 칸의 이름 포함), 숫자가 아닌 토큰은 RangeError",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");const d=new Date(\"2024-01-01T00:00:00.000Z\");for(const e of [\"\",\"* * * *\",\"* * * * * *\",\"60 * * * *\",\"-1 * * * *\",\"* 24 * * *\",\"* * 0 * *\",\"* * 32 * *\",\"* * * 0 *\",\"* * * 13 *\",\"* * * * 8\",\"5-1 * * * *\",\"*/0 * * * *\",\"1-5/0 * * * *\",\"*/x * * * *\",\"*/ * * * *\",\"1- * * * *\",\"* * * FOO *\",\"* * * * FUN\",\"* * * MON *\",\"* * * * JAN\",\"JAN * * * *\",\"1,,2 * * * *\",\"1.5 * * * *\",\"a * * * *\"])a.throws(()=>nextRun(e,d),RangeError,JSON.stringify(e));'"
+    },
+    {
+      "id": "C9",
+      "text": "from 이 올바른 Date 가 아니면(undefined, null, 문자열, 숫자, 객체, Invalid Date) TypeError",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");for(const f of [undefined,null,\"2024-01-01T00:00:00Z\",0,{},new Date(NaN)])a.throws(()=>nextRun(\"* * * * *\",f),TypeError,String(f));'"
+    },
+    {
+      "id": "C10",
+      "text": "칸 사이 공백이 여러 개이거나 앞뒤 공백이 있어도 다섯 칸으로 읽는다",
+      "verify": "node -e 'const a=require(\"assert\");const {nextRun}=require(\"./src/cron.js\");a.strictEqual(nextRun(\"  30   9 * *  * \",new Date(\"2024-01-01T00:00:00.000Z\")).toISOString(),\"2024-01-01T09:30:00.000Z\");'"
+    },
+    {
+      "id": "C11",
+      "text": "test/ 에 node:test 로 쓴 테스트가 있고 npm test 가 통과한다",
+      "verify": "ls test/*.js >/dev/null 2>&1 && grep -q \"node:test\" test/*.js && npm test"
+    },
+    {
+      "id": "C12",
+      "text": "외부 패키지를 쓰지 않는다 (package.json 의존성 없음, src·test 는 상대 경로와 Node 내장 모듈만 require)",
+      "verify": "node -e 'const fs=require(\"fs\");const {isBuiltin}=require(\"module\");const p=require(\"./package.json\");if(Object.keys(Object.assign({},p.dependencies,p.devDependencies)).length)process.exit(1);for(const dir of [\"src\",\"test\"])for(const f of fs.readdirSync(dir).filter(x=>x.endsWith(\".js\"))){const s=fs.readFileSync(dir+\"/\"+f,\"utf8\");for(const m of s.matchAll(/require\\(\\s*[\\x22\\x27]([^\\x22\\x27]+)/g))if(!m[1].startsWith(\".\")&&!isBuiltin(m[1])){console.error(dir+\"/\"+f+\": \"+m[1]);process.exit(1);}}'"
+    }
+  ],
+  "outOfScope": [
+    "초 칸(6칸 식), @daily 같은 별칭, L/W/#/? 같은 확장 문법",
+    "UTC 외 시간대",
+    "nextRun 외 API (prevRun, 여러 회 반환 등)",
+    "lint 설정 추가, package.json 변경"
+  ],
+  "risks": [
+    "분 단위 전수 탐색은 '0 0 29 2 *' (최대 8년) 이나 영원히 안 오는 식에서 느리다 — 월·일·시·분 단위로 건너뛰는 탐색과 상한 필요",
+    "음수 타임스탬프(1970 이전)에서 % 로 초를 자르면 틀린다",
+    "Date 의 로컬 시간 메서드(getHours 등)를 쓰면 UTC 가 아닌 환경에서 틀린다 — getUTC*/Date.UTC 만 쓸 것",
+    "요일 7 을 0 으로 접지 않으면 5-7 범위나 7 단독이 안 맞는다"
+  ],
+  "questions": [
+    "일/요일 칸의 '*/n' 을 '*' 로 볼지 — 추천: 칸 문자열이 정확히 '*' 일 때만 '*' 로 본다 — 근거: TASK.md '둘 다 `*` 가 아니면'",
+    "이름을 범위에 쓸 수 있는지(MON-FRI) — 추천: 이름은 숫자 자리 어디든 쓸 수 있다 — 근거: TASK.md '범위 a-b' 와 이름 표가 같은 칸 정의에 있음, 표준 cron 동작",
+    "expr 가 문자열이 아니면 — 추천: TypeError, 수용 기준에는 넣지 않음 — 근거 없음(TASK.md 미언급)"
+  ]
+}

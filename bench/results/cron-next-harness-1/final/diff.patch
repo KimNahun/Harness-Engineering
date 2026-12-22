@@ -1,0 +1,240 @@
+diff --git a/src/cron.js b/src/cron.js
+index 285054e..9618233 100644
+--- a/src/cron.js
++++ b/src/cron.js
+@@ -1,7 +1,97 @@
+ 'use strict';
+ 
++const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
++const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
++
++const FIELDS = [
++  { name: 'minute', min: 0, max: 59 },
++  { name: 'hour', min: 0, max: 23 },
++  { name: 'day', min: 1, max: 31 },
++  { name: 'month', min: 1, max: 12, names: MONTHS, offset: 1 },
++  { name: 'weekday', min: 0, max: 7, names: DAYS, offset: 0 },
++];
++
++// 상한: from 부터 400년 (그레고리력 주기). 이 안에 없으면 영원히 안 오는 식.
++const MAX_DAYS = 146100;
++
++function parseValue(tok, f) {
++  if (/^\d+$/.test(tok)) {
++    const n = Number(tok);
++    if (n < f.min || n > f.max) throw new RangeError(`${f.name}: out of range: ${tok}`);
++    return n;
++  }
++  const i = f.names ? f.names.indexOf(tok.toUpperCase()) : -1;
++  if (i < 0) throw new RangeError(`${f.name}: invalid value: ${JSON.stringify(tok)}`);
++  return i + f.offset;
++}
++
++function parseField(text, f) {
++  const set = new Set();
++  for (const part of text.split(',')) {
++    const [rangeText, stepText, ...extra] = part.split('/');
++    if (extra.length) throw new RangeError(`${f.name}: invalid part: ${JSON.stringify(part)}`);
++    let lo, hi;
++    if (rangeText === '*') {
++      lo = f.min;
++      hi = f.max;
++    } else {
++      const ends = rangeText.split('-');
++      if (ends.length > 2) throw new RangeError(`${f.name}: invalid range: ${JSON.stringify(part)}`);
++      lo = parseValue(ends[0], f);
++      hi = ends.length === 2 ? parseValue(ends[1], f) : lo;
++      if (lo > hi) throw new RangeError(`${f.name}: start > end: ${part}`);
++      if (stepText !== undefined && ends.length === 1) {
++        throw new RangeError(`${f.name}: step needs * or range: ${part}`);
++      }
++    }
++    let step = 1;
++    if (stepText !== undefined) {
++      if (!/^\d+$/.test(stepText) || Number(stepText) === 0) {
++        throw new RangeError(`${f.name}: invalid step: ${JSON.stringify(stepText)}`);
++      }
++      step = Number(stepText);
++    }
++    for (let v = lo; v <= hi; v += step) set.add(f.name === 'weekday' ? v % 7 : v);
++  }
++  return set;
++}
++
++function parse(expr) {
++  if (typeof expr !== 'string') throw new TypeError('expr must be a string');
++  const parts = expr.trim().split(/\s+/);
++  if (parts.length !== 5) throw new RangeError('expr must have 5 fields');
++  const sets = parts.map((p, i) => parseField(p, FIELDS[i]));
++  return { sets, dayStar: parts[2] === '*', weekdayStar: parts[4] === '*' };
++}
++
+ function nextRun(expr, from) {
+-  throw new Error('not implemented');
++  const { sets: [minutes, hours, days, months, weekdays], dayStar, weekdayStar } = parse(expr);
++  if (!(from instanceof Date) || Number.isNaN(from.getTime())) {
++    throw new TypeError('from must be a valid Date');
++  }
++
++  const start = new Date(Math.floor(from.getTime() / 60000) * 60000 + 60000);
++  const startMinuteOfDay = start.getUTCHours() * 60 + start.getUTCMinutes();
++  const y = start.getUTCFullYear();
++  const m = start.getUTCMonth();
++  const d = start.getUTCDate();
++
++  for (let i = 0; i < MAX_DAYS; i++) {
++    const day = new Date(Date.UTC(y, m, d + i));
++    if (!months.has(day.getUTCMonth() + 1)) continue;
++    const dayOk = days.has(day.getUTCDate());
++    const weekdayOk = weekdays.has(day.getUTCDay());
++    if (!(dayStar || weekdayStar ? dayOk && weekdayOk : dayOk || weekdayOk)) continue;
++    for (let h = 0; h < 24; h++) {
++      if (!hours.has(h)) continue;
++      for (let mi = 0; mi < 60; mi++) {
++        if (!minutes.has(mi)) continue;
++        if (i === 0 && h * 60 + mi < startMinuteOfDay) continue;
++        return new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), h, mi));
++      }
++    }
++  }
++  throw new RangeError('expr never matches');
+ }
+ 
+ module.exports = { nextRun };
+diff --git a/test/cron.test.js b/test/cron.test.js
+new file mode 100644
+index 0000000..b367605
+--- /dev/null
++++ b/test/cron.test.js
+@@ -0,0 +1,131 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert');
++const { nextRun } = require('../src/cron.js');
++
++const at = (expr, from, want) =>
++  assert.strictEqual(nextRun(expr, new Date(from)).toISOString(), want, `${expr} from ${from}`);
++
++// 기준일: 2024-01-01 은 월요일 (01-05 금, 01-06 토, 01-07 일, 01-13 토, 02-05 월)
++
++test('C1 같은 분 제외, 초·ms 0', () => {
++  at('* * * * *', '2024-01-01T00:00:30.500Z', '2024-01-01T00:01:00.000Z');
++  at('* * * * *', '2024-01-01T00:00:00.000Z', '2024-01-01T00:01:00.000Z');
++  at('30 9 * * *', '2024-01-01T09:30:00.000Z', '2024-01-02T09:30:00.000Z');
++  at('30 9 * * *', '2024-01-01T09:29:59.999Z', '2024-01-01T09:30:00.000Z');
++  at('30 9 * * *', '2024-01-01T09:30:59.999Z', '2024-01-02T09:30:00.000Z');
++});
++
++test('C1 결과는 Date 이고 from 은 바뀌지 않는다', () => {
++  const f = new Date('2024-01-01T00:00:30.500Z');
++  const r = nextRun('* * * * *', f);
++  assert.ok(r instanceof Date);
++  assert.notStrictEqual(r, f);
++  assert.strictEqual(f.toISOString(), '2024-01-01T00:00:30.500Z');
++});
++
++test('C2 시·일·월·연 넘김', () => {
++  at('0 0 1 1 *', '2024-12-31T23:59:00.000Z', '2025-01-01T00:00:00.000Z');
++  at('59 23 31 12 *', '2024-12-31T23:59:00.000Z', '2025-12-31T23:59:00.000Z');
++  at('* * * * *', '2024-12-31T23:59:59.999Z', '2025-01-01T00:00:00.000Z');
++  at('0 9-17 * * *', '2024-01-01T17:00:00.000Z', '2024-01-02T09:00:00.000Z');
++  at('0 * * * *', '2024-01-01T23:00:00.000Z', '2024-01-02T00:00:00.000Z');
++});
++
++test('C2 1970 이전 from', () => {
++  at('* * * * *', '1969-12-31T23:59:30.500Z', '1970-01-01T00:00:00.000Z');
++  at('* * * * *', '1969-12-31T23:58:59.999Z', '1969-12-31T23:59:00.000Z');
++  at('30 12 * * *', '1960-01-01T00:00:00.000Z', '1960-01-01T12:30:00.000Z');
++});
++
++test('C3 간격과 범위, 목록 혼합 (분 칸)', () => {
++  at('*/15 * * * *', '2024-01-01T00:01:00.000Z', '2024-01-01T00:15:00.000Z');
++  at('*/15 * * * *', '2024-01-01T00:45:00.000Z', '2024-01-01T01:00:00.000Z');
++  at('7-20/5 * * * *', '2024-01-01T00:12:00.000Z', '2024-01-01T00:17:00.000Z');
++  at('7-20/5 * * * *', '2024-01-01T00:00:00.000Z', '2024-01-01T00:07:00.000Z');
++  at('7-20/5 * * * *', '2024-01-01T00:17:00.000Z', '2024-01-01T01:07:00.000Z');
++  at('1-5,10,20-30/5 * * * *', '2024-01-01T00:05:00.000Z', '2024-01-01T00:10:00.000Z');
++  at('1-5,10,20-30/5 * * * *', '2024-01-01T00:10:00.000Z', '2024-01-01T00:20:00.000Z');
++  at('1-5,10,20-30/5 * * * *', '2024-01-01T00:26:00.000Z', '2024-01-01T00:30:00.000Z');
++  at('1-5,10,20-30/5 * * * *', '2024-01-01T00:30:00.000Z', '2024-01-01T01:01:00.000Z');
++  at('0,59 * * * *', '2024-01-01T00:00:00.000Z', '2024-01-01T00:59:00.000Z');
++});
++
++test('C3 시·일·월 칸의 간격', () => {
++  at('0 */6 * * *', '2024-01-01T06:00:00.000Z', '2024-01-01T12:00:00.000Z');
++  at('0 0 */10 * *', '2024-01-01T00:00:00.000Z', '2024-01-11T00:00:00.000Z');
++  at('0 0 */10 * *', '2024-01-21T00:00:00.000Z', '2024-01-31T00:00:00.000Z');
++  at('0 0 */10 * *', '2024-01-31T00:00:00.000Z', '2024-02-01T00:00:00.000Z');
++  at('0 0 1 */5 *', '2024-01-01T00:00:00.000Z', '2024-06-01T00:00:00.000Z');
++  at('0 0 1 */5 *', '2024-06-01T00:00:00.000Z', '2024-11-01T00:00:00.000Z');
++  at('0 0 1 */5 *', '2024-11-01T00:00:00.000Z', '2025-01-01T00:00:00.000Z');
++});
++
++test('C4 이름은 대소문자 무관, 목록·범위에 쓴다', () => {
++  at('0 0 1 jan,Jul *', '2024-01-01T00:00:00.000Z', '2024-07-01T00:00:00.000Z');
++  at('0 0 1 MAR-may *', '2024-01-01T00:00:00.000Z', '2024-03-01T00:00:00.000Z');
++  at('0 0 1 MAR-may *', '2024-05-01T00:00:00.000Z', '2025-03-01T00:00:00.000Z');
++  at('0 12 * * sat', '2024-01-01T00:00:00.000Z', '2024-01-06T12:00:00.000Z');
++  at('0 0 * * Mon-Fri', '2024-01-05T00:00:00.000Z', '2024-01-08T00:00:00.000Z');
++  at('0 0 1 DEC *', '2024-01-01T00:00:00.000Z', '2024-12-01T00:00:00.000Z');
++});
++
++test('C5 요일 0 과 7 은 일요일', () => {
++  at('0 0 * * 0', '2024-01-01T00:00:00.000Z', '2024-01-07T00:00:00.000Z');
++  at('0 0 * * 7', '2024-01-01T00:00:00.000Z', '2024-01-07T00:00:00.000Z');
++  at('0 0 * * sun', '2024-01-01T00:00:00.000Z', '2024-01-07T00:00:00.000Z');
++  at('0 0 * * 5-7', '2024-01-06T00:00:00.000Z', '2024-01-07T00:00:00.000Z');
++  at('0 0 * * 5-7', '2024-01-01T00:00:00.000Z', '2024-01-05T00:00:00.000Z');
++  at('0 0 * * 5-7', '2024-01-07T00:00:00.000Z', '2024-01-12T00:00:00.000Z');
++});
++
++test('C6 일·요일은 둘 다 제한이면 OR, 하나가 * 면 다른 쪽만', () => {
++  at('0 0 13 * FRI', '2024-01-01T00:00:00.000Z', '2024-01-05T00:00:00.000Z');
++  at('0 0 13 * FRI', '2024-01-12T00:00:00.000Z', '2024-01-13T00:00:00.000Z');
++  at('0 0 13 * *', '2024-01-01T00:00:00.000Z', '2024-01-13T00:00:00.000Z');
++  at('0 0 * * FRI', '2024-01-01T00:00:00.000Z', '2024-01-05T00:00:00.000Z');
++  at('0 0 30 2 MON', '2024-01-01T00:00:00.000Z', '2024-02-05T00:00:00.000Z');
++});
++
++test('C7 없는 날짜 건너뛰기와 윤년', () => {
++  at('0 0 31 * *', '2024-01-31T00:00:00.000Z', '2024-03-31T00:00:00.000Z');
++  at('0 0 29 2 *', '2024-01-01T00:00:00.000Z', '2024-02-29T00:00:00.000Z');
++  at('0 0 29 2 *', '2024-03-01T00:00:00.000Z', '2028-02-29T00:00:00.000Z');
++  at('0 0 29 2 *', '2096-03-01T00:00:00.000Z', '2104-02-29T00:00:00.000Z');
++});
++
++test('C7 영원히 안 오는 식은 2초 안에 RangeError', () => {
++  const s = Date.now();
++  for (const e of ['0 0 30 2 *', '0 0 31 4,6,9,11 *', '0 0 30,31 2 *']) {
++    assert.throws(() => nextRun(e, new Date('2024-01-01T00:00:00.000Z')), RangeError, e);
++  }
++  assert.ok(Date.now() - s < 2000, 'too slow');
++});
++
++test('C8 잘못된 식은 RangeError', () => {
++  const d = new Date('2024-01-01T00:00:00.000Z');
++  const bad = ['', '   ', '* * * *', '* * * * * *', '60 * * * *', '-1 * * * *', '* 24 * * *',
++    '* * 0 * *', '* * 32 * *', '* * * 0 *', '* * * 13 *', '* * * * 8', '5-1 * * * *',
++    '*/0 * * * *', '1-5/0 * * * *', '*/x * * * *', '*/ * * * *', '1- * * * *',
++    '* * * FOO *', '* * * * FUN', '* * * MON *', '* * * * JAN', 'JAN * * * *',
++    '1,,2 * * * *', '1.5 * * * *', 'a * * * *', '-5 * * * *', '1x * * * *', ', * * * *'];
++  for (const e of bad) {
++    assert.throws(() => nextRun(e, d), RangeError, JSON.stringify(e));
++  }
++});
++
++test('C8 범위 양끝값은 허용', () => {
++  at('0 0 * * *', '2024-01-01T00:00:00.000Z', '2024-01-02T00:00:00.000Z');
++  at('59 23 31 12 7', '2024-01-01T00:00:00.000Z', '2024-12-01T23:59:00.000Z');
++});
++
++test('C9 올바르지 않은 from 은 TypeError', () => {
++  for (const f of [undefined, null, '2024-01-01T00:00:00Z', 0, {}, new Date(NaN)]) {
++    assert.throws(() => nextRun('* * * * *', f), TypeError, String(f));
++  }
++});
++
++test('C10 여러 공백과 앞뒤 공백 허용', () => {
++  at('  30   9 * *  * ', '2024-01-01T00:00:00.000Z', '2024-01-01T09:30:00.000Z');
++  at('30\t9 * * *', '2024-01-01T00:00:00.000Z', '2024-01-01T09:30:00.000Z');
++});

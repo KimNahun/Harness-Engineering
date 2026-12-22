@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T05:44:59.710Z",
+  "command": "node --test",
+  "exit": 1,
+  "output": "      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: not implemented\n        at satisfies (<tmp>/tmp.D6KEkgoerM/semver-range/src/semver.js:8:9)\n        at <tmp>/tmp.D6KEkgoerM/semver-range/test/semver.test.js:197:44\n        at getActual (node:assert:586:5)\n        at strict.throws (node:assert:734:24)\n        at TestContext.<anonymous> (<tmp>/tmp.D6KEkgoerM/semver-range/test/semver.test.js:197:31)\n        at Test.runInAsyncScope (node:async_hooks:226:14)\n        at Test.run (node:internal/test_runner/test:1201:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n        at Test.postRun (node:internal/test_runner/test:1330:19)\n        at Test.run (node:internal/test_runner/test:1258:12),\n    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/semver.test.js:207:1\n✖ C13: 외부 의존 없음 (0.183709ms)\n  Error: not implemented\n      at compare (<tmp>/tmp.D6KEkgoerM/semver-range/src/semver.js:4:9)\n      at TestContext.<anonymous> (<tmp>/tmp.D6KEkgoerM/semver-range/test/semver.test.js:217:16)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)",
+  "tests": {
+    "test/semver.test.js": "47ed150ca14051cf93d5ee47a6cdcaebb19eaef4"
+  }
+}

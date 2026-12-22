@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:35:54.342Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "  File \"<tmp>/tmp.JGcpwrhXKC/py-wrap/app/wrap.py\", line 2, in wrap\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c8_newline_forces_break (tests.test_wrap.WrapTest.test_c8_newline_forces_break)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.JGcpwrhXKC/py-wrap/tests/test_wrap.py\", line 64, in test_c8_newline_forces_break\n    self.assertEqual(wrap(\"a\\nb\", 10), [\"a\", \"b\"])\n                     ~~~~^^^^^^^^^^^^\n  File \"<tmp>/tmp.JGcpwrhXKC/py-wrap/app/wrap.py\", line 2, in wrap\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c9_empty_paragraphs (tests.test_wrap.WrapTest.test_c9_empty_paragraphs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.JGcpwrhXKC/py-wrap/tests/test_wrap.py\", line 69, in test_c9_empty_paragraphs\n    self.assertEqual(wrap(\"a\\n\\nb\", 10), [\"a\", \"\", \"b\"])\n                     ~~~~^^^^^^^^^^^^^^\n  File \"<tmp>/tmp.JGcpwrhXKC/py-wrap/app/wrap.py\", line 2, in wrap\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 17 tests in 0.003s\n\nFAILED (errors=25)",
+  "tests": {
+    "tests/__pycache__/__init__.cpython-314.pyc": "41ccb16918cc82b8f2abf9b64d5938c726c09251",
+    "tests/__pycache__/test_wrap.cpython-314.pyc": "b8c4e26276420a56ca3b4c6aeb54cc0034b5c5cc",
+    "tests/test_wrap.py": "566f62eea55bd9932a1ece941604a3c98d9477c0"
+  }
+}

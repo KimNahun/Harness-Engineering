@@ -1,0 +1,211 @@
+diff --git a/app/__pycache__/__init__.cpython-314.pyc b/app/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..9907fb9
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/app/__pycache__/wrap.cpython-314.pyc b/app/__pycache__/wrap.cpython-314.pyc
+new file mode 100644
+index 0000000..b21d9b5
+Binary files /dev/null and b/app/__pycache__/wrap.cpython-314.pyc differ
+diff --git a/app/wrap.py b/app/wrap.py
+index f5a848e..f113ff3 100644
+--- a/app/wrap.py
++++ b/app/wrap.py
+@@ -1,2 +1,45 @@
++import re
++import unicodedata
++
++
++def _width(s):
++    return sum(2 if unicodedata.east_asian_width(c) in ('W', 'F') else 1 for c in s)
++
++
++def _wrap_paragraph(paragraph, width):
++    lines = []
++    cur = ''
++    cur_w = 0
++    for word in re.split('[ \t]+', paragraph):
++        if not word:
++            continue
++        word_w = _width(word)
++        if cur and cur_w + 1 + word_w <= width:
++            cur += ' ' + word
++            cur_w += 1 + word_w
++            continue
++        if cur:
++            lines.append(cur)
++            cur, cur_w = '', 0
++        if word_w <= width:
++            cur, cur_w = word, word_w
++            continue
++        for ch in word:
++            ch_w = _width(ch)
++            if cur_w + ch_w > width:
++                lines.append(cur)
++                cur, cur_w = '', 0
++            cur += ch
++            cur_w += ch_w
++    return lines + [cur] if cur or not lines else lines
++
++
+ def wrap(text, width):
+-    raise NotImplementedError
++    if type(width) is not int or width < 2:
++        raise ValueError('width must be an int >= 2')
++    if text == '':
++        return []
++    lines = []
++    for paragraph in text.split('\n'):
++        lines.extend(_wrap_paragraph(paragraph, width))
++    return lines
+diff --git a/tests/__pycache__/__init__.cpython-314.pyc b/tests/__pycache__/__init__.cpython-314.pyc
+new file mode 100644
+index 0000000..76181e1
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/tests/__pycache__/test_wrap.cpython-314.pyc b/tests/__pycache__/test_wrap.cpython-314.pyc
+new file mode 100644
+index 0000000..3b2d2f6
+Binary files /dev/null and b/tests/__pycache__/test_wrap.cpython-314.pyc differ
+diff --git a/tests/test_wrap.py b/tests/test_wrap.py
+new file mode 100644
+index 0000000..0586add
+--- /dev/null
++++ b/tests/test_wrap.py
+@@ -0,0 +1,138 @@
++import unicodedata
++import unittest
++
++from app.wrap import wrap
++
++
++def _width(s):
++    return sum(2 if unicodedata.east_asian_width(c) in ('W', 'F') else 1 for c in s)
++
++
++FIXED_INPUTS = [
++    '안녕하세요 world',
++    'aa bb cc dd ee',
++    'abcdefghijklmnop qr',
++    '가나다라마바사 아자차카 hello\tworld',
++    '  a가b나c  다 \t 라마바사아자차  ',
++    'ＡＢＣ ｱｲｳ ééé abcdefg 가',
++    'x\n가나다 라마바\n\nabcdefghijkl',
++]
++
++
++class TestWrap(unittest.TestCase):
++    def check(self, cases):
++        for args, expected in cases:
++            with self.subTest(args=args):
++                self.assertEqual(wrap(*args), expected)
++
++    def test_c1_char_width(self):
++        self.check([
++            (('가나다', 6), ['가나다']),
++            (('가나다', 5), ['가나', '다']),
++            (('ＡＢＣ', 4), ['ＡＢ', 'Ｃ']),
++            (('ｱｲｳ', 3), ['ｱｲｳ']),
++            (('ééé', 3), ['ééé']),
++            (('e\u0301x', 2), ['e\u0301', 'x']),
++        ])
++
++    def test_c2_split_on_space_within_width(self):
++        self.check([
++            (('안녕하세요 world', 10), ['안녕하세요', 'world']),
++            (('aa bb cc', 5), ['aa bb', 'cc']),
++            (('aaa bb', 6), ['aaa bb']),
++        ])
++        for text in FIXED_INPUTS:
++            for width in range(2, 13):
++                with self.subTest(text=text, width=width):
++                    for line in wrap(text, width):
++                        self.assertLessEqual(_width(line), width)
++
++    def test_c3_tab_is_separator(self):
++        self.check([
++            (('aa\tbb', 10), ['aa bb']),
++            (('aa\tbb', 3), ['aa', 'bb']),
++            (('가\u3000나', 10), ['가\u3000나']),
++            (('a\u00a0b', 10), ['a\u00a0b']),
++        ])
++
++    def test_c4_collapse_spaces(self):
++        self.check([(('a   \t  b', 10), ['a b'])])
++
++    def test_c5_strip_line_edges(self):
++        self.check([
++            (('  a b  ', 10), ['a b']),
++            (('\t a \t', 10), ['a']),
++            (('aa   bb', 3), ['aa', 'bb']),
++        ])
++        for text in FIXED_INPUTS:
++            for width in range(2, 13):
++                with self.subTest(text=text, width=width):
++                    for line in wrap(text, width):
++                        self.assertFalse(line.startswith((' ', '\t')))
++                        self.assertFalse(line.endswith((' ', '\t')))
++
++    def test_c6_break_long_word(self):
++        self.check([
++            (('abcdefg', 3), ['abc', 'def', 'g']),
++            (('가나다라', 4), ['가나', '다라']),
++            (('ab abcdefg', 4), ['ab', 'abcd', 'efg']),
++        ])
++
++    def test_c7_wide_char_moves_to_next_line(self):
++        self.check([
++            (('a가나', 4), ['a가', '나']),
++            (('가나다', 3), ['가', '나', '다']),
++            (('가a나', 2), ['가', 'a', '나']),
++        ])
++
++    def test_c8_continue_after_long_word_tail(self):
++        self.check([
++            (('abcdefg hi', 5), ['abcde', 'fg hi']),
++            (('abcdefg xy', 5), ['abcde', 'fg xy']),
++            (('abcdefg hijk', 5), ['abcde', 'fg', 'hijk']),
++        ])
++
++    def test_c9_newline_forces_break(self):
++        self.check([
++            (('ab\ncd', 10), ['ab', 'cd']),
++            (('aa bb\ncc', 10), ['aa bb', 'cc']),
++            (('aa bb cc\ndd', 5), ['aa bb', 'cc', 'dd']),
++        ])
++
++    def test_c10_empty_paragraph(self):
++        self.check([
++            (('a\n\nb', 10), ['a', '', 'b']),
++            (('a\n \t \nb', 10), ['a', '', 'b']),
++            (('a\n\n\nb', 10), ['a', '', '', 'b']),
++            (('a\n', 10), ['a', '']),
++            (('\n', 10), ['', '']),
++            (('   ', 10), ['']),
++        ])
++
++    def test_c11_empty_text(self):
++        self.check([(('', 10), []), (('', 2), [])])
++
++    def test_c12_width_too_small(self):
++        for width in (1, 0, -1, -100):
++            with self.subTest(width=width):
++                with self.assertRaises(ValueError):
++                    wrap('ab', width)
++        with self.assertRaises(ValueError):
++            wrap('', 0)
++        self.check([(('ab cd', 2), ['ab', 'cd'])])
++
++    def test_c13_width_not_int(self):
++        for width in (2.0, 3.5, '5', None, True, False):
++            with self.subTest(width=width):
++                with self.assertRaises(ValueError):
++                    wrap('ab', width)
++
++    def test_c14_large_width(self):
++        self.check([
++            (('a b c', 10**9), ['a b c']),
++            (('가 ' * 1000, 10**6), [' '.join(['가'] * 1000)]),
++        ])
++
++
++if __name__ == '__main__':
++    unittest.main()

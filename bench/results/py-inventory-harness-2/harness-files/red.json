@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:28:39.739Z",
+  "command": "python3 -m unittest discover -s tests -t .",
+  "exit": 1,
+  "output": "  File \"<tmp>/tmp.OnAIklLnIr/py-inventory/app/inventory.py\", line 7, in add_stock\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c8_reserve_after_release_or_commit (tests.test_inventory.InventoryTests.test_c8_reserve_after_release_or_commit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.OnAIklLnIr/py-inventory/tests/test_inventory.py\", line 79, in test_c8_reserve_after_release_or_commit\n    i.add_stock('a', 10)\n    ~~~~~~~~~~~^^^^^^^^^\n  File \"<tmp>/tmp.OnAIklLnIr/py-inventory/app/inventory.py\", line 7, in add_stock\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_c9_reserve_invalid_qty (tests.test_inventory.InventoryTests.test_c9_reserve_invalid_qty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tmp>/tmp.OnAIklLnIr/py-inventory/tests/test_inventory.py\", line 93, in test_c9_reserve_invalid_qty\n    i.add_stock('a', 10)\n    ~~~~~~~~~~~^^^^^^^^^\n  File \"<tmp>/tmp.OnAIklLnIr/py-inventory/app/inventory.py\", line 7, in add_stock\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 19 tests in 0.003s\n\nFAILED (errors=26)",
+  "tests": {
+    "tests/__pycache__/__init__.cpython-314.pyc": "0d602b0dab80d17db4230498f322746e3da8fdc0",
+    "tests/__pycache__/test_inventory.cpython-314.pyc": "4e0b554b55adffbc683b4497a9cccb472bf21983",
+    "tests/test_inventory.py": "a2c45f49be275ae9896ab9cbdbfae1a82a98d38f"
+  }
+}

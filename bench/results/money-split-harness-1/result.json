@@ -1,0 +1,15 @@
+{
+  "task": "money-split",
+  "arm": "harness",
+  "rep": 1,
+  "model": "opus",
+  "exit": 0,
+  "seconds": 292,
+  "hidden_pass": 16,
+  "hidden_total": 16,
+  "own_tests_green": true,
+  "own_test_count": 9,
+  "cost_usd": 1.235302125,
+  "turns": 16,
+  "is_error": false
+}

@@ -1,0 +1,137 @@
+{
+  "duration_api_ms": 332548,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 1.489468605,
+  "usage": {
+    "input_tokens": 40,
+    "cache_creation_input_tokens": 31950,
+    "cache_read_input_tokens": 626278,
+    "output_tokens": 7661,
+    "output_tokens_details": {
+      "thinking_tokens": 303
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 31950,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 873,
+        "cache_read_input_tokens": 43458,
+        "cache_creation_input_tokens": 399,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 399
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 66,
+      "outputTokens": 31697,
+      "cacheReadInputTokens": 782599,
+      "cacheCreationInputTokens": 85275,
+      "webSearchRequests": 0,
+      "costUSD": 1.3129487999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6905,
+      "cacheCreationEphemeral5mInputTokens": 53325,
+      "cacheCreationEphemeral1hInputTokens": 31950,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 1487,
+      "cacheReadInputTokens": 19033,
+      "cacheCreationInputTokens": 6159,
+      "webSearchRequests": 0,
+      "costUSD": 0.0017043050000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 150,
+      "cacheCreationEphemeral5mInputTokens": 6159,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 8107,
+      "cacheReadInputTokens": 114400,
+      "cacheCreationInputTokens": 32903,
+      "webSearchRequests": 0,
+      "costUSD": 0.17481549999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 677,
+      "cacheCreationEphemeral5mInputTokens": 32903,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 7,
+    "requested": {
+      "background": 0,
+      "foreground": 7,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 7,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "explorer": 1,
+      "planner": 1,
+      "test-writer": 1,
+      "generator": 2,
+      "evaluator": 2
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`parse` and `format` are now implemented in `app/duration.py`. They passed evaluation on the second round, and the work is committed as `062b48f`.\n\n- **Size:** full (tests written first, then the code)\n- **Rounds:** 2. Round 1 failed at 5.6/10 because big numbers came out wrong. `Decimal` keeps only 28 digits, so for example `parse(format(10**30+1))` returned `10**30`. Round 2 switched the calculation to `fractions.Fraction`, which is exact.\n- **Final score:** 8.75 / 10 (pass mark 7.5)\n- **Checks passed:** 23 of 23. The 23 unit tests also pass.\n- **Files changed:** `app/duration.py` (the code) and `tests/test_duration.py` (new tests).\n\n**Assumptions I made where TASK.md doesn't say (tell me if any are wrong):**\n1. A space between a number and its unit (`\"1 h\"`) raises `ValueError`. Spaces are only allowed between units.\n2. A space inside the ISO form (`\"PT1H 30M\"`) raises `ValueError`.\n3. The whole-seconds check applies to the total, not each unit, so `\"0.01m0.4s\"` gives 1.\n4. Numbers must be plain digits with an optional decimal part. `\"+1h\"`, `\"1e3s\"`, `\"1.h\"` and `\".5h\"` all raise `ValueError`.\n5. `format` uses only h, m and s, drops zero units, returns `\"0s\"` for 0, and never rolls hours up into days.\n\n**Still open:**\n- **No test covers the big-number fix.** It works when run by hand (30-digit inputs and `2**127` round-trip correctly), but the round-trip test only goes up to `2**63`. The harness locks test files after the failing tests are recorded, so I couldn't add them this time. That's worth doing as a separate small request.\n- **Rule to approve:** the evaluator suggested adding this line to `harness.json` `rules`: \"For exact decimal maths, don't use `decimal.Decimal` with its default 28-digit precision — use `fractions.Fraction` or int, and test 'always true' requirements with values bigger than `2**63` (e.g. `10**30+1`, `2**127`).\" Should I add it?\n- **Minor behaviours the evaluator noted:** tabs and newlines between units are accepted (`\"1h\\n30m\"` gives 5400). `format(10**5000)` raises `ValueError` because of Python's limit on converting very long integers to strings.",
+  "ttft_ms": 2020,
+  "type": "result",
+  "duration_ms": 356233,
+  "ttft_stream_ms": 926,
+  "time_to_request_ms": 142,
+  "first_content_frame_ms": 926,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

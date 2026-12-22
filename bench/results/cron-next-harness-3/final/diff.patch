@@ -1,0 +1,249 @@
+diff --git a/src/cron.js b/src/cron.js
+index 285054e..9800a9c 100644
+--- a/src/cron.js
++++ b/src/cron.js
+@@ -1,7 +1,100 @@
+ 'use strict';
+ 
++const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
++const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
++const DAY_MS = 86400000;
++const MAX_DAYS = 400 * 366; // 그레고리력 400년 주기보다 넉넉한 탐색 상한
++
++function parseValue(text, min, max, names, nameBase) {
++  let n;
++  if (/^\d+$/.test(text)) {
++    n = Number(text);
++  } else {
++    const i = names.indexOf(text.toLowerCase());
++    if (i < 0) throw new RangeError(`invalid cron value: "${text}"`);
++    n = i + nameBase;
++  }
++  if (n < min || n > max) throw new RangeError(`cron value out of range: "${text}"`);
++  return n;
++}
++
++// 한 칸을 허용 값 집합으로 해석한다.
++function parseField(text, min, max, names, nameBase) {
++  const values = new Set();
++  for (const item of text.split(',')) {
++    const [range, step, extra] = item.split('/');
++    if (extra !== undefined) throw new RangeError(`invalid cron field: "${text}"`);
++    let interval = 1;
++    if (step !== undefined) {
++      if (!/^\d+$/.test(step) || Number(step) === 0) throw new RangeError(`invalid cron step: "${text}"`);
++      interval = Number(step);
++    }
++    let start;
++    let end;
++    if (range === '*') {
++      start = min;
++      end = max;
++    } else if (range.includes('-')) {
++      const parts = range.split('-');
++      if (parts.length !== 2) throw new RangeError(`invalid cron range: "${text}"`);
++      start = parseValue(parts[0], min, max, names, nameBase);
++      end = parseValue(parts[1], min, max, names, nameBase);
++      if (start > end) throw new RangeError(`invalid cron range: "${text}"`);
++    } else {
++      if (step !== undefined) throw new RangeError(`invalid cron step: "${text}"`);
++      start = end = parseValue(range, min, max, names, nameBase);
++    }
++    for (let v = start; v <= end; v += interval) values.add(v);
++  }
++  return values;
++}
++
++function parse(expr) {
++  const parts = expr.trim().split(/\s+/);
++  if (parts.length !== 5) throw new RangeError('cron expression must have 5 fields');
++  const [min, hour, dom, mon, dow] = parts;
++  const weekdays = parseField(dow, 0, 7, WEEKDAYS, 0);
++  if (weekdays.delete(7)) weekdays.add(0);
++  return {
++    minutes: [...parseField(min, 0, 59, [], 0)].sort((a, b) => a - b),
++    hours: [...parseField(hour, 0, 23, [], 0)].sort((a, b) => a - b),
++    days: parseField(dom, 1, 31, [], 0),
++    months: parseField(mon, 1, 12, MONTHS, 1),
++    weekdays,
++    domStar: dom === '*',
++    dowStar: dow === '*',
++  };
++}
++
++function dayMatches(c, date) {
++  if (!c.months.has(date.getUTCMonth() + 1)) return false;
++  const domOk = c.days.has(date.getUTCDate());
++  const dowOk = c.weekdays.has(date.getUTCDay());
++  if (c.domStar) return dowOk;
++  if (c.dowStar) return domOk;
++  return domOk || dowOk;
++}
++
+ function nextRun(expr, from) {
+-  throw new Error('not implemented');
++  if (!(from instanceof Date) || Number.isNaN(from.getTime())) {
++    throw new TypeError('from must be a valid Date');
++  }
++  const c = parse(expr);
++  const startMs = Math.floor(from.getTime() / 60000) * 60000 + 60000;
++  const startDay = Math.floor(startMs / DAY_MS) * DAY_MS;
++  const startMinute = (startMs - startDay) / 60000;
++
++  for (let i = 0; i < MAX_DAYS; i++) {
++    const dayMs = startDay + i * DAY_MS;
++    if (!dayMatches(c, new Date(dayMs))) continue;
++    const threshold = i === 0 ? startMinute : 0;
++    for (const h of c.hours) {
++      for (const m of c.minutes) {
++        if (h * 60 + m >= threshold) return new Date(dayMs + (h * 60 + m) * 60000);
++      }
++    }
++  }
++  throw new RangeError('cron expression never matches');
+ }
+ 
+ module.exports = { nextRun };
+diff --git a/test/cron.test.js b/test/cron.test.js
+new file mode 100644
+index 0000000..a18220e
+--- /dev/null
++++ b/test/cron.test.js
+@@ -0,0 +1,137 @@
++'use strict';
++const { test } = require('node:test');
++const assert = require('node:assert/strict');
++const { spawnSync } = require('node:child_process');
++const path = require('node:path');
++const { nextRun } = require('../src/cron.js');
++
++const eq = (expr, from, expected) => {
++  const r = nextRun(expr, new Date(from));
++  assert.ok(r instanceof Date, `${expr}: Date 가 아님`);
++  assert.equal(r.toISOString(), expected, `${JSON.stringify(expr)} @ ${from}`);
++};
++const rangeErr = (expr) =>
++  assert.throws(() => nextRun(expr, new Date('2024-01-01T00:00:00Z')), RangeError, JSON.stringify(expr));
++
++test('C1 같은 분은 제외하고 다음 분', () => {
++  eq('* * * * *', '2024-01-01T00:00:00.000Z', '2024-01-01T00:01:00.000Z');
++  eq('* * * * *', '2024-01-01T00:00:30.500Z', '2024-01-01T00:01:00.000Z');
++  eq('* * * * *', '2024-01-01T00:00:59.999Z', '2024-01-01T00:01:00.000Z');
++});
++
++test('C1 새 Date, 초·밀리초 0, from 불변', () => {
++  const from = new Date('2024-01-01T00:00:30.500Z');
++  const r = nextRun('* * * * *', from);
++  assert.equal(r.getUTCSeconds(), 0);
++  assert.equal(r.getUTCMilliseconds(), 0);
++  assert.equal(from.toISOString(), '2024-01-01T00:00:30.500Z');
++  assert.notEqual(r, from);
++});
++
++test('C2 날짜·연도 넘김', () => {
++  eq('30 14 * * *', '2024-01-01T15:00:00Z', '2024-01-02T14:30:00.000Z');
++  eq('30 14 * * *', '2024-01-01T14:29:59Z', '2024-01-01T14:30:00.000Z');
++  eq('30 14 * * *', '2024-01-01T14:30:00Z', '2024-01-02T14:30:00.000Z');
++  eq('0 0 1 1 *', '2024-12-31T23:59:00Z', '2025-01-01T00:00:00.000Z');
++});
++
++test('C2 프로세스 TZ 와 무관 (Asia/Seoul, America/New_York)', () => {
++  const code = `
++    const { nextRun } = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'cron.js'))});
++    const out = [
++      nextRun('30 14 * * *', new Date('2024-01-01T15:00:00Z')).toISOString(),
++      nextRun('0 0 1 1 *', new Date('2024-12-31T23:59:00Z')).toISOString(),
++      nextRun('0 0 * * 0', new Date('2024-03-09T12:00:00Z')).toISOString(),
++    ];
++    console.log(JSON.stringify(out));`;
++  for (const tz of ['Asia/Seoul', 'America/New_York']) {
++    const p = spawnSync(process.execPath, ['-e', code], { env: { ...process.env, TZ: tz }, encoding: 'utf8' });
++    assert.equal(p.status, 0, `${tz}: ${p.stderr}`);
++    assert.deepEqual(JSON.parse(p.stdout), [
++      '2024-01-02T14:30:00.000Z',
++      '2025-01-01T00:00:00.000Z',
++      '2024-03-10T00:00:00.000Z',
++    ], tz);
++  }
++});
++
++test('C3 간격·범위·목록', () => {
++  eq('*/15 * * * *', '2024-01-01T00:46:00Z', '2024-01-01T01:00:00.000Z');
++  eq('10-20/3 * * * *', '2024-01-01T00:10:00Z', '2024-01-01T00:13:00.000Z');
++  eq('10-20/3 * * * *', '2024-01-01T00:13:00Z', '2024-01-01T00:16:00.000Z');
++  eq('10-20/3 * * * *', '2024-01-01T00:16:00Z', '2024-01-01T00:19:00.000Z');
++  eq('10-20/3 * * * *', '2024-01-01T00:19:00Z', '2024-01-01T01:10:00.000Z');
++  eq('0 */6 * * *', '2024-01-01T00:00:00Z', '2024-01-01T06:00:00.000Z');
++  eq('1-5,10,20-30/5 * * * *', '2024-01-01T00:01:00Z', '2024-01-01T00:02:00.000Z');
++  eq('1-5,10,20-30/5 * * * *', '2024-01-01T00:05:00Z', '2024-01-01T00:10:00.000Z');
++  eq('1-5,10,20-30/5 * * * *', '2024-01-01T00:10:00Z', '2024-01-01T00:20:00.000Z');
++  eq('1-5,10,20-30/5 * * * *', '2024-01-01T00:25:00Z', '2024-01-01T00:30:00.000Z');
++  eq('1-5,10,20-30/5 * * * *', '2024-01-01T00:30:00Z', '2024-01-01T01:01:00.000Z');
++  eq('5-5 * * * *', '2024-01-01T00:00:00Z', '2024-01-01T00:05:00.000Z');
++  eq('*/100 * * * *', '2024-01-01T00:00:00Z', '2024-01-01T01:00:00.000Z');
++});
++
++test('C4 월 이름과 범위', () => {
++  eq('0 0 1 jan *', '2024-03-01T00:00:00Z', '2025-01-01T00:00:00.000Z');
++  eq('0 0 1 JAN *', '2024-03-01T00:00:00Z', '2025-01-01T00:00:00.000Z');
++  eq('0 0 1 Mar-May *', '2024-05-01T00:00:00Z', '2025-03-01T00:00:00.000Z');
++  eq('0 0 1 dec *', '2024-01-01T00:00:00Z', '2024-12-01T00:00:00.000Z');
++});
++
++test('C5 요일 0·7·이름·범위', () => {
++  eq('0 0 * * 0', '2024-01-01T00:00:00Z', '2024-01-07T00:00:00.000Z');
++  eq('0 0 * * 7', '2024-01-01T00:00:00Z', '2024-01-07T00:00:00.000Z');
++  eq('0 0 * * sun', '2024-01-01T00:00:00Z', '2024-01-07T00:00:00.000Z');
++  eq('0 0 * * SuN', '2024-01-01T00:00:00Z', '2024-01-07T00:00:00.000Z');
++  eq('0 0 * * FRI', '2024-01-01T00:00:00Z', '2024-01-05T00:00:00.000Z');
++  eq('0 12 * * mon', '2024-01-01T12:00:00Z', '2024-01-08T12:00:00.000Z');
++  eq('0 0 * * 6-7', '2024-01-01T00:00:00Z', '2024-01-06T00:00:00.000Z');
++  eq('0 0 * * 6-7', '2024-01-06T00:00:00Z', '2024-01-07T00:00:00.000Z');
++});
++
++test('C6 일과 요일 OR', () => {
++  eq('0 0 13 * 5', '2024-01-01T00:00:00Z', '2024-01-05T00:00:00.000Z');
++  eq('0 0 13 * 5', '2024-01-05T00:00:00Z', '2024-01-12T00:00:00.000Z');
++  eq('0 0 13 * 5', '2024-01-12T00:00:00Z', '2024-01-13T00:00:00.000Z');
++});
++
++test('C7 한쪽이 * 면 다른 쪽만', () => {
++  eq('0 0 13 * *', '2024-01-01T00:00:00Z', '2024-01-13T00:00:00.000Z');
++  eq('0 0 * * 5', '2024-01-01T00:00:00Z', '2024-01-05T00:00:00.000Z');
++  eq('0 0 * 2 5', '2024-01-01T00:00:00Z', '2024-02-02T00:00:00.000Z');
++  eq('0 0 13 2 *', '2024-01-01T00:00:00Z', '2024-02-13T00:00:00.000Z');
++});
++
++test('C8 없는 날짜 건너뛰기', () => {
++  eq('0 0 31 * *', '2024-01-31T00:00:00Z', '2024-03-31T00:00:00.000Z');
++  eq('0 0 29 2 *', '2024-03-01T00:00:00Z', '2028-02-29T00:00:00.000Z');
++  eq('0 0 30 * *', '2023-01-30T00:00:00Z', '2023-03-30T00:00:00.000Z');
++});
++
++test('C9 영원히 안 오는 식은 2초 안에 RangeError', () => {
++  const t = Date.now();
++  ['0 0 30 2 *', '0 0 31 4 *', '0 0 31 2,4,6,9,11 *', '0 0 30-31 2 *'].forEach(rangeErr);
++  assert.ok(Date.now() - t < 2000, `너무 느림: ${Date.now() - t}ms`);
++});
++
++test('C10 잘못된 식은 RangeError', () => {
++  [
++    '', '* * * *', '* * * * * *',
++    '60 * * * *', '* 24 * * *', '* * 0 * *', '* * 32 * *', '* * * 0 *', '* * * 13 *', '* * * * 8',
++    '-1 * * * *', '99999999999 * * * *',
++    '5-1 * * * *', '* * * DEC-JAN *',
++    '*/0 * * * *', '1-5/0 * * * *', '*/x * * * *', '*/1.5 * * * *', '*/ * * * *',
++    '* * * FOO *', '* * * * XYZ', 'MON * * * *', '* * * JAN-FOO *',
++    '1,,2 * * * *', 'x * * * *', '1.5 * * * *',
++  ].forEach(rangeErr);
++});
++
++test('C11 잘못된 from 은 TypeError', () => {
++  for (const bad of [undefined, null, '2024-01-01T00:00:00Z', 1704067200000, {}, new Date(NaN)]) {
++    assert.throws(() => nextRun('* * * * *', bad), TypeError, `from=${String(bad)}`);
++  }
++});
++
++test('C12 연속·앞뒤 공백 허용', () => {
++  eq(' 0  0 * *  * ', '2024-01-01T00:00:00Z', '2024-01-02T00:00:00.000Z');
++});

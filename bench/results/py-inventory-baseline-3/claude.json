@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 29078,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.1847058,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 11993,
+    "cache_read_input_tokens": 51989,
+    "output_tokens": 3917,
+    "output_tokens_details": {
+      "thinking_tokens": 136
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 11993,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 462,
+        "cache_read_input_tokens": 20549,
+        "cache_creation_input_tokens": 3351,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3351
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 3917,
+      "cacheReadInputTokens": 51989,
+      "cacheCreationInputTokens": 11993,
+      "webSearchRequests": 0,
+      "costUSD": 0.1847058,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 136,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 11993,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`app/inventory.py`에 `Inventory` 클래스와 `InsufficientStock` 예외를 구현했고, `tests/test_inventory.py`에 테스트 17개를 작성했습니다. `python3 -m unittest discover -s tests -t .`로 실행하면 17개 모두 통과합니다. 커밋은 하지 않았습니다.\n\nTASK.md에 명시되지 않은 부분은 다음과 같이 정했습니다.\n\n- **수량 검사가 먼저:** 잘못된 `qty`는 `request_id` 상태를 보기 전에 항상 `ValueError`를 냅니다.\n- **해제·확정된 id로 재예약:** sku·qty가 같아도 `ValueError`입니다.\n- **활성 예약의 재시도:** 같은 sku·qty로 다시 부르면 그 사이에 가용 재고가 0이 됐어도 `True`를 돌려주고 수량은 바뀌지 않습니다.\n- **실패한 예약:** 재고 부족으로 실패한 `request_id`는 기록하지 않으므로 나중에 같은 id로 다시 예약할 수 있습니다.\n- **소수 거부:** `2.0`처럼 값이 정수인 소수도 `ValueError`로 거부하며, 문자열과 `None`도 거부합니다.",
+  "ttft_ms": 2144,
+  "type": "result",
+  "duration_ms": 29940,
+  "ttft_stream_ms": 1065,
+  "time_to_request_ms": 442,
+  "first_content_frame_ms": 1065,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

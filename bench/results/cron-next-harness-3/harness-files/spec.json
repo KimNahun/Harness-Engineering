@@ -1,0 +1,34 @@
+{
+  "title": "cron 식의 다음 실행 시각(UTC)을 돌려주는 nextRun(expr, from) 구현",
+  "size": "full",
+  "criteria": [
+    { "id": "C1", "text": "from 보다 뒤(같은 분 제외)의 가장 이른 분을 초·밀리초 0 인 새 Date 로 돌려주고 from 은 바꾸지 않는다", "verify": "node .harness/accept.js C1" },
+    { "id": "C2", "text": "고정 분·시 식이 날짜·연도를 넘겨 다음 시각을 찾고, 프로세스 TZ 와 무관하게 UTC 로 계산한다", "verify": "TZ=Asia/Seoul node .harness/accept.js C2 && TZ=America/New_York node .harness/accept.js C2" },
+    { "id": "C3", "text": "숫자·범위 a-b·목록·간격 */n·a-b/n(범위 시작부터 n 마다)과 그 혼합(1-5,10,20-30/5)을 해석한다", "verify": "node .harness/accept.js C3" },
+    { "id": "C4", "text": "월 칸에 JAN~DEC 이름을 대소문자 무관하게 받으며 범위 안에서도 쓸 수 있다", "verify": "node .harness/accept.js C4" },
+    { "id": "C5", "text": "요일 칸에서 0 과 7 은 일요일이고 SUN~SAT 이름을 대소문자 무관하게 받는다", "verify": "node .harness/accept.js C5" },
+    { "id": "C6", "text": "일과 요일이 둘 다 * 가 아니면 둘 중 하나만 맞아도 된다 (OR)", "verify": "node .harness/accept.js C6" },
+    { "id": "C7", "text": "일·요일 중 하나가 * 면 다른 쪽 조건만 본다", "verify": "node .harness/accept.js C7" },
+    { "id": "C8", "text": "없는 날짜(31일 없는 달, 평년 2월 29일)는 건너뛰고 다음 맞는 날을 찾는다", "verify": "node .harness/accept.js C8" },
+    { "id": "C9", "text": "영원히 오지 않는 식(0 0 30 2 * 등)은 2초 안에 RangeError 를 던진다", "verify": "node .harness/accept.js C9" },
+    { "id": "C10", "text": "칸 개수 5 아님·범위 밖 값·시작>끝·간격 0 또는 숫자 아님·모르는 이름·빈 목록 원소는 RangeError", "verify": "node .harness/accept.js C10" },
+    { "id": "C11", "text": "from 이 올바른 Date 가 아니면(undefined, null, 문자열, 숫자, 객체, Invalid Date) TypeError", "verify": "node .harness/accept.js C11" },
+    { "id": "C12", "text": "칸 사이 연속 공백과 앞뒤 공백을 허용한다", "verify": "node .harness/accept.js C12" },
+    { "id": "C13", "text": "test/ 에 node:test 로 C1~C12 를 표시한 테스트가 있고 npm test 가 통과하며 외부 패키지를 쓰지 않는다", "verify": "npm test && node .harness/accept.js C13" }
+  ],
+  "outOfScope": [
+    "초 칸(6칸 식), @daily 같은 별칭, L·W·#·? 특수 문자",
+    "로컬 시간대 지원",
+    "expr 가 문자열이 아닐 때의 동작 정의",
+    "nextRun 외 API(prevRun, 반복자 등)"
+  ],
+  "risks": [
+    "무한 탐색: 영원히 안 오는 식에서 멈추지 않으면 C9 가 시간 초과",
+    "분 단위 전수 탐색은 2028-02-29 같은 먼 결과에서 느릴 수 있음",
+    "로컬 시간 메서드(getHours 등) 사용 시 TZ 에 따라 결과가 바뀜"
+  ],
+  "questions": [
+    "a/n (범위 없는 시작/간격) 허용 여부 — 추천: RangeError",
+    "*/n 이 일·요일 칸에 있을 때 OR 규칙에서 * 로 볼지 — 추천: 글자 그대로 * 만 * 로 본다"
+  ]
+}

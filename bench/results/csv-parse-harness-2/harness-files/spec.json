@@ -1,0 +1,66 @@
+{
+  "title": "src/csv.js 의 parseCsv(text, options) 구현 (따옴표·BOM·header 옵션·오류 처리)",
+  "size": "full",
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "쉼표로 칸을, \\n 또는 \\r\\n 으로 행을 나눠 문자열 배열의 배열을 돌려준다",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.deepStrictEqual(p(\"a,b\\nc,d\"),[[\"a\",\"b\"],[\"c\",\"d\"]]);a.deepStrictEqual(p(\"a,b\\r\\nc,d\"),[[\"a\",\"b\"],[\"c\",\"d\"]]);a.deepStrictEqual(p(\"a\\r\\nb\\nc\"),[[\"a\"],[\"b\"],[\"c\"]])'"
+    },
+    {
+      "id": "C2",
+      "text": "큰따옴표로 감싼 칸 안의 쉼표·\\n·\\r\\n 은 칸 내용으로 남고, \"\" 는 따옴표 하나가 된다",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.deepStrictEqual(p(\"\\x22a,b\\x22,\\x22x\\ny\\x22,\\x22p\\r\\nq\\x22,\\x22say \\x22\\x22hi\\x22\\x22\\x22\"),[[\"a,b\",\"x\\ny\",\"p\\r\\nq\",\"say \\x22hi\\x22\"]]);a.deepStrictEqual(p(\"\\x22\\x22\\x22\\x22\"),[[\"\\x22\"]])'"
+    },
+    {
+      "id": "C3",
+      "text": "칸 앞뒤 공백은 그대로 두고, 빈 칸(따옴표 없는 빈 칸, \"\")은 '' 이다",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.deepStrictEqual(p(\" a , b ,,\"),[[\" a \",\" b \",\"\",\"\"]]);a.deepStrictEqual(p(\"\\x22\\x22,x\"),[[\"\",\"x\"]]);a.deepStrictEqual(p(\",\"),[[\"\",\"\"]])'"
+    },
+    {
+      "id": "C4",
+      "text": "맨 끝 줄바꿈 하나(\\n 또는 \\r\\n)는 빈 행을 만들지 않고, 빈 문자열 입력은 [] 이다. 줄바꿈 두 개면 두 번째는 빈 행 [''] 이 된다",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.deepStrictEqual(p(\"\"),[]);a.deepStrictEqual(p(\"a\\n\"),[[\"a\"]]);a.deepStrictEqual(p(\"a\\r\\n\"),[[\"a\"]]);a.deepStrictEqual(p(\"\\x22a\\x22\\n\"),[[\"a\"]]);a.deepStrictEqual(p(\"a\\n\\n\"),[[\"a\"],[\"\"]]);a.deepStrictEqual(p(\"a\\n\\nb\"),[[\"a\"],[\"\"],[\"b\"]])'"
+    },
+    {
+      "id": "C5",
+      "text": "맨 앞 BOM(\\uFEFF)은 지운다 (BOM 뒤 따옴표 칸도 정상 처리, BOM 만 있으면 [])",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.deepStrictEqual(p(\"\\uFEFFa,b\"),[[\"a\",\"b\"]]);a.deepStrictEqual(p(\"\\uFEFF\\x22a\\x22\"),[[\"a\"]]);a.deepStrictEqual(p(\"\\uFEFF\"),[])'"
+    },
+    {
+      "id": "C6",
+      "text": "따옴표가 닫히지 않으면 SyntaxError 를 던진다",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.throws(()=>p(\"\\x22abc\"),SyntaxError);a.throws(()=>p(\"a,\\x22b\\nc\"),SyntaxError);a.throws(()=>p(\"\\x22\"),SyntaxError)'"
+    },
+    {
+      "id": "C7",
+      "text": "닫는 따옴표 바로 뒤에 쉼표·줄바꿈(\\n, \\r\\n)·입력 끝이 아닌 글자가 오면 SyntaxError 를 던진다",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.throws(()=>p(\"\\x22a\\x22b\"),SyntaxError);a.throws(()=>p(\"\\x22a\\x22 ,b\"),SyntaxError);a.throws(()=>p(\"x,\\x22a\\x22b\\nc\"),SyntaxError);a.throws(()=>p(\"\\x22a\\x22\\rb\"),SyntaxError);a.deepStrictEqual(p(\"\\x22a\\x22\\r\\n\\x22b\\x22\"),[[\"a\"],[\"b\"]])'"
+    },
+    {
+      "id": "C8",
+      "text": "따옴표로 시작하지 않은 칸 중간의 \" 는 글자 그대로 둔다 (공백 뒤 따옴표도 칸 시작이 아니므로 그대로)",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.deepStrictEqual(p(\"a\\x22b,c\"),[[\"a\\x22b\",\"c\"]]);a.deepStrictEqual(p(\"a\\x22\\x22b\"),[[\"a\\x22\\x22b\"]]);a.deepStrictEqual(p(\" \\x22a\\x22\"),[[\" \\x22a\\x22\"]]);a.deepStrictEqual(p(\"a\\x22\"),[[\"a\\x22\"]])'"
+    },
+    {
+      "id": "C9",
+      "text": "options.header 가 true 면 첫 행을 키로 쓴 일반 객체 배열을 돌려준다 (머리 행만 있거나 빈 입력이면 []). header 가 없거나 false 면 행 배열",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.deepStrictEqual(p(\"x,y\\n1,2\\r\\n3,4\\n\",{header:true}),[{x:\"1\",y:\"2\"},{x:\"3\",y:\"4\"}]);a.deepStrictEqual(p(\"x,y\\n\",{header:true}),[]);a.deepStrictEqual(p(\"\",{header:true}),[]);a.deepStrictEqual(p(\"x\\n1\",{header:false}),[[\"x\"],[\"1\"]]);a.deepStrictEqual(p(\"\\x22a,b\\x22\\nv\",{header:true}),[{\"a,b\":\"v\"}])'"
+    },
+    {
+      "id": "C10",
+      "text": "header 가 true 일 때 열 개수가 첫 행과 다른 행이 있으면 RangeError. header 가 아니면 열 개수가 달라도 그대로 돌려준다",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.throws(()=>p(\"x,y\\n1\",{header:true}),RangeError);a.throws(()=>p(\"x,y\\n1,2,3\",{header:true}),RangeError);a.throws(()=>p(\"x,y\\n1,2\\n\\n\",{header:true}),RangeError);a.deepStrictEqual(p(\"a\\nb,c\"),[[\"a\"],[\"b\",\"c\"]])'"
+    },
+    {
+      "id": "C11",
+      "text": "\\n 이 뒤따르지 않는 단독 \\r 은 따옴표 밖에서도 행 구분이 아니라 글자다 (가정 A1)",
+      "verify": "node -e 'const {parseCsv:p}=require(\"./src/csv.js\"),a=require(\"assert\");a.deepStrictEqual(p(\"a\\rb,c\"),[[\"a\\rb\",\"c\"]]);a.deepStrictEqual(p(\"\\x22a\\rb\\x22\"),[[\"a\\rb\"]])'"
+    },
+    {
+      "id": "C12",
+      "text": "test/ 에 node:test 로 쓴 테스트가 C1~C11 을 각각 이름에 담아 확인하고, npm test(node --test)가 통과한다. 외부 패키지 없음",
+      "verify": "for i in 1 2 3 4 5 6 7 8 9 10 11; do grep -rqw \"C$i\" test/ || exit 1; done && grep -rq \"node:test\" test/ && node --test && node -e 'const j=require(\"./package.json\");process.exit(Object.keys({...j.dependencies,...j.devDependencies}).length?1:0)'"
+    }
+  ]
+}

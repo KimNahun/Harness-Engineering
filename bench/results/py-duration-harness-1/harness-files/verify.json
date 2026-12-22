@@ -1,0 +1,82 @@
+{
+  "at": "2026-12-22T05:23:07.246Z",
+  "results": [
+    {
+      "id": "C1",
+      "text": "짧은 형식(h→m→s, 각 최대 1번, 단위 사이 공백 허용, 대소문자 무관)을 초로 바꾼다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C2",
+      "text": "ISO 8601 형식(PT 뒤 H→M→S, 대소문자 무관)을 초로 바꾼다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C3",
+      "text": "소수 숫자를 정확히(부동소수 오차 없이) 계산하고, 합계가 정수 초가 아니면 ValueError, 아주 큰 값도 정확하다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C4",
+      "text": "앞뒤 공백은 무시한다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C5",
+      "text": "TASK.md 의 parse 예외 목록(빈 문자열, 숫자 없는 단위, 모르는 단위, 단위 반복, 순서 어김, 음수, 단위 없는 숫자, PT 만 있음, 문자열 아님)은 모두 ValueError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C6",
+      "text": "format 은 0 인 단위를 빼고 가장 짧은 짧은 형식(소문자 h·m·s)을 돌려준다, 0 은 \"0s\"",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C7",
+      "text": "format 에 음수나 정수가 아닌 값(bool 포함)을 주면 ValueError",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C8",
+      "text": "parse(format(n)) == n 이 0 부터 큰 값까지 성립하고, format 결과의 m·s 는 60 미만이다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C9",
+      "text": "app/duration.py 는 표준 라이브러리만 import 한다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    },
+    {
+      "id": "C10",
+      "text": "tests/ 에 unittest 테스트 파일이 있고 python3 -m unittest discover -s tests -t . 가 통과한다",
+      "pass": true,
+      "exit": 0,
+      "tail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 1.047s\n\nOK"
+    },
+    {
+      "id": "C11",
+      "text": "추론한 경계: 숫자와 단위 사이 공백·부호·지수·점으로 시작/끝나는 숫자는 ValueError, 소수 정수성은 단위별이 아니라 합계로 판단한다",
+      "pass": true,
+      "exit": 0,
+      "tail": ""
+    }
+  ]
+}

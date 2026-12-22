@@ -1,0 +1,158 @@
+diff --git a/src/csv.js b/src/csv.js
+index ead3e32..c80760a 100644
+--- a/src/csv.js
++++ b/src/csv.js
+@@ -1,7 +1,64 @@
+ 'use strict';
+ 
+ function parseCsv(text, options = {}) {
+-  throw new Error('not implemented');
++  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
++  const n = text.length;
++  const isEol = (i) => text[i] === '\n' || (text[i] === '\r' && text[i + 1] === '\n');
++  const rows = [];
++  let row = [];
++  let i = 0;
++
++  while (n > 0) {
++    let field = '';
++    if (text[i] === '"') {
++      i++;
++      for (;;) {
++        const q = text.indexOf('"', i);
++        if (q < 0) throw new SyntaxError('Unclosed quote');
++        field += text.slice(i, q);
++        if (text[q + 1] === '"') {
++          field += '"';
++          i = q + 2;
++        } else {
++          i = q + 1;
++          break;
++        }
++      }
++      if (i < n && text[i] !== ',' && !isEol(i)) {
++        throw new SyntaxError(`Unexpected character after closing quote at ${i}`);
++      }
++    } else {
++      const start = i;
++      while (i < n && text[i] !== ',' && !isEol(i)) i++;
++      field = text.slice(start, i);
++    }
++    row.push(field);
++
++    if (i >= n) {
++      rows.push(row);
++      break;
++    }
++    if (text[i] === ',') {
++      i++;
++      continue;
++    }
++    i += text[i] === '\r' ? 2 : 1;
++    rows.push(row);
++    row = [];
++    if (i >= n) break;
++  }
++
++  if (!options.header) return rows;
++  if (rows.length === 0) return [];
++  const [keys, ...body] = rows;
++  return body.map((r, idx) => {
++    if (r.length !== keys.length) {
++      throw new RangeError(`Row ${idx + 2} has ${r.length} columns, expected ${keys.length}`);
++    }
++    const obj = {};
++    keys.forEach((k, j) => { obj[k] = r[j]; });
++    return obj;
++  });
+ }
+ 
+ module.exports = { parseCsv };
+diff --git a/test/csv.test.js b/test/csv.test.js
+new file mode 100644
+index 0000000..42c4389
+--- /dev/null
++++ b/test/csv.test.js
+@@ -0,0 +1,82 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert');
++const { parseCsv: p } = require('../src/csv.js');
++
++const Q = '"';
++
++test('C1 쉼표로 칸, \\n 과 \\r\\n 으로 행을 나눈다', () => {
++  assert.deepStrictEqual(p('a,b\nc,d'), [['a', 'b'], ['c', 'd']]);
++  assert.deepStrictEqual(p('a,b\r\nc,d'), [['a', 'b'], ['c', 'd']]);
++  assert.deepStrictEqual(p('a\r\nb\nc'), [['a'], ['b'], ['c']]);
++});
++
++test('C2 따옴표 칸 안의 쉼표와 줄바꿈은 내용이고 "" 는 따옴표 하나', () => {
++  assert.deepStrictEqual(
++    p('"a,b","x\ny","p\r\nq","say ""hi"""'),
++    [['a,b', 'x\ny', 'p\r\nq', 'say "hi"']]
++  );
++  assert.deepStrictEqual(p(Q + Q + Q + Q), [['"']]);
++});
++
++test('C3 앞뒤 공백 유지, 빈 칸은 빈 문자열', () => {
++  assert.deepStrictEqual(p(' a , b ,,'), [[' a ', ' b ', '', '']]);
++  assert.deepStrictEqual(p('"",x'), [['', 'x']]);
++  assert.deepStrictEqual(p(','), [['', '']]);
++});
++
++test('C4 맨 끝 줄바꿈 하나는 빈 행을 만들지 않고 빈 입력은 []', () => {
++  assert.deepStrictEqual(p(''), []);
++  assert.deepStrictEqual(p('a\n'), [['a']]);
++  assert.deepStrictEqual(p('a\r\n'), [['a']]);
++  assert.deepStrictEqual(p('"a"\n'), [['a']]);
++  assert.deepStrictEqual(p('a\n\n'), [['a'], ['']]);
++  assert.deepStrictEqual(p('a\n\nb'), [['a'], [''], ['b']]);
++});
++
++test('C5 맨 앞 BOM 제거, BOM 만 있으면 []', () => {
++  assert.deepStrictEqual(p('\uFEFFa,b'), [['a', 'b']]);
++  assert.deepStrictEqual(p('\uFEFF"a"'), [['a']]);
++  assert.deepStrictEqual(p('\uFEFF'), []);
++});
++
++test('C6 닫히지 않은 따옴표는 SyntaxError', () => {
++  assert.throws(() => p('"abc'), SyntaxError);
++  assert.throws(() => p('a,"b\nc'), SyntaxError);
++  assert.throws(() => p('"'), SyntaxError);
++});
++
++test('C7 닫는 따옴표 뒤에 다른 글자가 오면 SyntaxError', () => {
++  assert.throws(() => p('"a"b'), SyntaxError);
++  assert.throws(() => p('"a" ,b'), SyntaxError);
++  assert.throws(() => p('x,"a"b\nc'), SyntaxError);
++  assert.throws(() => p('"a"\rb'), SyntaxError);
++  assert.deepStrictEqual(p('"a"\r\n"b"'), [['a'], ['b']]);
++});
++
++test('C8 따옴표로 시작하지 않은 칸의 따옴표는 글자 그대로', () => {
++  assert.deepStrictEqual(p('a"b,c'), [['a"b', 'c']]);
++  assert.deepStrictEqual(p('a""b'), [['a""b']]);
++  assert.deepStrictEqual(p(' "a"'), [[' "a"']]);
++  assert.deepStrictEqual(p('a"'), [['a"']]);
++});
++
++test('C9 header 옵션은 일반 객체 배열을 돌려준다', () => {
++  assert.deepStrictEqual(p('x,y\n1,2\r\n3,4\n', { header: true }), [{ x: '1', y: '2' }, { x: '3', y: '4' }]);
++  assert.deepStrictEqual(p('x,y\n', { header: true }), []);
++  assert.deepStrictEqual(p('', { header: true }), []);
++  assert.deepStrictEqual(p('x\n1', { header: false }), [['x'], ['1']]);
++  assert.deepStrictEqual(p('"a,b"\nv', { header: true }), [{ 'a,b': 'v' }]);
++});
++
++test('C10 header 에서 열 개수가 다르면 RangeError, 아니면 허용', () => {
++  assert.throws(() => p('x,y\n1', { header: true }), RangeError);
++  assert.throws(() => p('x,y\n1,2,3', { header: true }), RangeError);
++  assert.throws(() => p('x,y\n1,2\n\n', { header: true }), RangeError);
++  assert.deepStrictEqual(p('a\nb,c'), [['a'], ['b', 'c']]);
++});
++
++test('C11 단독 \\r 은 글자다', () => {
++  assert.deepStrictEqual(p('a\rb,c'), [['a\rb', 'c']]);
++  assert.deepStrictEqual(p('"a\rb"'), [['a\rb']]);
++});

@@ -1,0 +1,19 @@
+✔ compare: 기본 숫자 비교 (0.983708ms)
+✔ compare: 빌드 메타데이터 무시 (0.06425ms)
+✔ compare: 프리릴리스 순서 (SemVer 예시) (0.195541ms)
+✔ compare: 형식 오류는 TypeError (0.315833ms)
+✔ satisfies: 단순 비교식 (0.620958ms)
+✔ satisfies: AND / OR (0.100542ms)
+✔ satisfies: caret (0.454084ms)
+✔ satisfies: tilde (0.086083ms)
+✔ satisfies: x 범위 (0.143958ms)
+✔ satisfies: 프리릴리스 규칙 (0.196167ms)
+✔ satisfies: 형식 오류는 TypeError (0.3035ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.281958

@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 29333,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.17094179999999998,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 11207,
+    "cache_read_input_tokens": 51809,
+    "output_tokens": 3545,
+    "output_tokens_details": {
+      "thinking_tokens": 535
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 11207,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 702,
+        "cache_read_input_tokens": 20373,
+        "cache_creation_input_tokens": 2741,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2741
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 3545,
+      "cacheReadInputTokens": 51809,
+      "cacheCreationInputTokens": 11207,
+      "webSearchRequests": 0,
+      "costUSD": 0.17094179999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 535,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 11207,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`app/duration.py`에 `parse`와 `format`을 구현했고, `tests/test_duration.py`에 unittest 테스트를 추가했습니다. 테스트 10개는 모두 통과했습니다. 커밋은 하지 않았습니다.\n\n**`parse`**\n- 짧은 형식과 `PT` 형식을 정규식 하나씩으로 처리합니다. 단위가 h → m → s 순서로 각각 최대 한 번만 나올 수 있게 해서 단위 반복(`\"1h2h\"`)과 순서 어김(`\"30m1h\"`)을 막습니다.\n- 소수는 `Fraction`으로 정확하게 계산합니다. 결과가 정수 초가 아니면(`\"0.5s\"`) `ValueError`를 냅니다.\n- 문자열이 아니거나, 빈 문자열이거나, 단위 없는 숫자, 음수, 모르는 단위, `PT`만 있는 경우는 모두 `ValueError`입니다.\n\n**`format`**\n- `int`만 받습니다. `bool`, `float`, 음수는 `ValueError`입니다.\n- 값이 0인 단위는 뺍니다. 예: `3605` → `\"1h5s\"`. 24시간을 넘어도 시간 단위를 그대로 씁니다(`90000` → `\"25h\"`).\n\n**명세에 없어서 정한 부분**\n- 공백은 단위와 단위 사이에만 허용합니다. 숫자와 단위 사이(`\"1 h\"`)나 ISO 형식 안(`\"PT1H 30M\"`)의 공백은 거부합니다.\n- `\"1.h\"`처럼 소수점 뒤가 빈 숫자는 거부하고, `\".5h\"`처럼 앞이 빈 숫자는 허용합니다.\n- 숫자는 ASCII 숫자만 인정합니다.\n\n라운드트립(`parse(format(n)) == n`)은 0부터 7499까지와 86399, 86400, 10⁹에서 확인했습니다.",
+  "ttft_ms": 1795,
+  "type": "result",
+  "duration_ms": 30111,
+  "ttft_stream_ms": 858,
+  "time_to_request_ms": 244,
+  "first_content_frame_ms": 859,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 29417,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.17800680000000002,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 11595,
+    "cache_read_input_tokens": 51814,
+    "output_tokens": 3743,
+    "output_tokens_details": {
+      "thinking_tokens": 309
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 11595,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 642,
+        "cache_read_input_tokens": 20344,
+        "cache_creation_input_tokens": 3158,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3158
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 3743,
+      "cacheReadInputTokens": 51814,
+      "cacheCreationInputTokens": 11595,
+      "webSearchRequests": 0,
+      "costUSD": 0.17800680000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 309,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 11595,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`src/ranges.js`에 `mergeRanges`를 구현했고, `test/ranges.test.js`에 테스트 17개를 작성했습니다. `npm test`를 돌린 결과 17개 모두 통과했습니다. 외부 패키지는 쓰지 않았습니다.\n\n**동작 방식**\n- 각 문자열을 `^\\d{2}:\\d{2}-\\d{2}:\\d{2}$` 형식으로 검사한 뒤 분 단위 숫자로 바꿉니다.\n- 끝이 시작보다 이르면 `[시작, 24:00]`과 `[00:00, 끝]` 두 구간으로 나눕니다.\n- 정렬한 뒤 겹치거나 맞닿은 구간(뒤 구간 시작 ≤ 앞 구간 끝)을 하나로 합치고, 다시 `\"HH:MM-HH:MM\"` 형식으로 돌려줍니다.\n- 입력 배열은 바꾸지 않습니다.\n- TASK.md에 나온 오류 조건은 모두 `RangeError`를 던집니다.\n\n**TASK.md에 정해지지 않아 제가 정한 부분**\n- `\"22:00-00:00\"`은 자정까지로 보고 `[\"22:00-24:00\"]`을 돌려줍니다. 길이가 0인 `00:00-00:00` 조각은 버립니다.\n- `\"00:00-24:00\"`은 시작과 끝이 같은 것으로 보지 않고 하루 전체로 처리합니다.\n- 배열 안에 문자열이 아닌 값이 있으면 형식 오류로 보고 `RangeError`를 던집니다.\n- 인자 자체가 배열이 아니면 `TypeError`를 던집니다.\n\n이 중 다르게 처리하고 싶은 것이 있으면 알려 주세요.",
+  "ttft_ms": 1768,
+  "type": "result",
+  "duration_ms": 30330,
+  "ttft_stream_ms": 782,
+  "time_to_request_ms": 207,
+  "first_content_frame_ms": 782,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

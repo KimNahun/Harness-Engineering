@@ -6,12 +6,16 @@
 // 실패하면 exit 2 로 종료를 막고 실패 출력을 Claude에게 돌려준다 ("다 됐습니다"라고 끝내지 못하게).
 // 같은 실패로 끝없이 막지 않도록 rubric.maxRounds 번 연속 실패하면 사람에게 넘기고 통과시킨다.
 // 소스가 마지막 통과 때와 같으면 다시 돌리지 않는다 (대화만 한 턴에 빌드를 돌리지 않게).
+// tdd 가 켜져 있으면 명령보다 먼저 두 가지를 본다:
+//   ① 소스가 바뀌었는데 테스트는 하나도 안 바뀜 → 테스트 없는 변경
+//   ② RED 기록 이후 테스트가 바뀜 → 테스트를 고쳐 통과시킨 것
 
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
-const { projectRoot, loadForHook } = require('./lib/config');
+const { projectRoot, loadForHook, under } = require('./lib/config');
+const { changedSinceRed } = require('./lib/tdd');
 
 const TIMEOUT_MS = 10 * 60 * 1000;
 const TAIL_LINES = 60;
@@ -19,12 +23,18 @@ const TAIL_LINES = 60;
 const cfg = loadForHook('warn');
 if (!cfg) process.exit(0);
 
+const root = projectRoot();
+const shell = (cmd) => {
+  const r = spawnSync('sh', ['-c', cmd], { cwd: root, encoding: 'utf8', timeout: TIMEOUT_MS });
+  return { ok: r.status === 0, out: r.error ? r.error.message : `${r.stdout || ''}${r.stderr || ''}` };
+};
 const steps = ['build', 'lint', 'test']
   .map((name) => [name, (cfg.commands || {})[name]])
-  .filter(([, cmd]) => cmd && cmd.trim());
+  .filter(([, cmd]) => cmd && cmd.trim())
+  .map(([name, cmd]) => ({ name, cmd, run: () => shell(cmd) }));
+if (cfg.tdd) steps.unshift({ name: 'tdd', cmd: 'TDD 규칙', run: tddCheck });
 if (steps.length === 0) process.exit(0);
 
-const root = projectRoot();
 const dir = path.join(root, '.harness');
 const okFile = path.join(dir, 'gate-ok');
 const failFile = path.join(dir, 'gate-fails');
@@ -50,12 +60,35 @@ const fingerprint =
   diff.status === 0 ? crypto.createHash('sha1').update(diff.stdout + untracked.stdout).digest('hex') : '';
 if (fingerprint && read(okFile) === fingerprint) process.exit(0);
 
-for (const [name, cmd] of steps) {
-  const r = spawnSync('sh', ['-c', cmd], { cwd: root, encoding: 'utf8', timeout: TIMEOUT_MS });
-  if (r.status === 0) continue;
+function tddCheck() {
+  let size = '';
+  try {
+    size = JSON.parse(read(path.join(dir, 'spec.json')) || '{}').size;
+  } catch {}
+  if (size === 'quick') return { ok: true };
+
+  const tampered = changedSinceRed(root);
+  if (tampered && tampered.length) {
+    return { ok: false, out: `RED 이후 테스트가 바뀌었습니다: ${tampered.join(', ')}\n테스트가 아니라 구현을 고치세요. 테스트가 틀렸다면 사람에게 알리세요.` };
+  }
+  const changed = git(['status', '--porcelain', '--untracked-files=all'])
+    .stdout.split('\n')
+    .filter(Boolean)
+    .map((l) => l.slice(3).replace(/^"|"$/g, '').split(' -> ').pop());
+  const tests = cfg.paths.tests || [];
+  const src = changed.filter((f) => under(f, cfg.paths.source) && !under(f, tests));
+  if (src.length && !changed.some((f) => under(f, tests))) {
+    return { ok: false, out: `소스가 바뀌었는데 테스트 변경이 없습니다 (tdd: true):\n  ${src.join('\n  ')}\n바뀐 동작을 확인하는 테스트를 ${tests.join(', ')} 에 더하세요.` };
+  }
+  return { ok: true };
+}
+
+for (const { name, cmd, run } of steps) {
+  const r = run();
+  if (r.ok) continue;
 
   const fails = Number(read(failFile) || 0) + 1;
-  const out = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-TAIL_LINES).join('\n');
+  const out = r.out.trim().split('\n').slice(-TAIL_LINES).join('\n');
   if (fails >= cfg.rubric.maxRounds) {
     save(failFile, 0);
     process.stdout.write(
@@ -65,7 +98,7 @@ for (const [name, cmd] of steps) {
   }
   save(failFile, fails);
   process.stderr.write(
-    `게이트 실패 (${name}, ${fails}/${cfg.rubric.maxRounds}): 끝내기 전에 고치세요.\n$ ${cmd}\n${r.error ? r.error.message : out}\n`,
+    `게이트 실패 (${name}, ${fails}/${cfg.rubric.maxRounds}): 끝내기 전에 고치세요.\n$ ${cmd}\n${out}\n`,
   );
   process.exit(2);
 }

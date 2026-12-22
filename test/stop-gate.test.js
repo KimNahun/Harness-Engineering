@@ -56,3 +56,46 @@ test('설정이 깨져도 종료를 막지 않고 알리기만 한다', () => {
   assert.strictEqual(r.code, 0);
   assert.match(JSON.parse(r.stdout).systemMessage, /설정 오류/);
 });
+
+// ---- TDD ----
+function tddRepo() {
+  const cfg = validConfig({ tdd: true, paths: { source: ['src/'], tests: ['src/__tests__/'] }, commands: { build: '', lint: '', test: 'true' } });
+  const root = tmpProject(cfg);
+  sh(root, 'git init -q && git config user.email t@t && git config user.name t && mkdir -p src/__tests__ && echo 1 > src/a.js');
+  sh(root, 'printf ".harness/\\n" > .gitignore && git add -A && git commit -qm init');
+  return root;
+}
+
+test('TDD: 소스만 바뀌고 테스트 변경이 없으면 막는다', () => {
+  const root = tddRepo();
+  fs.writeFileSync(path.join(root, 'src', 'a.js'), '2');
+  const r = stop(root);
+  assert.strictEqual(r.code, 2);
+  assert.match(r.stderr, /테스트 변경이 없습니다[\s\S]*src\/a.js/);
+  fs.writeFileSync(path.join(root, 'src', '__tests__', 'a.test.js'), 'ok');
+  assert.strictEqual(stop(root).code, 0);
+});
+
+test('TDD: RED 이후 테스트를 고치면 막는다', () => {
+  const root = tddRepo();
+  const t = path.join(root, 'src', '__tests__', 'a.test.js');
+  fs.writeFileSync(t, 'expect 3');
+  fs.mkdirSync(path.join(root, '.harness'));
+  const sha1 = require('crypto').createHash('sha1').update('expect 3').digest('hex');
+  fs.writeFileSync(path.join(root, '.harness', 'red.json'), JSON.stringify({ tests: { 'src/__tests__/a.test.js': sha1 } }));
+  fs.writeFileSync(path.join(root, 'src', 'a.js'), '3');
+  assert.strictEqual(stop(root).code, 0);
+  fs.writeFileSync(t, 'expect anything');
+  fs.writeFileSync(path.join(root, 'src', 'a.js'), '4');
+  const r = stop(root);
+  assert.strictEqual(r.code, 2);
+  assert.match(r.stderr, /RED 이후 테스트가 바뀌었습니다/);
+});
+
+test('TDD: 작은 수정(size quick)은 테스트 없이 통과', () => {
+  const root = tddRepo();
+  fs.mkdirSync(path.join(root, '.harness'));
+  fs.writeFileSync(path.join(root, '.harness', 'spec.json'), JSON.stringify({ size: 'quick' }));
+  fs.writeFileSync(path.join(root, 'src', 'a.js'), '2');
+  assert.strictEqual(stop(root).code, 0);
+});

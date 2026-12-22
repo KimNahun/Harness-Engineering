@@ -22,3 +22,5 @@ jobs:
         run: bash -n install.sh && bash -n scripts/demo-tdd.sh
       - name: 테스트
         run: node --test
+      - name: 벤치마크 채점 테스트 검증 (참고 구현이 숨긴 테스트를 통과)
+        run: node bench/check-tasks.js

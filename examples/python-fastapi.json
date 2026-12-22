@@ -1,6 +1,7 @@
 {
   "name": "service",
   "stack": "Python 3.12 · FastAPI · Pydantic v2 · pytest · ruff",
+  "tdd": true,
   "paths": {
     "source": ["app/"],
     "tests": ["tests/"]

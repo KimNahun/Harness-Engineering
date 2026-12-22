@@ -8,7 +8,8 @@
   "commands": {
     "build": "flutter analyze",
     "lint": "dart format --output=none --set-exit-if-changed lib test",
-    "test": "flutter test"
+    "test": "flutter test",
+    "e2e": "flutter test integration_test"
   },
   "checks": [
     { "ext": [".dart"], "run": "dart analyze \"$FILE\"" }

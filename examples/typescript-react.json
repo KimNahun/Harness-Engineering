@@ -1,6 +1,7 @@
 {
   "name": "web",
   "stack": "TypeScript (strict) · React · Vite · Vitest · ESLint",
+  "tdd": true,
   "paths": {
     "source": ["src/"],
     "tests": ["src/**/__tests__/", "tests/"]
@@ -8,7 +9,8 @@
   "commands": {
     "build": "npx tsc --noEmit && npm run build",
     "lint": "npm run lint",
-    "test": "npx vitest run"
+    "test": "npx vitest run",
+    "e2e": "npx playwright test"
   },
   "checks": [
     { "ext": [".ts", ".tsx"], "run": "npx eslint --no-warn-ignored \"$FILE\"" }

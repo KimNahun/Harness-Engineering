@@ -1,6 +1,7 @@
 {
   "name": "api",
   "stack": "Java 21 · Spring Boot 3 · Gradle · JPA · JUnit 5",
+  "tdd": true,
   "paths": {
     "source": ["src/main/"],
     "tests": ["src/test/"]

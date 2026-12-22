@@ -45,3 +45,59 @@ test('paths.source 가 빈 배열이면 차단을 끈다', () => {
   const root = tmpProject(validConfig({ paths: { source: [] } }));
   assert.strictEqual(write(root, 'src/app.ts').code, 0);
 });
+
+// ---- 단계·TDD 규칙 ----
+const setStage = (root, stage) => {
+  fs.mkdirSync(path.join(root, '.harness'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.harness', 'stage'), stage);
+};
+const tddCfg = () => validConfig({ tdd: true, commands: { build: '', lint: '', test: 'npm test' } });
+
+test('생성 단계에서는 명세·RED·검증 기록을 바꿀 수 없다', () => {
+  const root = tmpProject(validConfig());
+  setStage(root, 'generate');
+  for (const f of ['.harness/spec.json', '.harness/red.json', '.harness/verify.json']) {
+    assert.strictEqual(write(root, f).code, 2, f);
+  }
+  assert.strictEqual(write(root, '.harness/changes.md').code, 0);
+});
+
+test('테스트 단계에서는 테스트만 쓸 수 있다', () => {
+  const root = tmpProject(tddCfg());
+  setStage(root, 'test');
+  assert.strictEqual(write(root, 'src/__tests__/a.test.ts').code, 0);
+  const r = write(root, 'src/a.ts');
+  assert.strictEqual(r.code, 2);
+  assert.match(r.stderr, /테스트 작성 단계/);
+});
+
+test('TDD: RED 기록 없이는 생성 단계여도 소스를 못 쓴다', () => {
+  const root = tmpProject(tddCfg());
+  setStage(root, 'generate');
+  const r = write(root, 'src/a.ts');
+  assert.strictEqual(r.code, 2);
+  assert.match(r.stderr, /RED/);
+  fs.writeFileSync(path.join(root, '.harness', 'red.json'), '{}');
+  assert.strictEqual(write(root, 'src/a.ts').code, 0);
+});
+
+test('TDD: 생성 단계에서는 테스트가 잠긴다', () => {
+  const root = tmpProject(tddCfg());
+  setStage(root, 'generate');
+  const r = write(root, 'src/__tests__/a.test.ts');
+  assert.strictEqual(r.code, 2);
+  assert.match(r.stderr, /구현을 고치세요/);
+});
+
+test('TDD: 작은 수정(size quick)은 RED 없이 쓸 수 있다', () => {
+  const root = tmpProject(tddCfg());
+  setStage(root, 'generate');
+  fs.writeFileSync(path.join(root, '.harness', 'spec.json'), JSON.stringify({ size: 'quick' }));
+  assert.strictEqual(write(root, 'src/a.ts').code, 0);
+});
+
+test('TDD 가 꺼져 있으면 생성 단계에서도 테스트를 쓸 수 있다', () => {
+  const root = tmpProject(validConfig());
+  setStage(root, 'generate');
+  assert.strictEqual(write(root, 'src/__tests__/a.test.ts').code, 0);
+});

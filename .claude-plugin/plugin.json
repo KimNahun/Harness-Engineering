@@ -1,6 +1,6 @@
 {
   "name": "harness-engineering",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Planner·Test-writer·Generator·Evaluator 를 나누고 훅으로 TDD·검증·위험 명령을 강제하는 Claude Code 하네스. 스택은 harness.json 한 파일로 바꾼다.",
   "author": {
     "name": "KimNahun"

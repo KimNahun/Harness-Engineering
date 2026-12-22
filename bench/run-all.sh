@@ -4,9 +4,11 @@
 set -uo pipefail
 B="$(cd "$(dirname "$0")" && pwd)"
 reps="${1:-3}" par="${2:-4}"
+export R="$B/results${BENCH_ONE_MODEL:+-$BENCH_ONE_MODEL}"
+mkdir -p "$R"
 for t in "$B"/tasks/*/; do
   for r in $(seq 1 "$reps"); do
     for a in harness baseline; do echo "$(basename "$t") $a $r"; done
   done
-done | xargs -P "$par" -L 1 bash -c '"$0"/run.sh "$1" "$2" "$3" > "$0/results/$1-$2-$3.log" 2>&1' "$B"
-node "$B/report.js" > /dev/null && echo "끝: $B/RESULTS.md"
+done | xargs -P "$par" -L 1 bash -c '"$0"/run.sh "$1" "$2" "$3" > "$R/$1-$2-$3.log" 2>&1' "$B"
+node "$B/report.js" "$R" > /dev/null && echo "끝: $R"

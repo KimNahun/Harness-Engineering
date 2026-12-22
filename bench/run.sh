@@ -10,9 +10,17 @@ task="$1" arm="$2" rep="$3"
 B="$(cd "$(dirname "$0")" && pwd)"
 T="$B/tasks/$task"
 MODEL="${BENCH_MODEL:-opus}"
+# BENCH_ONE_MODEL=<모델 id> 면 메인·하위 에이전트를 전부 그 모델로 고정한다 (모델 차이를 빼고 하네스만 비교).
+# 에이전트 정의의 opus·sonnet·haiku 별칭이 모두 그 모델을 가리키게 하고, 결과는 results-<모델>/ 에 둔다.
+RESULTS="$B/results"
+if [ -n "${BENCH_ONE_MODEL:-}" ]; then
+  MODEL="$BENCH_ONE_MODEL"
+  export CLAUDE_CODE_SUBAGENT_MODEL="$MODEL" ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL" ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL"
+  RESULTS="$B/results-$MODEL"
+fi
 lang=$(node -p "require('$T/meta.json').lang")
 id="$task-$arm-$rep"
-out="$B/results/$id"
+out="$RESULTS/$id"
 mkdir -p "$out"
 W="$(mktemp -d)/$task"
 

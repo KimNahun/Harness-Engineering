@@ -1,271 +1,134 @@
-# Harness Engineering for iOS
+# Harness Engineering
 
-**Claude Code 기반 iOS 앱 코드 생성 품질 보장 시스템**
+[![ci](https://github.com/KimNahun/Harness-Engineering/actions/workflows/ci.yml/badge.svg)](https://github.com/KimNahun/Harness-Engineering/actions/workflows/ci.yml)
 
-3-Agent 파이프라인(Planner → Generator → Evaluator)으로 Swift 6 + SwiftUI + MVVM 코드를 자동 생성하고, 평가 기준표로 품질을 강제합니다.
+**어느 스택이든 `harness.json` 한 파일만 고치면 붙는 Claude Code 작업 틀.**
 
-어떤 iOS 프로젝트에도 `PROJECT_CONTEXT.md`만 수정하면 적용할 수 있습니다.
+Swift든 Flutter든 TypeScript·Java·Python이든, 글쓰기든 흐름은 같습니다.
+요청을 명세로 바꾸고 → 만들고 → **만든 쪽이 아닌 에이전트가** 채점해서 → 합격선을 넘을 때까지 고칩니다.
+스택마다 다른 것(빌드·테스트 명령, 파일 검사, 비밀 파일, 규칙, 채점 기준)은 전부 설정 파일에 있고,
+에이전트 4개와 훅 4개는 공통입니다.
 
----
-
-## 왜 필요한가?
-
-일반적으로 AI에게 "앱 만들어줘"라고 하면 품질이 일정하지 않습니다.
-
-| 문제 | 하네스 해결 방식 |
-|------|-----------------|
-| Swift 6 동시성 누락 (`@MainActor` 빠짐, `DispatchQueue` 섞임) | Evaluator가 전수검사, 위반 시 불합격 |
-| MVVM 레이어 오염 (View에 로직, ViewModel에 SwiftUI) | 체크리스트 기반 감점 |
-| 자기 코드에 관대한 평가 | Generator와 Evaluator를 다른 에이전트로 분리 |
-| 매번 "Swift 6 써줘, MVVM으로 해줘" 반복 | rules/로 자동 적용 |
-
----
-
-## 시스템 구성
-
-```
-harness/
-├── CLAUDE.md                           # 오케스트레이터 (파이프라인 전체 흐름)
-├── PROJECT_CONTEXT.md                  # 프로젝트별 설정
-│
-├── agents/                             # 서브에이전트
-│   ├── planner.md                      #   아키텍처 설계 (opus)
-│   ├── generator.md                    #   Swift 코드 생성 (sonnet)
-│   ├── evaluator.md                    #   QA 검수 (opus)
-│   ├── ios-reviewer.md                 #   피드백 수정 (opus)
-│   └── evaluation_criteria.md          #   공통 평가 기준표
-│
-├── .claude/
-│   ├── settings.json                   # 훅 설정 (시스템 레벨 강제)
-│   ├── rules/                          # 코딩 규칙 (항상 자동 적용)
-│   │   ├── swift-style.md              #   Swift 코딩 스타일
-│   │   ├── swift-concurrency.md        #   Swift 6 동시성 규칙
-│   │   ├── ios-security.md             #   iOS 보안 규칙
-│   │   ├── hig.md                      #   Human Interface Guidelines
-│   │   ├── testing.md                  #   테스트 규칙
-│   │   └── workflow-enforcement.md     #   워크플로우 강제 규칙
-│   └── commands/                       # 슬래시 커맨드
-│       ├── harness.md                  #   /harness [설명]
-│       ├── feedback.md                 #   /feedback [내용]
-│       ├── build-fix.md                #   /build-fix
-│       ├── evaluate.md                 #   /evaluate
-│       └── tdd.md                      #   /tdd [대상]
-│
-├── skills/                             # 재사용 워크플로우
-│   ├── harness-pipeline/SKILL.md       #   3-Agent 파이프라인
-│   ├── feedback-loop/SKILL.md          #   사용자 피드백 루프
-│   ├── ios-tdd/SKILL.md                #   TDD 워크플로우
-│   └── build-fix/SKILL.md              #   빌드 에러 수정
-│
-├── scripts/hooks/                      # 시스템 훅 스크립트
-│   ├── block-direct-write.js           #   프로젝트 폴더 직접 Write 차단
-│   ├── swift-syntax-check.js           #   Swift 문법 검증 (파일별)
-│   └── pre-commit-build.js             #   커밋 전 빌드 검증 + 자동 커밋
-│
-└── START.md                            # 시작 가이드
+```mermaid
+flowchart LR
+  R[요청] --> E[explorer<br/>haiku · 읽기만]
+  E --> P[planner<br/>opus · spec.md]
+  P --> G[generator<br/>sonnet · 소스 쓰기]
+  G --> V[evaluator<br/>opus · 채점만]
+  V -- 불합격: 고칠 것 3개 --> G
+  V -- 합격 --> C[커밋 1개]
+  V -. 규칙 후보 .-> H[(harness.json rules)]
 ```
 
----
-
-## 파이프라인 흐름
-
-```
-사용자: "레시피 관리 앱 만들어줘"
-         │
-         ▼
-┌─ 단계 1: Planner (opus) ──────────────────┐
-│  SPEC.md 생성                              │
-│  아키텍처, 기능 목록, 화면 흐름, 동시성 경계 │
-└────────────────────────────────────────────┘
-         │
-         ▼
-┌─ 단계 2: Generator (sonnet) ──────────────┐
-│  output/*.swift 생성                       │
-│  View, ViewModel, Service, Model 전부      │
-└────────────────────────────────────────────┘
-         │
-         ▼
-┌─ 단계 2.5: 빌드 게이트 ──────────────────────┐
-│  xcodebuild로 컴파일 + 테스트 통과 확인      │
-│  실패 시 → Generator가 자동 수정             │
-└────────────────────────────────────────────┘
-         │
-         ▼
-┌─ 단계 3: Evaluator (opus) ────────────────┐
-│  QA_REPORT.md 생성                         │
-│  5개 항목 채점 → 7.0 미만이면 불합격        │
-└────────────────────────────────────────────┘
-         │
-    합격? ─── No ──→ Generator로 복귀 (최대 3회)
-         │
-        Yes
-         │
-         ▼
-┌─ 단계 5: Xcode 통합 ─────────────────────┐
-│  output/ → 프로젝트 폴더 동기화            │
-└────────────────────────────────────────────┘
-```
-
----
-
-## 평가 기준
-
-| 항목 | 비중 | 핵심 기준 |
-|------|------|-----------|
-| **Swift 6 동시성** | 30% | `@MainActor`, `actor`, `Sendable`, 구버전 패턴 금지 |
-| **MVVM 분리** | 25% | View↔ViewModel↔Service 단방향, 레이어 오염 금지 |
-| **HIG 준수** | 20% | Dynamic Type, 44pt 터치 영역, 접근성, 로딩/에러 UI |
-| **API 활용** | 15% | Apple Framework 올바른 사용, Service 레이어에서만 호출 |
-| **기능성/가독성** | 10% | 완성도, 접근 제어자, 에러 타입 |
-
-- **7.0 이상** → 합격
-- **5.0 ~ 6.9** → 조건부 합격 (피드백 반영 후 재검수)
-- **5.0 미만** → 불합격
-- **동시성 또는 MVVM 4점 이하** → 무조건 불합격
-
----
-
-## 시스템 레벨 강제 규칙
-
-슬래시 커맨드 없이도 **항상 자동 적용**되는 규칙:
-
-| 규칙 | 강제 방식 |
-|------|-----------|
-| 신규 기능 → 테스트 코드 필수 | rule (AI 행동 지침) |
-| 신규 기능 → 로그 필수 | rule |
-| 기능 완료/버그 수정 → 커밋 필수 | rule + hook (Stop 시 자동) |
-| 시뮬레이터 고정 (신규 생성 금지) | rule |
-| 디자인 시스템 사용 강제 | rule |
-| 빌드 오류 검사 | rule + hook 2중 (파일별 syntax + 커밋 전 전체 빌드) |
-| 프로젝트 폴더 직접 Write 차단 | hook (PreToolUse) |
-
----
-
-## 빠른 시작
-
-### 1. 프로젝트 설정
+## 시작
 
 ```bash
-cd harness
-# PROJECT_CONTEXT.md를 열고 앱 이름, 경로, 빌드 명령어 등 작성
+git clone https://github.com/KimNahun/Harness-Engineering.git
+./Harness-Engineering/install.sh ~/work/my-app flutter   # 예시: swift-ios · flutter · typescript-react · java-spring · python-fastapi · writing
+cd ~/work/my-app && claude
+> /harness 장바구니에서 수량을 0으로 바꾸면 항목을 지운다
 ```
 
-### 2. 파이프라인 실행
+`install.sh` 는 `.claude/` 를 복사하고, 고른 예시로 `harness.json` 을 만들고, 설정을 검증합니다. 그다음 `harness.json` 의 명령을 프로젝트에 맞게 고치면 끝입니다.
+
+## harness.json (예: Flutter)
+
+```json
+{
+  "name": "my_app",
+  "stack": "Flutter 3 · Dart 3",
+  "paths": { "source": ["lib/"], "tests": ["test/"] },
+  "commands": { "build": "flutter analyze", "lint": "", "test": "flutter test" },
+  "checks": [{ "ext": [".dart"], "run": "dart analyze \"$FILE\"" }],
+  "secrets": [".env*", "google-services.json", "key.properties", "*.jks"],
+  "rules": ["위젯 build() 안에서 비동기 호출이나 상태 변경을 하지 않는다"],
+  "rubric": {
+    "pass": 7.0, "floor": 4, "maxRounds": 3,
+    "criteria": [
+      { "name": "요구 기능 충족", "weight": 30, "critical": true, "check": "수용 기준이 동작하는가" },
+      { "name": "상태 흐름", "weight": 25, "critical": true, "check": "한 방향, 불필요한 rebuild 없음" },
+      { "name": "위젯 구조", "weight": 20, "check": "작게 나뉘고 재사용 가능한가" },
+      { "name": "테스트", "weight": 15, "check": "수용 기준별 테스트" },
+      { "name": "가독성", "weight": 10, "check": "기존 코드와 같은 방식인가" }
+    ]
+  }
+}
+```
+
+칸마다 뜻은 [docs/config.md](docs/config.md).
+
+## 무엇이 강제되나
+
+말로 된 규칙은 잊히므로, 기계로 잡을 수 있는 것은 훅이 막습니다. 훅은 Node 표준 라이브러리만 씁니다.
+
+| 훅 | 시점 | 하는 일 |
+|---|---|---|
+| `guard-write` | 파일 쓰기 전 | `paths.source` 는 Generator 단계에서만 쓸 수 있다. 오케스트레이터가 계획·평가를 건너뛰고 직접 고치는 것을 막는다 |
+| `check-file` | 파일 쓴 뒤 | 확장자에 맞는 `checks` 명령(swiftc -parse, dart analyze, eslint, ruff…)을 돌려 오류를 그 자리에서 돌려준다 |
+| `secrets-check` | `git add`·`commit` 전 | git 에게 실제로 올라갈 파일을 물어 `secrets` 패턴과 맞으면 막는다 (`git add .` 도) |
+| `stop-gate` | 응답 끝내기 전 | build → lint → test. 실패하면 끝내지 못하게 막고, `maxRounds` 번 연속 실패하면 사람에게 넘긴다 |
+
+## 에이전트
+
+| 에이전트 | 모델 | 도구 | 하지 않는 것 |
+|---|---|---|---|
+| [explorer](.claude/agents/explorer.md) | haiku | Read·Grep·Glob | 고치기, 의견 |
+| [planner](.claude/agents/planner.md) | opus | + Write (`.harness/` 만) | 코드 쓰기, 범위 넓히기 |
+| [generator](.claude/agents/generator.md) | sonnet | + Edit·Bash | 명세 밖 수정, 피드백 밖 "개선" |
+| [evaluator](.claude/agents/evaluator.md) | opus | Read·Grep·Glob·Bash | 파일 수정, 만든 쪽 설명 읽기, 합격선 조정 |
+
+채점: 항목별 0~10점 × 가중치. 가중 평균이 `pass` 를 넘어도 `critical` 항목이 `floor` 이하면 불합격.
+불합격이면 고칠 것 3개만 Generator에게 돌려보내고, `maxRounds` 에 닿으면 멈춥니다.
+
+왜 이렇게 나눴는지는 [docs/design.md](docs/design.md).
+
+## 예시 설정
+
+| 파일 | 스택 | 치명 항목 |
+|---|---|---|
+| [swift-ios](examples/swift-ios.json) | Swift 6 · SwiftUI · MVVM | 요구 기능, 동시성 |
+| [flutter](examples/flutter.json) | Flutter · Dart | 요구 기능, 상태 흐름 |
+| [typescript-react](examples/typescript-react.json) | TypeScript · React · Vitest | 요구 기능, 타입 안전 |
+| [java-spring](examples/java-spring.json) | Java 21 · Spring Boot · JPA | 요구 기능, 데이터 정합성 |
+| [python-fastapi](examples/python-fastapi.json) | Python · FastAPI · pytest | 요구 기능, 입력 검증·오류 처리 |
+| [writing](examples/writing.json) | Markdown 글 (코드 아님) | 구성, 근거 |
+
+## 쓴 곳
+
+| 프로젝트 | 형태 |
+|---|---|
+| [Better-Alarm](https://github.com/KimNahun/Better-Alarm) | 계획 → 생성 → 평가 첫 적용 (iOS) |
+| [ReactionTimeChecker](https://github.com/KimNahun/ReactionTimeChecker) | 같은 구조 재사용 (iOS) |
+| [LyricSync](https://github.com/KimNahun/LyricSync) | 기존 앱 수정형, explorer 역할의 시작 |
+| [DearSong](https://github.com/KimNahun/DearSong) | iOS 틀 적용 |
+| 이 레포 | [harness.json](harness.json) 으로 자기 자신의 훅 개발에 사용 |
+
+4월 iOS 전용 틀에서 지금 구조가 된 과정은 [docs/history.md](docs/history.md).
+
+## 구조
+
+```
+harness.json                  이 레포 자신의 설정 (예시이기도 함)
+install.sh                    프로젝트에 붙이기
+.claude/
+  CLAUDE.md                   오케스트레이터 규칙
+  settings.json               훅 연결
+  agents/                     explorer · planner · generator · evaluator
+  commands/                   /harness · /review
+  hooks/                      guard-write · check-file · secrets-check · stop-gate
+    lib/                      config(읽기·검증) · glob
+examples/                     스택별 harness.json
+docs/                         config · design · history
+test/                         훅을 Claude Code 호출 방식 그대로 돌리는 테스트
+```
+
+## 개발
 
 ```bash
-claude
+node --test                                        # 테스트
+node .claude/hooks/lib/config.js examples/*.json   # 설정 검증
 ```
-
-```
-/harness Core Data 기반 레시피 관리 앱 만들어줘
-```
-
-### 3. 피드백 루프 (앱을 써보고)
-
-```
-/feedback [버그] 저장 후 목록에 안 뜸
-/feedback [UI] 다크모드에서 텍스트 안 보임
-```
-
----
-
-## 커맨드
-
-| 커맨드 | 용도 |
-|--------|------|
-| `/harness [설명]` | 3-Agent 파이프라인 전체 실행 |
-| `/feedback [내용]` | 피드백 1건씩 처리 + 커밋 |
-| `/build-fix` | Xcode 빌드 에러 진단/수정 |
-| `/evaluate` | Evaluator만 단독 실행 (점수 확인) |
-| `/tdd [대상]` | TDD 워크플로우 (Red→Green→Refactor) |
-
-자연어로 말해도 rules/가 자동 적용되므로 동일한 품질 규칙이 적용됩니다.
-
----
-
-## 다른 프로젝트에 적용
-
-**`PROJECT_CONTEXT.md` 이 파일 하나만 바꾸면 됩니다.** 나머지는 전부 공용입니다.
-
-### 공용 vs 프로젝트별
-
-```
-공용 (안 바꿈)                    프로젝트별 (이것만 바꿈)
-─────────────                   ──────────────────
-agents/planner.md               PROJECT_CONTEXT.md
-agents/generator.md
-agents/evaluator.md
-agents/ios-reviewer.md
-agents/evaluation_criteria.md
-.claude/rules/*
-.claude/commands/*
-skills/*
-scripts/hooks/*
-```
-
-### PROJECT_CONTEXT.md에서 바꿀 항목
-
-| 섹션 | 바꿀 내용 | 예시 |
-|------|-----------|------|
-| **앱 이름 / 번들 ID** | 프로젝트 기본 정보 | `MyRecipeApp`, `com.nahun.MyRecipeApp` |
-| **프로젝트 경로** | `PROJECT_ROOT`, `TARGET_DIR`, `HARNESS_ROOT` | `/Users/you/Desktop/MyRecipeApp` |
-| **빌드 / 테스트 명령어** | `BUILD_COMMAND`, `TEST_COMMAND` | scheme, destination 변경 |
-| **Xcode 통합 방식** | `SYNC_METHOD` | `auto` (파일 복사만) 또는 `manual` |
-| **디자인 시스템** | 커스텀 SPM 패키지 (없으면 삭제) | `PersonalColorDesignSystem` |
-| **추가 기능 요구사항** | 프로젝트 고유 기능/제약 | "Core Data 사용", "AlarmKit 연동" |
-| **API 문서 수집** | NotebookLM/context7 질의 목록 (없으면 삭제) | 노트북 ID, 질문 |
-| **기존 코드 참고** | Generator가 참고할 기존 파일 경로 | `Services/AuthService.swift` |
-| **보존 파일** | 덮어쓰면 안 되는 파일 | `Utils/Logger.swift` |
-
-### 예시: 레시피 앱
-
-```markdown
-## 대상 프로젝트
-- 앱 이름: MyRecipeApp
-- 번들 ID: com.nahun.MyRecipeApp
-- 최소 타겟 iOS: 17.0
-
-## 프로젝트 경로
-PROJECT_ROOT="/path/to/MyApp"
-TARGET_DIR="MyRecipeApp"
-HARNESS_ROOT="/path/to/harness"
-
-## 빌드 / 테스트 명령어
-BUILD_COMMAND="xcodebuild -project $PROJECT_ROOT/MyRecipeApp.xcodeproj \
-  -scheme MyRecipeApp \
-  -destination 'platform=iOS Simulator,name=iPhone 16' \
-  build 2>&1 | grep -E 'error:|BUILD (SUCCEEDED|FAILED)'"
-
-## 사용자 추가 요구사항
-#### 1. Core Data + CloudKit 동기화
-- 레시피 모델을 Core Data로 저장
-- CloudKit으로 디바이스 간 동기화
-```
-
-### 예시: 건강 대시보드 앱
-
-```markdown
-## 대상 프로젝트
-- 앱 이름: HealthDash
-- 번들 ID: com.nahun.HealthDash
-- 최소 타겟 iOS: 17.0
-
-## 사용자 추가 요구사항
-#### 1. HealthKit 데이터 읽기
-- 걸음 수, 심박수, 수면 데이터
-- HealthKit 권한 요청 흐름
-
-#### 2. Swift Charts로 시각화
-- 일/주/월 단위 차트
-```
-
----
-
-## 기반 기술
-
-- [Claude Code](https://claude.ai/code) — Anthropic의 AI 코딩 CLI
-- [Everything Claude Code](https://github.com/affaan-m/everything-claude-code) — Claude Code 플러그인 프레임워크
 
 ## License
 
-MIT
+MIT. 참고한 오픈소스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

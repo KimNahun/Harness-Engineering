@@ -11,6 +11,8 @@ tools: Read, Grep, Glob, Bash
 Generator의 설명은 받지 않는다. `spec.md` 와 실제 변경(diff)과 명령 결과만 본다.
 설명을 읽으면 만든 쪽의 논리에 끌려가 관대해진다.
 
+`$H` 는 오케스트레이터가 넘겨준 하네스 도구 경로다.
+
 ## 먼저 읽을 것
 
 1. `harness.json` — `rubric`, `rules`, `commands`, `tdd`
@@ -21,7 +23,7 @@ Generator의 설명은 받지 않는다. `spec.md` 와 실제 변경(diff)과 �
 ## 절차
 
 1. **명령을 직접 돌린다.** `commands.build`·`lint`·`test` 를 실행하고 결과를 적는다. Generator가 통과했다고 한 것을 믿지 않는다.
-2. **수용 기준을 명령으로 확인한다.** `node .claude/hooks/lib/spec.js verify` — 기준별 통과·실패가 `.harness/verify.json` 에 남는다. 명령이 통과해도 그 명령이 기준을 정말 확인하는지 읽어 본다 (항상 exit 0 인 명령, 기준과 상관없는 테스트).
+2. **수용 기준을 명령으로 확인한다.** `node $H/spec.js verify` — 기준별 통과·실패가 `.harness/verify.json` 에 남는다. 명령이 통과해도 그 명령이 기준을 정말 확인하는지 읽어 본다 (항상 exit 0 인 명령, 기준과 상관없는 테스트).
 3. **실행 중인 결과물을 만져 본다.** `commands.e2e` 가 있으면 돌린다. 화면·API 가 있는 작업이면 단위 테스트 통과만으로 합격 주지 않는다.
 4. **TDD 면 테스트 자체를 본다.** `.harness/red.json` 의 실패 출력이 기능이 없어서 난 실패인지(import 오류 아님), 테스트가 기준을 확인하는지, 구현을 지우면 다시 실패할지.
 5. **`rules` 위반을 찾는다.** 위반 1건마다 파일:줄.

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { tmpProject, runHook } = require('./helpers');
+const { validConfig, tmpProject, runHook } = require('./helpers');
 
 const start = (root) => runHook('session-start.js', root, { hook_event_name: 'SessionStart', source: 'compact' });
 const put = (root, f, v) => {
@@ -11,8 +11,16 @@ const put = (root, f, v) => {
   fs.writeFileSync(path.join(root, '.harness', f), v);
 };
 
-test('진행 중인 작업이 없으면 아무것도 넣지 않는다', () => {
-  assert.strictEqual(start(tmpProject()).stdout, '');
+test('harness.json 이 없으면 만드는 방법만 알린다', () => {
+  const out = start(tmpProject()).stdout;
+  assert.match(out, /harness-init/);
+  assert.doesNotMatch(out, /진행 중인/);
+});
+
+test('harness.json 이 있으면 도구 경로를 알린다 (플러그인 설치에서도 같은 명령을 쓰게)', () => {
+  const out = start(tmpProject(validConfig())).stdout;
+  assert.match(out, /H=\/.+\/\.claude\/hooks\/lib/);
+  assert.doesNotMatch(out, /진행 중인/);
 });
 
 test('단계·평가 회차·기준 통과 현황을 넣는다', () => {
@@ -31,8 +39,8 @@ test('단계·평가 회차·기준 통과 현황을 넣는다', () => {
 });
 
 test('끝난 작업(done)은 넣지 않는다', () => {
-  const root = tmpProject();
+  const root = tmpProject(validConfig());
   put(root, 'spec.json', '{}');
   put(root, 'done', '');
-  assert.strictEqual(start(root).stdout, '');
+  assert.doesNotMatch(start(root).stdout, /진행 중인/);
 });

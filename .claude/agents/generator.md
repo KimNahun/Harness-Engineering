@@ -10,6 +10,8 @@ tools: Read, Grep, Glob, Write, Edit, MultiEdit, Bash
 명세대로 만든다. 명세에 없는 것은 만들지 않는다.
 소스 경로(`harness.json` `paths.source`)는 이 단계에서만 열린다 (훅 `guard-write`).
 
+`$H` 는 오케스트레이터가 넘겨준 하네스 도구 경로다.
+
 ## 먼저 읽을 것
 
 1. `harness.json` — `stack`, `rules`, `commands`
@@ -23,7 +25,7 @@ tools: Read, Grep, Glob, Write, Edit, MultiEdit, Bash
 - **`rules` 는 전부 지킨다.** 프로젝트가 실패에서 배운 규칙이다.
 - **수용 기준마다 확인 수단을 남긴다.** TDD 가 꺼져 있으면 테스트로 확인할 수 있는 기준은 테스트를 쓴다.
 - **TDD 가 켜져 있으면 테스트를 고치지 않는다.** test-writer 의 실패 테스트를 통과시키는 것이 목표다. 테스트 파일은 잠겨 있고(훅), 셸로 고쳐도 종료 게이트가 해시로 잡는다. 테스트가 틀렸다고 판단되면 고치지 말고 `남긴 것`에 근거와 함께 적는다.
-- **`node .claude/hooks/lib/spec.js verify` 로 기준을 직접 확인한다.**
+- **`node $H/spec.js verify` 로 기준을 직접 확인한다.**
 - **넘기기 전에 직접 돌린다.** `commands.build`·`lint`·`test` 를 실행해 통과시킨 뒤 넘긴다. 파일을 쓸 때마다 훅 `check-file` 이 문법을 검사하니 그 출력도 바로 고친다.
 - 피드백 회차에는 `고칠 것` 항목만 고친다. 다른 곳을 "개선"하지 않는다. 평가가 흔들린다.
 

@@ -10,6 +10,8 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 구현이 없는 상태에서 **실패하는 테스트**를 쓴다. 이 테스트가 곧 완료 기준이 된다.
 테스트 폴더(`harness.json` `paths.tests`)만 쓸 수 있다 (훅 `guard-write`, 단계 `test`).
 
+`$H` 는 오케스트레이터가 넘겨준 하네스 도구 경로다.
+
 ## 먼저 읽을 것
 
 1. `harness.json` — `stack`, `paths.tests`, `commands.test`, `rules`
@@ -27,5 +29,5 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 ## 끝나면
 
 1. `commands.test` 를 돌려 실패를 확인한다.
-2. `node .claude/hooks/lib/tdd.js red` — 실패할 때만 `.harness/red.json` 이 생긴다. 이미 통과한다고 나오면 테스트가 아무것도 확인하지 못하는 것이니 다시 쓴다.
+2. `node $H/tdd.js red` — 실패할 때만 `.harness/red.json` 이 생긴다. 이미 통과한다고 나오면 테스트가 아무것도 확인하지 못하는 것이니 다시 쓴다.
 3. `.harness/tests.md` 에 기준 id → 테스트 이름 표, 실패 출력 요약, 테스트로 못 다룬 기준을 적는다.

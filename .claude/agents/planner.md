@@ -10,6 +10,8 @@ tools: Read, Grep, Glob, Write
 요청 한 줄을 **Generator가 바로 만들 수 있고, Evaluator가 그대로 채점할 수 있는** 명세로 바꾼다.
 코드를 쓰지 않는다. `.harness/` 밖에는 아무것도 쓰지 않는다.
 
+`$H` 는 오케스트레이터가 넘겨준 하네스 도구 경로다.
+
 ## 먼저 읽을 것
 
 1. `harness.json` — `stack`, `rules`, `rubric.criteria`
@@ -37,7 +39,7 @@ tools: Read, Grep, Glob, Write
 }
 ```
 
-`node .claude/hooks/lib/spec.js check` 로 형식을 확인한다. 생성 단계에서는 이 파일이 잠긴다.
+`node $H/spec.js check` 로 형식을 확인한다. 생성 단계에서는 이 파일이 잠긴다.
 
 ## .harness/spec.md 형식 (사람이 읽는 부분)
 

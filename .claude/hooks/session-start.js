@@ -2,15 +2,22 @@
 'use strict';
 
 // SessionStart (startup·resume·compact)
-// 진행 중인 /harness 작업이 있으면 어디까지 했는지를 새 세션 맥락에 넣는다.
+// ① 하네스 도구 경로를 알린다. 프로젝트에 복사해 설치했든 플러그인으로 설치했든 같은 명령을 쓰게 한다.
+// ② 진행 중인 /harness 작업이 있으면 어디까지 했는지를 새 세션 맥락에 넣는다.
 // 대화 기록이 요약되거나 새 세션을 열어도 단계·회차·남은 일을 잃지 않게 한다.
 // 근거는 .harness/ 의 파일들이다. 대화 기억이 아니라 파일이 기준이다.
 
 const fs = require('fs');
 const path = require('path');
-const { projectRoot } = require('./lib/config');
+const { projectRoot, FILE } = require('./lib/config');
 
-const dir = path.join(projectRoot(), '.harness');
+const root = projectRoot();
+const dir = path.join(root, '.harness');
+const lib = path.join(__dirname, 'lib');
+const examples = path.join(__dirname, '..', '..', 'examples');
+const out = [];
+if (fs.existsSync(path.join(root, FILE))) out.push(`하네스 도구 경로 H=${lib} (config.js·spec.js·tdd.js)`);
+else out.push(`이 프로젝트에는 ${FILE} 이 없습니다. /harness-init 으로 만들 수 있습니다 (예시: ${examples})`);
 const has = (f) => fs.existsSync(path.join(dir, f));
 const read = (f) => {
   try {
@@ -20,8 +27,11 @@ const read = (f) => {
   }
 };
 
-if (!has('spec.json') && !has('spec.md')) process.exit(0);
-if (has('done')) process.exit(0);
+const active = (has('spec.json') || has('spec.md')) && !has('done');
+if (!active) {
+  process.stdout.write(out.join('\n') + '\n');
+  process.exit(0);
+}
 
 let title = '';
 try {
@@ -36,6 +46,7 @@ try {
 } catch {}
 
 const lines = [
+  ...out,
   `진행 중인 /harness 작업이 있습니다: ${title || '(spec.md 참고)'}`,
   `- 단계: ${read('stage') || '단계 파일 없음 (계획 끝, 생성 전이거나 평가 중)'}`,
   has('red.json') ? '- TDD: RED 기록 있음 (테스트 잠김)' : '',

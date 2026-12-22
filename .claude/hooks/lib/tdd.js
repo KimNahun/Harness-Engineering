@@ -66,7 +66,7 @@ if (require.main === module) {
   try {
     if (cmd === 'red') {
       const rec = red();
-      console.log(`✓ RED 기록: 테스트 ${Object.keys(rec.tests).length}개가 실패함 (exit ${rec.exit})\n  ${Object.keys(rec.tests).join('\n  ')}`);
+      console.log(`✓ RED 기록: 새 테스트 파일 ${Object.keys(rec.tests).length}개, 테스트 실패 확인 (exit ${rec.exit})\n  ${Object.keys(rec.tests).join('\n  ')}`);
     } else if (cmd === 'check') {
       const changed = changedSinceRed();
       if (changed === null) {

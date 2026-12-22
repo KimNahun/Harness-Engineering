@@ -25,7 +25,10 @@ function changedFiles(root) {
   const diff = run(['diff', '--name-only', '-z', '--relative', 'HEAD']);
   if (diff.status !== 0) throw new Error('git 저장소가 아니거나 커밋이 없어 바뀐 파일을 찾을 수 없습니다');
   const untracked = run(['ls-files', '-z', '-o', '--exclude-standard']);
-  return [...new Set(`${diff.stdout}${untracked.stdout}`.split('\0').filter(Boolean))];
+  // 실행 부산물(파이썬 바이트코드)은 .gitignore 가 없어도 빼낸다. 테스트를 돌릴 때마다 생겨 RED 기록·종료 게이트를 흐린다.
+  return [...new Set(`${diff.stdout}${untracked.stdout}`.split('\0').filter(Boolean))].filter(
+    (f) => !/(^|\/)__pycache__\//.test(f) && !f.endsWith('.pyc'),
+  );
 }
 
 function changedTests(root, cfg) {

@@ -9,13 +9,16 @@
 //   generate   소스 쓰기 허용. 단, 명세·RED·검증 기록은 잠금
 //              TDD 면 테스트도 잠금(고쳐서 통과시키지 못하게), RED 기록이 있어야 소스 쓰기 가능
 //
-// 소스 밖, harness.json, .harness/ 작업 파일(잠긴 것 제외)은 언제나 허용 → 설정이 깨져도 고칠 수 있다.
+// 기록 파일(stage·red.json·verify.json)은 쓰기 도구로 못 쓴다. 스크립트와 오케스트레이터가 셸로만 쓴다.
+// 작업 중(test·generate)에는 harness.json 과 명세도 잠근다 (tdd 를 끄거나 기준을 바꿔 통과하지 못하게).
+// 그 밖의 소스 밖 파일, 작업 전 harness.json 은 허용 → 설정이 깨져도 고칠 수 있다.
+// ponytail: 흐름 장치다. 셸 명령으로 직접 쓰는 것까지 막지는 않는다 (테스트 수정은 stop-gate 가 해시로 잡는다).
 
 const fs = require('fs');
 const path = require('path');
 const { FILE, projectRoot, loadForHook, relative, under, readInput } = require('./lib/config');
 
-const LOCKED_IN_GENERATE = ['.harness/spec.json', '.harness/red.json', '.harness/verify.json'];
+const SCRIPT_ONLY = ['.harness/stage', '.harness/red.json', '.harness/verify.json'];
 
 const input = readInput();
 const root = projectRoot();
@@ -23,7 +26,7 @@ const file = (input.tool_input || {}).file_path;
 if (!file) process.exit(0);
 
 const rel = relative(root, file);
-if (rel === null || rel === FILE) process.exit(0);
+if (rel === null) process.exit(0);
 
 const read = (p) => {
   try {
@@ -38,9 +41,17 @@ const block = (msg) => {
   process.exit(2);
 };
 
+const working = stage === 'test' || stage === 'generate';
+if (rel === FILE) {
+  if (working) block(`작업 중(${stage})에는 ${FILE} 을 바꿀 수 없습니다. 설정을 바꿔야 하면 멈추고 사람에게 알리세요.`);
+  process.exit(0);
+}
+if (SCRIPT_ONLY.includes(rel)) {
+  block('이 파일은 쓰기 도구로 고치지 않습니다. 단계는 오케스트레이터가, RED·검증 기록은 tdd.js·spec.js 가 씁니다.');
+}
 if (under(rel, ['.harness'])) {
-  if (stage === 'generate' && LOCKED_IN_GENERATE.includes(rel)) {
-    block('생성 단계에서는 명세·RED·검증 기록을 바꿀 수 없습니다. 기준이 틀렸으면 멈추고 사람에게 알리세요.');
+  if (working && (rel === '.harness/spec.json' || rel === '.harness/spec.md')) {
+    block('작업 중에는 명세를 바꿀 수 없습니다. 기준이 틀렸으면 멈추고 사람에게 알리세요.');
   }
   process.exit(0);
 }

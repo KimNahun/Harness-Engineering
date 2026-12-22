@@ -101,3 +101,22 @@ test('TDD 가 꺼져 있으면 생성 단계에서도 테스트를 쓸 수 있�
   setStage(root, 'generate');
   assert.strictEqual(write(root, 'src/__tests__/a.test.ts').code, 0);
 });
+
+test('기록 파일(stage·red·verify)은 단계와 상관없이 쓰기 도구로 못 쓴다', () => {
+  const root = tmpProject(tddCfg());
+  for (const f of ['.harness/stage', '.harness/red.json', '.harness/verify.json']) {
+    const r = write(root, f);
+    assert.strictEqual(r.code, 2, f);
+    assert.match(r.stderr, /tdd\.js·spec\.js/);
+  }
+});
+
+test('작업 중에는 harness.json 과 명세가 잠긴다 (tdd 를 끄거나 기준을 바꿔 통과 금지)', () => {
+  const root = tmpProject(tddCfg());
+  assert.strictEqual(write(root, 'harness.json').code, 0);
+  for (const stage of ['test', 'generate']) {
+    setStage(root, stage);
+    assert.strictEqual(write(root, 'harness.json').code, 2, stage);
+    assert.strictEqual(write(root, '.harness/spec.json').code, 2, stage);
+  }
+});

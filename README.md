@@ -89,10 +89,12 @@ flowchart TD
 
 | 훅 | 실행 시점 | 하는 일 |
 |---|---|---|
-| `guard-write` | 파일 쓰기 직전 | 구현 단계가 아닐 때 소스 폴더 수정 차단 |
+| `guard-write` | 파일 쓰기 직전 | 단계별 쓰기 범위: 계획 중엔 소스 차단, 테스트 단계엔 테스트만, 구현 단계엔 명세·테스트 잠금 |
 | `check-file` | 파일 쓴 직후 | 그 파일만 문법 검사 (Swift `swiftc -parse`, Dart `dart analyze` 등) |
 | `secrets-check` | `git add`, `git commit` 직전 | `.env`, 인증서 파일이 섞이면 차단 |
-| `stop-gate` | 응답 끝내기 직전 | 빌드, 린트, 테스트 실패 시 종료 차단 |
+| `danger-check` | 셸 명령 직전 | 강제 푸시, `reset --hard`, `rm -rf /`, `DROP TABLE`, `curl \| sh` 차단 + 프로젝트별 추가 |
+| `stop-gate` | 응답 끝내기 직전 | 빌드, 린트, 테스트 실패 시 종료 차단. TDD면 테스트 없는 소스 변경, RED 이후 테스트 수정도 차단 |
+| `session-start` | 세션 시작·대화 요약 직후 | 진행 중인 작업의 단계, 평가 회차, 기준 통과 현황을 다시 알려 줌 |
 
 ### 채점 방식
 

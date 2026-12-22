@@ -33,6 +33,7 @@ harness.json        프로젝트마다 고치는 유일한 파일
     lib/            config.js (설정 검증), spec.js (기준 확인), tdd.js (RED 기록)
 .claude-plugin/     플러그인·마켓플레이스 설치용 (같은 파일을 가리킴)
 examples/           스택별 harness.json 예시 6개
+bench/              하네스 있음/없음 비교, 숨긴 테스트로 채점
 scripts/            demo-tdd.sh (훅 동작 시연)
 install.sh          복사 설치
 test/               훅·도구·시연·플러그인 테스트 (CI: Node 20, 22)

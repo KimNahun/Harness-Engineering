@@ -3,6 +3,9 @@
   "owner": {
     "name": "KimNahun"
   },
+  "metadata": {
+    "description": "KimNahun 의 Claude Code 하네스 플러그인"
+  },
   "plugins": [
     {
       "name": "harness-engineering",

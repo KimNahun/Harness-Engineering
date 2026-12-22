@@ -15,7 +15,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const { projectRoot, loadForHook, under } = require('./lib/config');
-const { changedSinceRed } = require('./lib/tdd');
+const { changedSinceRed, changedFiles } = require('./lib/tdd');
 
 const TIMEOUT_MS = 10 * 60 * 1000;
 const TAIL_LINES = 60;
@@ -77,14 +77,18 @@ function tddCheck() {
   } catch {}
   if (size === 'quick') return { ok: true };
 
-  const tampered = changedSinceRed(root);
+  // 기록 파일이 깨졌으면 죽지 말고 실패로 막는다 (Stop 훅이 exit 1 로 죽으면 조용히 통과된다)
+  let tampered;
+  let changed;
+  try {
+    tampered = changedSinceRed(root);
+    changed = changedFiles(root);
+  } catch (e) {
+    return { ok: false, out: `TDD 기록을 읽지 못했습니다: ${e.message}\n.harness/red.json 은 tdd.js red 만 씁니다. 지우고 test-writer 단계부터 다시 하세요.` };
+  }
   if (tampered && tampered.length) {
     return { ok: false, out: `RED 이후 테스트가 바뀌었습니다: ${tampered.join(', ')}\n테스트가 아니라 구현을 고치세요. 테스트가 틀렸다면 사람에게 알리세요.` };
   }
-  const changed = git(['status', '--porcelain', '--untracked-files=all'])
-    .stdout.split('\n')
-    .filter(Boolean)
-    .map((l) => l.slice(3).replace(/^"|"$/g, '').split(' -> ').pop());
   const tests = cfg.paths.tests || [];
   const src = changed.filter((f) => under(f, cfg.paths.source) && !under(f, tests));
   if (src.length && !changed.some((f) => under(f, tests))) {

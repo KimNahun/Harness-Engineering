@@ -115,3 +115,13 @@ test('TDD: 게이트 통과 뒤 테스트만 고쳐도 다시 검사한다', () 
   fs.writeFileSync(t, 'expect anything');
   assert.strictEqual(stop(root).code, 2);
 });
+
+test('TDD: red.json 이 깨져 있으면 죽지 않고 막는다', () => {
+  const root = tddRepo();
+  fs.mkdirSync(path.join(root, '.harness'));
+  fs.writeFileSync(path.join(root, '.harness', 'red.json'), '');
+  fs.writeFileSync(path.join(root, 'src', 'a.js'), '2');
+  const r = stop(root);
+  assert.strictEqual(r.code, 2);
+  assert.match(r.stderr, /TDD 기록을 읽지 못했습니다/);
+});

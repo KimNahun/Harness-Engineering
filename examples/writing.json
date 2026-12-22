@@ -1,0 +1,32 @@
+{
+  "name": "posts",
+  "stack": "Markdown 글 (코드가 아닌 작업). 독자는 처음 읽는 사람",
+  "paths": {
+    "source": ["drafts/"],
+    "tests": []
+  },
+  "commands": {
+    "build": "",
+    "lint": "",
+    "test": ""
+  },
+  "checks": [],
+  "secrets": [".env*"],
+  "rules": [
+    "주장마다 근거(출처 링크·수치·사례)를 붙인다",
+    "한 문단은 한 가지 말만 한다",
+    "내가 직접 확인하지 않은 사실을 단정하지 않는다"
+  ],
+  "rubric": {
+    "pass": 8.0,
+    "floor": 5,
+    "maxRounds": 3,
+    "criteria": [
+      { "name": "구성", "weight": 25, "critical": true, "check": "첫 문단에서 무엇을 말할지 알 수 있고 순서가 자연스러운가" },
+      { "name": "근거", "weight": 25, "critical": true, "check": "주장마다 확인 가능한 근거가 있는가" },
+      { "name": "문장", "weight": 20, "check": "짧고 분명한가, 같은 말 반복이 없는가" },
+      { "name": "독자", "weight": 20, "check": "처음 읽는 사람이 용어에 막히지 않는가" },
+      { "name": "규칙 준수", "weight": 10, "check": "rules 위반이 없는가" }
+    ]
+  }
+}

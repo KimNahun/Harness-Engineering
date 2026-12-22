@@ -8,13 +8,16 @@
 | `name` | 문자열 | 에이전트 | 프로젝트 이름 |
 | `stack` | 문자열 | 에이전트 | 언어·프레임워크·테스트 도구를 한 줄로. 에이전트가 코드 스타일과 도구를 여기서 고른다 |
 | `paths.source` | 경로 배열 | guard-write, stop-gate | Generator 단계에서만 고칠 수 있는 경로. `[]` 면 쓰기 차단을 끈다. `src/**/x/` 같은 glob 가능 |
-| `paths.tests` | 경로 배열 | guard-write | 언제나 쓸 수 있는 경로. source 안에 있어도 이쪽이 이긴다 |
+| `paths.tests` | 경로 배열 | guard-write, tdd | 테스트 경로. source 안에 있어도 이쪽이 이긴다. `tdd` 가 켜져 있으면 생성 단계에서 잠긴다 |
+| `tdd` | true/false (생략 = false) | guard-write, stop-gate, /harness | 켜면 실패 테스트 먼저: test-writer → RED 기록 → 구현. 테스트 없는 소스 변경과 RED 이후 테스트 수정을 막는다. `commands.test` 필수 |
 | `commands.build` | 셸 명령 | stop-gate, generator, evaluator | 컴파일·타입 검사. 안 쓰면 `""` |
 | `commands.lint` | 셸 명령 | 〃 | 형식·정적 분석 |
 | `commands.test` | 셸 명령 | 〃 | 테스트 |
+| `commands.e2e` | 셸 명령 (생략 가능) | evaluator | 실행 중인 앱을 조작하는 검증 (Playwright, XCUITest, integration_test). 느려서 종료 게이트에서는 돌리지 않는다 |
 | `checks[].ext` | 확장자 배열 | check-file | `".swift"` 처럼 점으로 시작 |
 | `checks[].run` | 셸 명령 | check-file | 파일을 고칠 때마다 돈다. 파일 경로는 `"$FILE"` 로 받는다 |
 | `secrets` | glob 배열 | secrets-check | 커밋에 들어가면 안 되는 파일. 슬래시 없으면 파일 이름, 있으면 경로 |
+| `blockCommands` | 정규식 배열 (생략 가능) | danger-check | 기본 목록(강제 푸시·reset --hard·rm -rf / 등)에 더 막을 명령. 예: `"kubectl\\s+delete"` |
 | `rules` | 문자열 배열 | planner, generator, evaluator | 이 프로젝트의 약속. 평가에서 나온 규칙 후보가 승인되면 여기에 쌓인다 |
 | `rubric.criteria[]` | `{name, weight, check, critical?}` | planner, evaluator | 채점 항목. weight 합은 100 |
 | `rubric.pass` | 0~10 | evaluator | 가중 평균 합격선 |

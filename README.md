@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/KimNahun/Harness-Engineering/actions/workflows/ci.yml/badge.svg)](https://github.com/KimNahun/Harness-Engineering/actions/workflows/ci.yml)
 
+한국어 | [English](README.en.md)
+
 Claude Code에 개발을 맡길 때 쓰는 작업 틀
 
 - 계획, 테스트 작성, 구현, 채점을 서로 다른 에이전트로 분리

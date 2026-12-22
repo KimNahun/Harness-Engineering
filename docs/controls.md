@@ -28,3 +28,16 @@ Böckeler 의 [Harness engineering for coding agent users](https://martinfowler.
 | 프로젝트 규칙 위반 | evaluator `규칙 후보` → 승인 → `harness.json` `rules` |
 | 기계로 잡을 수 있는 실수 | `checks` · `secrets` · `blockCommands` · `commands` |
 | 평가자 판정이 사람과 다름 | `.claude/calibration.md` → 계속되면 evaluator 채점 예시 추가 |
+
+## 막는 것과 못 막는 것
+
+이 훅들은 **작업 흐름을 지키는 장치**다. 실수로 단계를 건너뛰거나, 막혔을 때 쉬운 길(테스트 고치기, 설정 끄기, 위험 명령)로 가는 것을 막는다. 작정하고 뚫으려는 프로세스를 막는 보안 경계는 아니다.
+
+| 막는 것 | 못 막는 것 (알고 둔 한계) |
+|---|---|
+| 쓰기 도구로 단계 밖 소스·잠긴 테스트·기록 파일·작업 중 설정 수정 | 셸 명령으로 파일을 직접 쓰기 (테스트 내용 변경은 `stop-gate` 해시 비교가 잡음) |
+| 흔한 철자의 위험 명령 (조각별 검사, `git -C`, `-uf`, `+refspec`, `curl \| sudo sh`, `bash -c "$(curl…)"`) | 변수·별칭·스크립트 파일 안에 숨긴 명령 → `permissions.deny` 와 같이 쓴다 |
+| 테스트 명령이 아예 안 돈 것(exit 126·127, 시간 초과)을 RED 로 치기 | 테스트 러너가 엉뚱한 이유로 exit 1 을 내는 경우 → evaluator 가 RED 출력을 읽어 본다 |
+| 한글 경로, 하위 폴더 설치 | 대소문자를 구분하지 않는 파일 시스템(macOS 기본)에서 대소문자만 바꾼 경로 |
+
+한계를 넘는 우회가 실제로 나오면 그때 감지 장치를 더한다 (위 "반복되면 하네스를 고친다").

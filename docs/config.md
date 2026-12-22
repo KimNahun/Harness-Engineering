@@ -31,3 +31,15 @@
 3. `checks` 는 파일 하나만 빠르게 검사할 수 있는 명령만 넣는다. 오래 걸리면 비우고 `commands` 에 맡긴다.
 4. `rubric` 은 이 프로젝트에서 **틀리면 안 되는 것**을 `critical` 로 둔다. 2개를 넘기지 않는다. 다 치명이면 아무것도 치명이 아니다.
 5. 검증 명령을 돌린다.
+
+## 작업 파일 `.harness/` (커밋하지 않음)
+
+| 파일 | 누가 쓰나 | 뜻 |
+|---|---|---|
+| `stage` | 오케스트레이터 | 지금 단계: `test` / `generate` / 없음. guard-write 가 이것으로 쓰기 범위를 정한다 |
+| `spec.md` | planner | 사람이 읽는 명세 (목표·범위 밖·바꿀 파일·위험) |
+| `spec.json` | planner | 기계가 읽는 명세: `title`, `size`(quick/full), `criteria[]`(`id`·`text`·`verify`). 생성 단계에서 잠김 |
+| `red.json` | `tdd.js red` | 실패 확인 시각·출력·테스트 파일 해시. 이 파일이 있어야 TDD 소스 쓰기가 열린다 |
+| `verify.json` | `spec.js verify` | 기준별 통과·실패와 출력 끝부분 |
+| `tests.md` · `changes.md` · `eval-<n>.md` | test-writer · generator · evaluator | 단계별 보고 |
+| `done` | 오케스트레이터 | 끝난 작업 표시. 없으면 session-start 가 진행 중으로 보고 이어받게 한다 |

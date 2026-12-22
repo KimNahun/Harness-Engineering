@@ -2,6 +2,18 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/)
 
+## [1.1.0] - 2026-12-22
+
+### 추가
+- `bench/`: 하네스 있음/없음 비교. 과제 8개(Node 5, Python 3), 에이전트가 볼 수 없는 숨긴 테스트로 채점, 참고 구현으로 채점 테스트 검증(CI)
+  - 두 설정: 메인 opus(하위 에이전트는 정의대로) / 모든 에이전트 한 모델 고정(`BENCH_ONE_MODEL`)
+  - 결과 `bench/RESULTS.md`, 실행별 원본(Claude 출력·diff·하네스 작업 파일) 보관
+- 실제 실행 기록 문서 `docs/example-run.md` (`bench/example.js` 가 실행 결과에서 만듦)
+- 영문 README, 플러그인 아이콘
+
+### 바뀜
+- 열린 질문은 planner 추천안으로 진행하고 `spec.md` 가정에 남긴다. 멈추고 묻는 것은 되돌리기 어려운 일이나 근거가 없을 때만 (벤치마크에서 사람 없는 실행이 질문만 남기고 끝나는 결함 발견)
+
 ## [1.0.0] - 2026-12-22
 
 ### 추가
@@ -40,4 +52,5 @@
 
 - iOS 전용 Planner → Generator → Evaluator 템플릿 첫 공개
 
+[1.1.0]: https://github.com/KimNahun/Harness-Engineering/releases/tag/v1.1.0
 [1.0.0]: https://github.com/KimNahun/Harness-Engineering/releases/tag/v1.0.0

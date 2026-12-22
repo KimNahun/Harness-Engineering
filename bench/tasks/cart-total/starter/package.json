@@ -1,0 +1,5 @@
+{
+  "name": "cart-total",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

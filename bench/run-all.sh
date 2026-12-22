@@ -4,9 +4,12 @@
 set -uo pipefail
 B="$(cd "$(dirname "$0")" && pwd)"
 reps="${1:-3}" par="${2:-4}"
-export R="$B/results${BENCH_ONE_MODEL:+-$BENCH_ONE_MODEL}"
+export R="$B/${BENCH_OUT:-results${BENCH_ONE_MODEL:+-$BENCH_ONE_MODEL}}"
+export BENCH_OUT="$(basename "$R")"
+# BENCH_TASKS="a b" 면 그 과제만
 mkdir -p "$R"
-for t in "$B"/tasks/*/; do
+if [ -n "${BENCH_TASKS:-}" ]; then list=$(for x in $BENCH_TASKS; do echo "$B/tasks/$x/"; done); else list=$(ls -d "$B"/tasks/*/); fi
+for t in $list; do
   for r in $(seq 1 "$reps"); do
     for a in harness baseline; do echo "$(basename "$t") $a $r"; done
   done

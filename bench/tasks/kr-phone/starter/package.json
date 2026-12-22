@@ -1,0 +1,5 @@
+{
+  "name": "kr-phone",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

@@ -18,7 +18,7 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: 설정 검증
         run: node .claude/hooks/lib/config.js examples/*.json harness.json
-      - name: install.sh 문법
-        run: bash -n install.sh
+      - name: 셸 스크립트 문법
+        run: bash -n install.sh && bash -n scripts/demo-tdd.sh
       - name: 테스트
         run: node --test
